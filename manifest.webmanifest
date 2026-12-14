@@ -1,0 +1,21 @@
+{
+  "name": "M Study",
+  "short_name": "M Study",
+  "description": "مذاكرة الزمالة المصرية في العناية المركزة: أسئلة، جايدلاينز، حاسبات، ومهارات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0A1520",
+  "background_color": "#0A1520",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
