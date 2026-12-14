@@ -900,8 +900,8 @@ const views = {
       <div class="sec"><h2>Your topics</h2><a href="#/stats">Details</a></div>
       <div class="list">${rows}</div>
       <div class="sec"><h2>Coming up</h2><a href="#" data-act="start">All</a></div>
-      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek} ${s.dueWeek===1?"coming up":"أسئلة جاية"} Within the week</b>
-        <span>${bi("السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم")}</span></div>
+      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek===1?"1 question":s.dueWeek+" questions"} coming up this week</b>
+        <span>Ladder: 1 · 3 · 7 · 21 · 45 days · a wrong answer sends it back to the start</span></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
           <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
   },
@@ -2058,4 +2058,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+                                                                </html>
