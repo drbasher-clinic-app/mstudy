@@ -862,7 +862,7 @@ function quizBody(){
           ${q.newer?`<div class="newer"><b>ملاحظة أحدث · <span class="ltr">${esc(q.newer.date)}</span></b><div>${bi(q.newer.text)}</div></div>`:""}
           ${good?"":`<div class="xs muted" style="margin-top:11px">إيه سبب الغلط؟</div>
             <div class="reasons">${REASONS.map(([k,t])=>`<button data-reason="${k}" class="${reason===k?"on":""}">${t}</button>`).join("")}</div>`}
-          <div class="xs gold" style="margin-top:10px">${gap?"ترجع تاني بعد "+gap+" يوم":""}</div>
+          <div class="xs gold" style="margin-top:10px">${gap?(gap===1?"ترجع تاني بكرة":"ترجع تاني بعد "+gap+" يوم"):""}</div>
           <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 اسمع الشرح</button>
           <div class="xs muted" id="audiostat" style="margin-top:6px;line-height:1.7"></div>
         </div>
@@ -2059,4 +2059,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-       </html>
+            </html>
