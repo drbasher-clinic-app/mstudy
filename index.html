@@ -239,7 +239,7 @@
 /* ============================ content (demo data) ============================ */
 const CONTENT = {
   version: 5,
-  questions:[
+  سؤال:[
     {id:"q1",domain:"Critical care",topic:"Sepsis",exam:"Critical care",
      stem:"A 64-year-old man with septic shock from pneumonia is still at 85/50 mmHg with lactate 4.2 mmol/L after 30 mL/kg of crystalloid. What is the next step?",
      opts:["A second 30 mL/kg crystalloid bolus","Start noradrenaline to keep MAP at 65 mmHg or above","Start dopamine as a first-line vasopressor","Give hydrocortisone before any vasopressor","Give fresh frozen plasma for volume expansion"],
@@ -565,8 +565,8 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); SAVE_ERR=fa
   catch(e){ SAVE_ERR=true; return false; } }
 function seed(){
   // demo history so the prototype looks alive; real answers are appended to the same list
-  const db={v:1,content:CONTENT,user:{history:[],notes:[],lastBackup:null,comp:{},compBy:{},cases:[],exams:[],questions:[],sources:[...new Set(CONTENT.questions.map(q=>q.src))].map((t,i)=>
-    ({id:"s"+(i+1),kind:"Guideline",title:t,meta:"",link:""}))}};
+  const db={v:1,content:CONTENT,user:{history:[],notes:[],lastBackup:null,comp:{},compBy:{},cases:[],exams:[],سؤال:[],sources:[...new Set(CONTENT.سؤال.map(q=>q.src))].map((t,i)=>
+    ({id:"s"+(i+1),kind:"جايدلاين",title:t,meta:"",link:""}))}};
   return db;
 }
 /* content updates must never touch answers/notes */
@@ -588,11 +588,11 @@ function bi(s){
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const $ = s => document.querySelector(s);
 let params = new URLSearchParams((location.hash.split("?")[1]||""));
-let route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
+let route = (location.hash.replace(/^#/,"").split("?")[0] || "/سؤال");
 const day = 86400000;
 const fmtDate = t => { const d=new Date(t); const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}`; };
 const ar = n => String(n);
-const REASONS=[['knowledge','Knowledge gap'],['reading','Misread the question'],['two','Between two options'],['outdated','Outdated info']];
+const REASONS=[['knowledge','نقص معلومة'],['reading','قراءة السؤال'],['two','اختيار بين اتنين'],['outdated','معلومة قديمة']];
 const RLABEL=k=>{const r=REASONS.find(x=>x[0]===k); return r?r[1]:'';};
 function compState(){ if(!DB.user.comp) DB.user.comp={}; return DB.user.comp; }
 
@@ -646,18 +646,18 @@ const icons = {
   s:'<path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/>'
 };
 function nav(){
-  const items=[["/questions","Questions","q"],["/guidelines","Guidelines","g"],["/maps","Maps","m"],["/competency","Competencies","c"],["/notes","Notes","n"]];
+  const items=[["/سؤال","أسئلة","q"],["/guidelines","جايدلاينز","g"],["/maps","خرائط","m"],["/competency","المهارات","c"],["/notes","ملاحظاتي","n"]];
   $("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${route===h?"on":""}">
     <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
 }
 const dm = () => "";
 const header = () => `<div class="top">
-    <div class="brand"><div class="logo">M</div><div><b>M Study</b><small>Fellowship · Internal medicine · Critical care</small></div></div>
+    <div class="brand"><div class="logo">M</div><div><b>M Study</b><small>زمالة · باطنة · رعاية</small></div></div>
     <div class="row" style="gap:8px;align-items:center">
       
-      <a class="hicon ${route==="/stats"?"on":""}" href="#/stats" aria-label="Statistics">
+      <a class="hicon ${route==="/stats"?"on":""}" href="#/stats" aria-label="الإحصائيات">
         <svg viewBox="0 0 24 24">${icons.s}</svg></a>
-      <a class="hicon ${route==="/settings"?"on":""}" href="#/settings" aria-label="Settings">
+      <a class="hicon ${route==="/settings"?"on":""}" href="#/settings" aria-label="الإعدادات">
         <svg viewBox="0 0 24 24">${icons.set}</svg></a>
     </div>
   </div>`;
@@ -739,7 +739,7 @@ function courseBlock(f){
       <div class="xs muted" style="margin:-4px 0 7px">${esc(c.full)}</div>
       <div class="lbl"><s>بتضيف</s><span>${bi(c.adds)}</span></div>
       <div class="lbl"><s>معتمدة من</s><span>${bi(c.who)}</span></div>
-      <a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">الLink ↗</a>
+      <a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">الاللينك ↗</a>
       <div class="st">
         <button data-comp="${c.id}:new" class="${st==="new"?"on s0":""}">New</button>
         <button data-comp="${c.id}:study" class="${st==="study"?"on s2":""}">بجهزها</button>
@@ -773,7 +773,7 @@ function openCase(){
     <button class="btn gold" data-act="savecase">حفظ وفتح الموضوع</button>
   </div></div>`;
 }
-function openMergePreview(text){
+function openادمجPreview(text){
   let sum;
   try{ sum=mergeSummary(text); }catch(e){ toast("الملف مش صالح"); return; }
   $("#overlay").innerHTML = `<div class="modal"><div class="box">
@@ -823,7 +823,7 @@ function mergeInto(text){
   const mergeList=(key,src)=>{ const cur=U[key]||(U[key]=[]); const ids=new Set(cur.map(x=>x.id));
     (src||[]).forEach(x=>{ if(!ids.has(x.id)) cur.push(x); }); };
   mergeList("notes",inc.notes); mergeList("cases",inc.cases); mergeList("sources",inc.sources);
-  mergeList("exams",inc.exams); mergeList("questions",inc.questions);
+  mergeList("exams",inc.exams); mergeList("سؤال",inc.سؤال);
   U.comp=U.comp||{}; Object.keys(inc.comp||{}).forEach(k=>{ if(!(k in U.comp)) U.comp[k]=inc.comp[k]; });
   U.compBy=U.compBy||{}; Object.keys(inc.compBy||{}).forEach(k=>{ if(!(k in U.compBy)) U.compBy[k]=inc.compBy[k]; });
   if(inc.lastBackup && (!U.lastBackup||inc.lastBackup>U.lastBackup)) U.lastBackup=inc.lastBackup;
@@ -840,11 +840,11 @@ function quizBody(){
         <span class="pill">${"Question "+(Q.session.i+1)+" of "+Q.session.ids.length}</span>${dm()}</div>
       <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
       ${done?"":`<div class="conf">
-        <div class="xs muted">Before you answer: how sure are you?</div>
+        <div class="xs muted">قبل ما تجاوب: إنت واثق قد إيه؟</div>
         <div class="confrow">
-          <button data-conf="sure" class="${conf==="sure"?"on sure":""}">Sure</button>
-          <button data-conf="unsure" class="${conf==="unsure"?"on":""}">Unsure</button>
-          <button data-conf="guess" class="${conf==="guess"?"on guess":""}">Guess</button>
+          <button data-conf="sure" class="${conf==="sure"?"on sure":""}">متأكد</button>
+          <button data-conf="unsure" class="${conf==="unsure"?"on":""}">متردد</button>
+          <button data-conf="guess" class="${conf==="guess"?"on guess":""}">تخمين</button>
         </div>
       </div>`}
       <div>${q.opts.map((o,i)=>{
@@ -854,24 +854,24 @@ function quizBody(){
         return `<button class="${cls}" data-opt="${i}" ${done?"disabled":""}><div class="k">${"ABCDE"[i]}</div><p dir="ltr" style="text-align:left">${esc(o)}</p></button>`;
       }).join("")}</div>
       ${done?`<div class="feedback ${good?"ok":"no"}">
-          <b>${good?"Correct ✓":(chosen===q.ans?"Right but a guess · counted wrong":"Wrong ✕")}</b>
-          <div class="xs muted" style="margin-top:7px">Explanation</div>
+          <b>${good?"إجابة صح ✓":(chosen===q.ans?"صح بس تخمين · هيتحسب غلط":"الإجابة غلط ✕")}</b>
+          <div class="xs muted" style="margin-top:7px">الشرح</div>
           <div style="margin-top:3px">${bi(q.why)}</div>
-          <div class="xs muted" style="margin-top:8px">Source: <span class="en">${esc(q.src)}</span></div>
-          ${chosen===q.ans?"":`<div class="xs muted" style="margin-top:4px">Correct answer: <span class="en">${"ABCDE"[q.ans]}</span></div>`}
+          <div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src)}</span></div>
+          ${chosen===q.ans?"":`<div class="xs muted" style="margin-top:4px">الإجابة الصح: <span class="en">${"ABCDE"[q.ans]}</span></div>`}
           ${q.newer?`<div class="newer"><b>Newer note · <span class="ltr">${esc(q.newer.date)}</span></b><div>${bi(q.newer.text)}</div></div>`:""}
-          ${good?"":`<div class="xs muted" style="margin-top:11px">Why was it wrong?</div>
+          ${good?"":`<div class="xs muted" style="margin-top:11px">إيه سبب الغلط؟</div>
             <div class="reasons">${REASONS.map(([k,t])=>`<button data-reason="${k}" class="${reason===k?"on":""}">${t}</button>`).join("")}</div>`}
           <div class="xs gold" style="margin-top:10px">${gap?"Comes back in "+gap+" days":""}</div>
-          <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 Read the explanation</button>
+          <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 اسمع الشرح</button>
           <div class="xs muted" id="audiostat" style="margin-top:6px;line-height:1.7"></div>
         </div>
-        <button class="btn gold" data-act="next">${Q.session.i+1<Q.session.ids.length?"Next question →":"Finish session"}</button>`
-       :`<button class="btn gold" data-act="submit" ${(chosen===null||!conf)?"disabled style=opacity:.5":""}>${conf?"Confirm answer":"Pick your confidence first"}</button>`}`;
+        <button class="btn gold" data-act="next">${Q.session.i+1<Q.session.ids.length?"السؤال اللي بعده ←":"خلّص الجلسة"}</button>`
+       :`<button class="btn gold" data-act="submit" ${(chosen===null||!conf)?"disabled style=opacity:.5":""}>${conf?"تأكيد الإجابة":"اختار درجة ثقتك الأول"}</button>`}`;
 }
 
 const views = {
-  "/questions": ()=>{
+  "/سؤال": ()=>{
     const s=stats();
     const rows=Object.entries(s.byTopic).map(([t,v])=>{
       const v100=Math.round(v.ok*100/v.all);
@@ -884,24 +884,24 @@ const views = {
           <div class="pill ${cls}">${v100}%</div>${dm()}</div></button>`;
     }).join("");
     return header() + `
-      <h1 class="h1">Question bank</h1>
-      <p class="sub">Best-of-five questions for the Egyptian Fellowship in critical care, with supporting internal medicine</p>
+      <h1 class="h1">بنك الأسئلة</h1>
+      <p class="sub">أسئلة اختيار من متعدد بخمس اختيارات، للزمالة المصرية في العناية المركزة وأسئلة باطنة مساندة</p>
       <div class="hero">
-        <h3>Quick session · 10 questions</h3>
-        <p>Weakest topics first · 4 minutes</p>
-        <button class="cta" data-act="start">Start session →</button>
+        <h3>جلسة سريعة · 10 أسئلة</h3>
+        <p>الموضوعات اللي ضعيف فيها الأول · 4 دقايق</p>
+        <button class="cta" data-act="start">ابدأ الجلسة ←</button>
       </div>
-      <button class="addbtn" data-act="examgo">Mock exam · ${DB.user.examCount||30} questions in ${DB.user.examMinutes||45} minutes →</button>
+      <button class="addbtn" data-act="examgo">امتحان محاكي · ${DB.user.examCount||30} سؤال في ${DB.user.examMinutes||45} دقيقة ←</button>
       <div class="kpis">
-        <div class="kpi"><b>${bank().length}</b><span>questions in the bank</span></div>
-        <div class="kpi"><b class="gold">${s.due}</b><span>due for review</span></div>
-        <div class="kpi"><b>${s.acc}%</b><span>Your accuracy</span></div>
+        <div class="kpi"><b>${bank().length}</b><span>سؤال في البنك</span></div>
+        <div class="kpi"><b class="gold">${s.due}</b><span>مستحق للمراجعة</span></div>
+        <div class="kpi"><b>${s.acc}%</b><span>دقتك</span></div>
       </div>
-      <div class="sec"><h2>Your topics</h2><a href="#/stats">Details</a></div>
+      <div class="sec"><h2>موضوعاتك</h2><a href="#/stats">التفاصيل</a></div>
       <div class="list">${rows}</div>
-      <div class="sec"><h2>Coming up</h2><a href="#" data-act="start">All</a></div>
-      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek===1?"1 question":s.dueWeek+" questions"} coming up this week</b>
-        <span>Ladder: 1 · 3 · 7 · 21 · 45 days · a wrong answer sends it back to the start</span></div>
+      <div class="sec"><h2>مراجعة قادمة</h2><a href="#" data-act="start">الكل</a></div>
+      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek===1?"1 question":s.dueWeek+" سؤال"} جاي خلال الأسبوع</b>
+        <span>السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم</span></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
           <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
   },
@@ -911,10 +911,10 @@ const views = {
       const q=(params.get("q")||"").trim().toLowerCase();
       const hit=c=>!q||c.name.toLowerCase().includes(q)||c.ar.indexOf(q)>=0||c.id.includes(q);
       return header()+`
-        <a class="backlink" href="#/competency">← Competencies</a>
-        <h1 class="h1">Equations &amp; scores</h1>
-        <p class="sub">Every score as a calculator: enter the numbers, get the result, the interpretation and the source</p>
-        ${searchBox("Search by English or Arabic name","calcq")}
+        <a class="backlink" href="#/competency">← المهارات</a>
+        <h1 class="h1">معادلات وحاسبات</h1>
+        <p class="sub">كل score بحاسبة: تدخل الأرقام، تطلع النتيجة والتفسير والمصدر</p>
+        ${searchBox("دور بالاسم الإنجليزي أو العربي","calcq")}
         ${CALC_GROUPS.map(g=>{
           const items=CALCS.filter(c=>c.g===g&&hit(c));
           if(!items.length) return "";
@@ -925,9 +925,9 @@ const views = {
         }).join("")}`;
     }
     const c=calcById(id);
-    if(!c) return header()+`<a class="backlink" href="#/calc">← Back</a><h1 class="h1">Calculator not found</h1>`;
+    if(!c) return header()+`<a class="backlink" href="#/calc">← رجوع</a><h1 class="h1">الحاسبة مش موجودة</h1>`;
     return header()+`
-      <a class="backlink" href="#/calc">← All calculators</a>
+      <a class="backlink" href="#/calc">← كل الحاسبات</a>
       <h1 class="h1" dir="ltr" style="text-align:left">${esc(c.name)}</h1>
       <p class="sub">${esc(c.ar)}</p>
       <div class="sheet" style="margin-bottom:12px">
@@ -938,12 +938,12 @@ const views = {
              <input data-k="${f.k}" type="number" inputmode="decimal" step="${f.step||1}" value="${f.def!==undefined?f.def:""}"
                placeholder="—" style="max-width:120px;text-align:center"></div>`).join("")}
       </div>
-      <div class="sheet" id="calcres"><p class="sub" style="margin:0">Fill the fields to see the result.</p></div>
-      <p class="ref" style="margin-top:12px">Source: ${esc(c.src)}</p>`;
+      <div class="sheet" id="calcres"><p class="sub" style="margin:0">كمّل الحقول وتظهر النتيجة هنا.</p></div>
+      <p class="ref" style="margin-top:12px">المصدر: ${esc(c.src)}</p>`;
   },
   "/topic": ()=>{
     const t=params.get("t")||"";
-    if(!t) return header()+`<h1 class="h1">Topics</h1><p class="sub">Pick a topic from the question bank.</p>`;
+    if(!t) return header()+`<h1 class="h1">الموضوعات</h1><p class="sub">اختار موضوع من بنك الأسئلة.</p>`;
     const qs=bank().filter(q=>q.topic===t);
     const gs=DB.content.guidelines.filter(g=>g.tag===t||(g.title+" "+g.chg).toLowerCase().includes(t.toLowerCase()));
     const ns=(DB.user.notes||[]).filter(n=>n.tags.includes(t)||(n.title+" "+n.body).toLowerCase().includes(t.toLowerCase()));
@@ -952,20 +952,20 @@ const views = {
     const wrong=DB.user.history.filter(r=>r.topic===t&&!isRight(r)).sort((a,b)=>b.ts-a.ts);
     return header()+`
       <h1 class="h1">${esc(t)}</h1>
-      <p class="sub">Everything linked to this topic in one place</p>
-      <button class="addbtn" data-act="newcase">+ Case on this topic</button>
-      <div class="sec"><h2>Your cases</h2><span class="xs muted">${cs.length}</span></div>
-      <div class="list">${cs.map(c=>`<div class="cw" style="border-color:var(--line)"><b>${esc(c.date)}</b><div class="m">${bi(c.point)}</div></div>`).join("")||`<p class="sub">No cases yet.</p>`}</div>
-      <div class="sec"><h2>Questions</h2><span class="xs muted">${qs.length}</span></div>
+      <p class="sub">كل حاجة مربوطة بالموضوع ده في مكان واحد</p>
+      <button class="addbtn" data-act="newcase">+ حالة على نفس الموضوع</button>
+      <div class="sec"><h2>حالاتك</h2><span class="xs muted">${cs.length}</span></div>
+      <div class="list">${cs.map(c=>`<div class="cw" style="border-color:var(--line)"><b>${esc(c.date)}</b><div class="m">${bi(c.point)}</div></div>`).join("")||`<p class="sub">مفيش حالات لسه.</p>`}</div>
+      <div class="sec"><h2>أسئلة</h2><span class="xs muted">${qs.length}</span></div>
       <div class="list">${qs.map(q=>`<div class="item"><div class="t"><b>${esc(q.domain)}</b>
-        <span dir="ltr" style="display:block;text-align:left">${esc(q.stem.slice(0,110))}…</span></div></div>`).join("")||`<p class="sub">No questions.</p>`}</div>
-      <div class="sec"><h2>Guidelines</h2><span class="xs muted">${gs.length}</span></div>
-      <div class="list">${gs.map(g=>`<div class="item"><div class="t"><b>${bi(g.title)}</b><span>${esc(g.date)}</span></div></div>`).join("")||`<p class="sub">No summaries.</p>`}</div>
-      <div class="sec"><h2>Your notes</h2><span class="xs muted">${ns.length}</span></div>
-      <div class="list">${ns.map(n=>`<div class="item"><div class="t"><b>${bi(n.title)}</b></div></div>`).join("")||`<p class="sub">No notes.</p>`}</div>
-      <div class="sec"><h2>Competency items</h2><span class="xs muted">${ci.length}</span></div>
-      <div class="list">${ci.map(it=>`<div class="item"><div class="t"><b>${bi(it.t)}</b></div></div>`).join("")||`<p class="sub">No items.</p>`}</div>
-      ${wrong.length?`<div class="sec"><h2>Wrong answers on this topic</h2><span class="xs muted">${wrong.length} محاولة</span></div>
+        <span dir="ltr" style="display:block;text-align:left">${esc(q.stem.slice(0,110))}…</span></div></div>`).join("")||`<p class="sub">مفيش أسئلة.</p>`}</div>
+      <div class="sec"><h2>جايدلاينs</h2><span class="xs muted">${gs.length}</span></div>
+      <div class="list">${gs.map(g=>`<div class="item"><div class="t"><b>${bi(g.title)}</b><span>${esc(g.date)}</span></div></div>`).join("")||`<p class="sub">مفيش ملخصات.</p>`}</div>
+      <div class="sec"><h2>ملاحظاتك</h2><span class="xs muted">${ns.length}</span></div>
+      <div class="list">${ns.map(n=>`<div class="item"><div class="t"><b>${bi(n.title)}</b></div></div>`).join("")||`<p class="sub">مفيش ملاحظات.</p>`}</div>
+      <div class="sec"><h2>بنود المهارات</h2><span class="xs muted">${ci.length}</span></div>
+      <div class="list">${ci.map(it=>`<div class="item"><div class="t"><b>${bi(it.t)}</b></div></div>`).join("")||`<p class="sub">مفيش بنود.</p>`}</div>
+      ${wrong.length?`<div class="sec"><h2>أخطاء على الموضوع</h2><span class="xs muted">${wrong.length} محاولة</span></div>
       <div class="list">${wrong.map(r=>{const qq=bank().find(x=>x.id===r.qid);
         const txt=qq?esc(qq.stem.slice(0,110))+"…":"سؤال مش في البنك";
         return `<div class="cw"><b dir="ltr" style="display:block;text-align:left">${txt}</b>
@@ -981,53 +981,53 @@ const views = {
           <div class="pill">${v.ok}/${v.all}</div></div>`).join("");
         const wrong=E.ids.map(id=>bank().find(q=>q.id===id)).filter(q=>q&&E.ans[q.id]!==q.ans);
         return header()+`
-          <h1 class="h1">Exam result</h1>
+          <h1 class="h1">نتيجة الامتحان</h1>
           <div class="big"><b>${last?last.score:0}/${last?last.total:0}</b><span>Time المسموح ${last?last.minutes:0} دقيقة</span></div>
-          <div class="sec"><h2>Breakdown by topic</h2></div>
+          <div class="sec"><h2>توزيع الموضوعات</h2></div>
           <div class="list">${rows||`<p class="sub">—</p>`}</div>
-          <div class="sec"><h2>What you got wrong</h2><span class="xs muted">${wrong.length}</span></div>
-          <div class="list">${wrong.map(q=>`<div class="cw"><b>${esc(q.topic)}</b><div class="m" dir="ltr" style="text-align:left">${esc(q.stem.slice(0,120))}…</div></div>`).join("")||`<p class="sub">Nothing wrong.</p>`}</div>
-          <button class="btn gold" data-act="examreset" style="margin-top:12px">New exam</button>`;
+          <div class="sec"><h2>اللي غلط</h2><span class="xs muted">${wrong.length}</span></div>
+          <div class="list">${wrong.map(q=>`<div class="cw"><b>${esc(q.topic)}</b><div class="m" dir="ltr" style="text-align:left">${esc(q.stem.slice(0,120))}…</div></div>`).join("")||`<p class="sub">مفيش غلط.</p>`}</div>
+          <button class="btn gold" data-act="examreset" style="margin-top:12px">امتحان جديد</button>`;
       }
       return header()+`
-        <h1 class="h1">Mock exam</h1>
-        <p class="sub">No feedback and no correct answer until the last question</p>
+        <h1 class="h1">امتحان محاكي</h1>
+        <p class="sub">مفيش تغذية راجعة ولا إجابة صح لحد آخر سؤال</p>
         <div class="sheet" style="margin-bottom:12px">
-          <div class="krow"><span>Questions</span><b>${Math.min(DB.user.examCount||30,avail)}</b></div>
-          <div class="krow"><span>Time</span><b>${DB.user.examMinutes||45} دقيقة</b></div>
-          <div class="krow"><span>In the bank</span><b>${avail} سؤال</b></div>
+          <div class="krow"><span>أسئلة</span><b>${Math.min(DB.user.examCount||30,avail)}</b></div>
+          <div class="krow"><span>الوقت</span><b>${DB.user.examMinutes||45} دقيقة</b></div>
+          <div class="krow"><span>البنك فيه</span><b>${avail} سؤال</b></div>
         </div>
-        <button class="btn gold" data-act="examstart">Start the exam</button>
-        <p class="ref">Count and time are set in Settings.</p>`;
+        <button class="btn gold" data-act="examstart">ابدأ الامتحان</button>
+        <p class="ref">العدد والوقت بيتعدلوا من الإعدادات.</p>`;
     }
     const q=bank().find(x=>x.id===E.ids[E.i]);
     const chosen=E.ans[q.id];
     return header()+`
-      <div class="timer"><span class="xs muted">Time left</span><b id="clock">--:--</b></div>
+      <div class="timer"><span class="xs muted">الوقت الباقي</span><b id="clock">--:--</b></div>
       <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${bi("سؤال "+(E.i+1)+" من "+E.ids.length)}</span></div>
       <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
       <div>${q.opts.map((o,i)=>`<button class="opt ${chosen===i?"sel":""}" data-examopt="${i}"><div class="k">${"ABCDE"[i]}</div>
         <p dir="ltr" style="text-align:left">${esc(o)}</p></button>`).join("")}</div>
       <button class="btn gold" data-act="${E.i+1<E.ids.length?"examnext":"examsubmit"}" ${chosen===undefined?"disabled style=opacity:.5":""}>
-        ${E.i+1<E.ids.length?"Next question →":"سلّم الامتحان"}</button>`;
+        ${E.i+1<E.ids.length?"السؤال اللي بعده ←":"سلّم الامتحان"}</button>`;
   },
   "/quiz": ()=> header() + `<div id="qwrap">` + quizBody() + `</div>`,
   "/guidelines": ()=>{
     const sub = params.get("t")||"sum";
     const subtabs = `<div class="chips" style="margin-bottom:14px">
-      <button class="chip ${sub==="sum"?"on":""}" data-act="gsum">Summaries</button>
-      <button class="chip ${sub==="src"?"on":""}" data-act="gsrc">Sources</button></div>`;
-    if(sub==="src") return header()+`<h1 class="h1">Guidelines</h1>`+subtabs+views["/sources"]();
+      <button class="chip ${sub==="sum"?"on":""}" data-act="gsum">الملخصات</button>
+      <button class="chip ${sub==="src"?"on":""}" data-act="gsrc">المصادر</button></div>`;
+    if(sub==="src") return header()+`<h1 class="h1">جايدلاينs</h1>`+subtabs+views["/sources"]();
     const tag = params.get("tag")||"All";
     const qq = (params.get("q")||"").trim();
     const tags=["All",...new Set(DB.content.guidelines.map(g=>g.tag))];
     const list = DB.content.guidelines.filter(g=>
       (tag==="All"||g.tag===tag) && (!qq || (g.title+g.chg+g.org).toLowerCase().includes(qq.toLowerCase())));
     return header() + `
-      <h1 class="h1">Guidelines</h1>
+      <h1 class="h1">جايدلاينs</h1>
       ${subtabs}
-      <p class="sub">Summaries from approved sources · ${DB.content.guidelines.length} summaries</p>
-      ${searchBox("ابحث في Summaries…","gsearch")}
+      <p class="sub">الملخصات from approved sources · ${DB.content.guidelines.length} summaries</p>
+      ${searchBox("ابحث في الملخصات…","gsearch")}
       <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
       <div class="list">
         ${list.map(g=>`<div class="item" style="align-items:stretch;flex-direction:column;gap:7px">
@@ -1038,23 +1038,23 @@ const views = {
             `<div style="font-size:15.5px;color:#C6D5E3;line-height:1.85;display:flex;gap:7px;margin-top:4px">
                <span class="gold" style="flex:none">•</span><span>${bi(c.trim())}</span></div>`).join("")}</div>
           <div class="row between" style="width:100%;margin-top:2px">
-            <a class="xs gold" href="${esc(g.link)}" target="_blank" rel="noopener" style="text-decoration:none">Link ↗</a>
+            <a class="xs gold" href="${esc(g.link)}" target="_blank" rel="noopener" style="text-decoration:none">اللينك ↗</a>
             <span class="xs muted en">${esc(g.org)}</span></div>
-        </div>`).join("") || `<p class="sub">No matching summaries.</p>`}
+        </div>`).join("") || `<p class="sub">مفيش ملخصات مطابقة.</p>`}
       </div>`;
   },
   "/maps": ()=>{
     const qq=(params.get("q")||"").trim().toLowerCase();
     const list=DB.content.maps.filter(m=>!qq || (m.title+m.sub).toLowerCase().includes(qq));
     return header() + `
-      <h1 class="h1">Mind maps</h1>
+      <h1 class="h1">الخرائط الذهنية</h1>
       <p class="sub">Lesson posters and visual summaries · ${DB.content.maps.length} maps</p>
       ${searchBox("ابحث بعنوان الخريطة…","msearch")}
       <div class="grid">
         ${list.map(m=>`<div class="map">
           <div class="thumb" style="background:linear-gradient(160deg,${m.c1},${m.c2})">
             ${m.n?`<span class="n">محاضرة ${m.n}</span>`:""}
-            <span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">Demo</span>
+            <span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">تجريبي</span>
             <svg viewBox="0 0 120 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
               <circle cx="60" cy="52" r="19" fill="none" stroke="#D4AF63" stroke-width="1.2" opacity=".85"/>
               <circle cx="60" cy="52" r="8" fill="#D4AF63" opacity=".9"/>
@@ -1076,11 +1076,11 @@ const views = {
     const srcs=DB.user.sources||[];
     const noSrc=bank().filter(q=>!q.src).length;
     const list=srcs.filter(x=>!qq || (x.title+x.meta+x.kind).toLowerCase().includes(qq));
-    return (embed?"":header()+`<h1 class="h1">Sources</h1>`)+`
+    return (embed?"":header()+`<h1 class="h1">المصادر</h1>`)+`
       <p class="sub">Every question counts against its source, and no answer comes without one</p>
-      <div class="warn"><b>Rule</b><span>السؤال بيتحسب على مصدره الأساسي، وأي مصدر تاني بيدعم نفس النقطة بيتحط جنبه كدعم. أسئلة بدون مصدر: ${noSrc} من ${bank().length}.</span></div>
+      <div class="warn"><b>القاعدة</b><span>السؤال بيتحسب على مصدره الأساسي، وأي مصدر تاني بيدعم نفس النقطة بيتحط جنبه كدعم. أسئلة بدون مصدر: ${noSrc} من ${bank().length}.</span></div>
       ${searchBox("ابحث في Sources…","ssearch")}
-      <button class="addbtn" data-act="newsource">+ New source</button>
+      <button class="addbtn" data-act="newsource">+ مصدر جديد</button>
       <div class="list">
         ${list.map(x=>{
           const n=bank().filter(q=>q.src===x.title).length;
@@ -1088,41 +1088,41 @@ const views = {
             <div class="s1"><b>${bi(x.title)}</b><span>${bi((x.kind||"مصدر")+(x.meta?" · "+x.meta:"")+" · مبني عليه "+n+" سؤال")}</span></div>
             ${x.link?`<a class="xs gold" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>`:""}
             <div class="pill ${n?"g":"a"}">${n}</div>
-          </div>`;}).join("") || `<p class="sub">No matching sources.</p>`}
+          </div>`;}).join("") || `<p class="sub">مفيش مصادر مطابقة.</p>`}
       </div>
       <p class="ref">لما تضيف Link، التطبيق بيسحب الصفحات المباشرة البسيطة بس. المواقع اللي محتاجة تسجيل دخول أو محتواها متحرك مش بتتسحب، والملفات بتترفع زي ما هي.</p>`;
   },
   "/settings": ()=>{
     const k=ttsKey();
     return header()+`
-      <h1 class="h1">Settings</h1>
-      <p class="sub">The key is stored on your device only and never appears in an exported copy</p>
+      <h1 class="h1">الإعدادات</h1>
+      <p class="sub">المفتاح بيتخزن على جهازك بس، ومش بيطلع في نسخة التصدير</p>
       <div class="sheet" style="margin-bottom:12px">
-        <div class="row between" style="margin-bottom:9px"><b class="sm">Gemini key</b>
+        <div class="row between" style="margin-bottom:9px"><b class="sm">مفتاح Gemini</b>
           <span class="pill ${k?"g":"a"}">${k?"Saved":"Not set"}</span></div>
-        <input id="ttskey" type="password" placeholder="Paste the key here" value="${esc(k)}">
+        <input id="ttskey" type="password" placeholder="الصق المفتاح هنا" value="${esc(k)}">
         <div class="row" style="gap:8px;margin-top:10px">
-          <button class="btn gold" data-act="savetts" style="flex:1">Save</button>
-          <button class="btn ghost" data-act="testtts" style="flex:1">Test voice</button>
+          <button class="btn gold" data-act="savetts" style="flex:1">حفظ</button>
+          <button class="btn ghost" data-act="testtts" style="flex:1">اختبر الصوت</button>
         </div>
         <div class="xs muted" id="ttsout" style="margin-top:9px;line-height:1.7"></div>
       </div>
       <div class="sheet" style="margin-bottom:12px">
-        <div class="row between" style="margin-bottom:9px"><b class="sm">Mock exam</b>
-          <span class="xs muted">${DB.user.examCount||30} questions · ${DB.user.examMinutes||45} minutes</span></div>
+        <div class="row between" style="margin-bottom:9px"><b class="sm">امتحان محاكي</b>
+          <span class="xs muted">${DB.user.examCount||30} سؤال · ${DB.user.examMinutes||45} دقيقة</span></div>
         <div class="row" style="gap:8px">
           <input id="excount" type="number" min="5" max="60" value="${DB.user.examCount||30}" placeholder="Questions">
           <input id="exmins" type="number" min="10" max="180" value="${DB.user.examMinutes||45}" placeholder="minutes">
         </div>
-        <button class="btn ghost" data-act="saveexam" style="margin-top:9px">Save exam settings</button>
+        <button class="btn ghost" data-act="saveexam" style="margin-top:9px">حفظ إعدادات الامتحان</button>
       </div>
       <div class="sheet" style="margin-bottom:12px">
-        <div class="row between" style="margin-bottom:9px"><b class="sm">Voice</b>
+        <div class="row between" style="margin-bottom:9px"><b class="sm">الصوت</b>
           <span class="xs muted ltr">${TTS_MODEL}</span></div>
         <input id="ttsvoice" placeholder="Voice name" value="${esc(DB.user.ttsVoice||"Kore")}">
         <p class="ref" style="margin:9px 0 0">Voice الافتراضي Kore. الأصوات الإقليمية العربية بتتجاب من مكتبة الأصوات على نفس المفتاح.</p>
       </div>
-      <div class="warn"><b>Security</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
+      <div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
   },
   "/notes": ()=>{
     const qq=(params.get("q")||"").trim().toLowerCase();
@@ -1132,14 +1132,14 @@ const views = {
       (tag==="All"||n.tags.includes(tag)) &&
       (!qq || (n.title+n.body+n.tags.join(" ")).toLowerCase().includes(qq)));
     return header() + `
-      <h1 class="h1">Notes</h1>
-      <p class="sub">Your notes with search and tags · ${DB.user.notes.length} notes</p>
-      ${searchBox("Search your notes…","nsearch")}
+      <h1 class="h1">ملاحظات</h1>
+      <p class="sub">ملاحظاتك with search and tags · ${DB.user.notes.length} notes</p>
+      ${searchBox("ابحث في ملاحظاتك…","nsearch")}
       <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-ntag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
       <div class="list">
         ${list.map(n=>`<button class="note" data-note="${esc(n.id)}" style="border:1px solid var(--line)"><b dir="auto">${bi(n.title)}</b><p dir="auto">${bi(n.body)}</p>
           <div class="tags">${(Array.isArray(n.tags)?n.tags:String(n.tags||"").split(",")).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}${dm()}</div></button>`).join("") ||
-          `<p class="sub">No matching notes.</p>`}
+          `<p class="sub">مفيش ملاحظات مطابقة.</p>`}
       </div>
       <button class="fab" data-act="newnote">+</button>`;
   },
@@ -1168,36 +1168,36 @@ const views = {
         const cb=(DB.user.compBy||{})[it.id];
         return `<div class="ci">
           <div class="ttl">${bi(it.t)}</div>
-          <div class="lbl"><s>Know</s><span>${bi(it.k)}</span></div>
+          <div class="lbl"><s>تعرفه</s><span>${bi(it.k)}</span></div>
           <div class="lbl"><s>Do</s><span>${bi(it.d)}</span></div>
           <div class="st">
             <button data-comp="${it.id}:new" class="${st==="new"?"on s0":""}">New</button>
-            <button data-comp="${it.id}:study" class="${st==="study"?"on s2":""}">Studying</button>
-            <button data-comp="${it.id}:done" class="${st==="done"?"on":""}">Mastered</button>
+            <button data-comp="${it.id}:study" class="${st==="study"?"on s2":""}">بذاكر</button>
+            <button data-comp="${it.id}:done" class="${st==="done"?"on":""}">متقن</button>
           </div>
-          <div class="by">${cb?`أكّده ${bi(cb.by)} · <span class="ltr">${esc(cb.date)}</span> · <button class="gold" data-act="confirmby" data-cid="${it.id}">Edit</button>`:`<button data-act="confirmby" data-cid="${it.id}">Who confirmed it? (optional)</button>`}</div>
+          <div class="by">${cb?`أكّده ${bi(cb.by)} · <span class="ltr">${esc(cb.date)}</span> · <button class="gold" data-act="confirmby" data-cid="${it.id}">تعديل</button>`:`<button data-act="confirmby" data-cid="${it.id}">مين أكّده؟ (اختياري)</button>`}</div>
         </div>`;}).join("");
       return `<div class="cd">
         <button data-act="ctoggle" data-id="${d.id}">
           <div class="nm"><b>${bi(d.name)}</b><span>${d.items.length} بنود</span></div>
           <div class="pg"><i><b style="width:${Math.round(dd*100/d.items.length)}%"></b></i><em>${dd}/${d.items.length}</em></div>
         </button>
-        ${op?body+`<div class="src" style="margin:0;padding:8px 13px 11px;background:#0C1926">Source: <span class="ltr">${esc(d.ref)}</span></div>`:""}
+        ${op?body+`<div class="src" style="margin:0;padding:8px 13px 11px;background:#0C1926">المصدر: <span class="ltr">${esc(d.ref)}</span></div>`:""}
       </div>`;
     }).join("");
     return header()+`
-      <h1 class="h1">Critical care competencies</h1>
-      <a class="addbtn" href="#/calc" style="text-decoration:none">Equations &amp; scores · ${CALCS.length} calculators →</a>
-      <p class="sub">Every item splits into what you know and what you can do</p>
+      <h1 class="h1">المهارات المطلوبة في العناية المركزة</h1>
+      <a class="addbtn" href="#/calc" style="text-decoration:none">حاسبات ومعادلات · ${CALCS.length} حاسبة ←</a>
+      <p class="sub">كل بند فيه اللي تعرفه واللي تعمله بإيدك</p>
       <div class="card" style="margin:12px 0">
-        <div class="row between"><b class="sm">Your map progress</b><span class="pill ${pct>=50?"g":"a"}">${pct}%</span></div>
+        <div class="row between"><b class="sm">تقدّمك في الخريطة</b><span class="pill ${pct>=50?"g":"a"}">${pct}%</span></div>
         <div class="pbar"><i style="width:${done*100/tot}%;background:#2F7D61"></i><i style="width:${study*100/tot}%;background:#C9A24A"></i></div>
         <div class="row between xs muted"><span>${done} Mastered</span><span>${study} Studying</span><span>${tot-done-study} New</span></div>
       </div>
-      ${searchBox("Search competencies…","csearch")}
+      ${searchBox("ابحث في الكفايات…","csearch")}
       <div class="chips">${fchips.map(([k,t])=>`<button class="chip ${k===f?"on":""}" data-cf="${k}">${t}</button>`).join("")}</div>
-      <p class="ref">Temporary international reference: <span class="ltr">CoBaTrICE (ESICM) 2021</span>. ${bi(COMP.note)}</p>
-      ${doms || `<p class="sub">No matching items.</p>`}
+      <p class="ref">مرجع دولي مؤقت: <span class="ltr">CoBaTrICE (ESICM) 2021</span>. ${bi(COMP.note)}</p>
+      ${doms || `<p class="sub">مفيش بنود مطابقة.</p>`}
       ${courseBlock(f)}`;
   },
   "/stats": ()=>{
@@ -1208,51 +1208,51 @@ const views = {
     const cw=s.confidentWrong.slice(0,6);
     const needBackup = s.backupAge===null || s.backupAge>=7;
     return header() + `
-      <h1 class="h1">Statistics</h1>
-      <p class="sub">Last 30 days · ${s.total} questions answered</p>
+      <h1 class="h1">الإحصائيات</h1>
+      <p class="sub">آخر 30 يوم · ${s.total} سؤال محلول</p>
       ${needBackup?`<div class="banner"><div>
-        <b>${s.backupAge===null?"مفيش نسخة احتياطية New":"Last backup احتياطية من "+s.backupAge+" يوم"}</b>
-        <p>Your data lives on your device only. Export a full copy before anything happens.</p>
-        <button class="go" data-act="export">Export a copy now</button></div></div>`:""}
-      <div class="big"><b>${s.acc}%</b><span>Overall accuracy · ${s.ok} correct of ${s.total}</span></div>
+        <b>${s.backupAge===null?"مفيش نسخة احتياطية New":"آخر نسخة احتياطية من "+s.backupAge+" يوم"}</b>
+        <p>بياناتك على الجهاز بس. صدّر نسخة كاملة قبل ما يحصل حاجة.</p>
+        <button class="go" data-act="export">صدّر نسخة الآن</button></div></div>`:""}
+      <div class="big"><b>${s.acc}%</b><span>الدقة الإجمالية · ${s.ok} صح من ${s.total}</span></div>
       <div class="kpis" style="margin-top:12px">
-        <div class="kpi"><b>${s.total}</b><span>questions</span></div>
-        <div class="kpi"><b class="gold">${s.streak}</b><span>day streak</span></div>
-        <div class="kpi"><b>${s.due}</b><span>due for review</span></div>
+        <div class="kpi"><b>${s.total}</b><span>سؤال</span></div>
+        <div class="kpi"><b class="gold">${s.streak}</b><span>يوم متواصل</span></div>
+        <div class="kpi"><b>${s.due}</b><span>مستحق للمراجعة</span></div>
       </div>
-      <div class="sec"><h2>Confident mistakes</h2><span class="xs muted">${s.confidentWrong.length}</span></div>
+      <div class="sec"><h2>أخطاء واثق</h2><span class="xs muted">${s.confidentWrong.length}</span></div>
       <p class="ref" style="margin-top:0">أسئلة جاوبتها غلط وإنت Sure. دي أخطر حاجة في المذاكرة، عشان كده ليها قايمة لوحدها.</p>
       <div class="list">${cw.map(r=>{
         const q=bank().find(x=>x.id===r.qid);
         return `<div class="cw"><b>${esc(r.topic)}</b>
           ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem)}</div>`:""}
           <div class="m">${bi("جاوبتها غلط وإنت Sure · "+fmtDate(r.ts))}${r.reason?" · "+esc(RLABEL(r.reason)):""}</div>
-        </div>`;}).join("") || `<p class="sub">No confident mistakes yet.</p>`}</div>
+        </div>`;}).join("") || `<p class="sub">مفيش أخطاء واثق لحد دلوقتي.</p>`}</div>
       <div class="card" style="margin:14px 0">
-        <div class="row between"><b class="sm">Daily activity</b><span class="xs muted">5 weeks</span></div>
+        <div class="row between"><b class="sm">النشاط اليومي</b><span class="xs muted">5 أسابيع</span></div>
         <div class="heat">${heat}</div>
       </div>
-      <div class="sec"><h2>Weakest topics</h2></div>
+      <div class="sec"><h2>أضعف الموضوعات</h2></div>
       <div class="list">${weak.map(({t,v100})=>`<div class="item"><div class="t"><b>${esc(t)}</b>
         <div class="bar ${v100<65?"warn":"mid"}"><i style="width:${v100}%"></i></div></div>
         <div class="pill ${v100<65?"r":"a"}">${v100}%</div></div>`).join("")}</div>
-      <div class="sec"><h2>Review schedule</h2><a href="#" data-act="start">Start reviewing</a></div>
+      <div class="sec"><h2>جدول المراجعة</h2><a href="#" data-act="start">ابدأ المراجعة</a></div>
       <p class="ref" style="margin-top:0">Ladder: 1 · 3 · 7 · 21 · 45 days. Any wrong answer sends the question back to the start.</p>
       <div class="sheet">
-        <div class="krow"><span>Due now</span><b class="gold">${s.dueNow}</b></div>
-        <div class="krow"><span>Tomorrow and after</span><b>${s.dueTomorrow}</b></div>
-        <div class="krow"><span>Within the week</span><b>${s.dueWeek}</b></div>
+        <div class="krow"><span>مستحق دلوقتي</span><b class="gold">${s.dueNow}</b></div>
+        <div class="krow"><span>بكرة وبعده</span><b>${s.dueTomorrow}</b></div>
+        <div class="krow"><span>خلال الأسبوع</span><b>${s.dueWeek}</b></div>
       </div>
-      <div class="sec"><h2>Your backup</h2></div>
+      <div class="sec"><h2>نسختك الاحتياطية</h2></div>
       <div class="sheet">
-        <button class="krow" data-act="export"><span>Export a full copy (JSON)</span><span class="gold">↓</span></button>
-        <button class="krow" data-act="import"><span>Import a copy</span><span class="gold">↑</span></button>
-        <div class="krow"><span>Last backup</span><span class="xs muted">${bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب")}</span></div>
+        <button class="krow" data-act="export"><span>تصدير نسخة كاملة (JSON)</span><span class="gold">↓</span></button>
+        <button class="krow" data-act="import"><span>استيراد نسخة</span><span class="gold">↑</span></button>
+        <div class="krow"><span>آخر نسخة</span><span class="xs muted">${bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب")}</span></div>
       </div>
-      <div class="sec"><h2>Audio review</h2></div>
+      <div class="sec"><h2>مراجعة صوتية</h2></div>
       <div class="sheet">
-        <button class="krow" data-act="voice"><span>Listen to today’s mistakes</span><span class="gold">🔊</span></button>
-        <button class="krow" data-act="voicestop"><span>Stop playback</span><span class="xs muted">■</span></button>
+        <button class="krow" data-act="voice"><span>اسمع أخطاء النهاردة</span><span class="gold">🔊</span></button>
+        <button class="krow" data-act="voicestop"><span>وقف القراءة</span><span class="xs muted">■</span></button>
         <div class="xs muted" id="voicestat" style="margin-top:6px;line-height:1.7"></div>
       </div>
       <input type="file" id="filein" accept="application/json,.json" style="display:none">`;
@@ -1260,9 +1260,9 @@ const views = {
   "/selftest": ()=>{
     const rows = SELFTEST_OUT ? SELFTEST_OUT.map(([st,n])=>`<div class="item"><div class="t"><b>${n}</b></div>
         <div class="pill ${st==="PASS"?"g":"r"}">${st}</div></div>`).join("")
-      : `<div class="item"><div class="t"><b>Running…</b></div></div>`;
-    return header()+`<h1 class="h1">Self test</h1>
-      <p class="sub">Checks that tabs, saving and export really work</p>
+      : `<div class="item"><div class="t"><b>جاري التشغيل…</b></div></div>`;
+    return header()+`<h1 class="h1">اختبار داخلي</h1>
+      <p class="sub">بيتأكد إن التابات والحفظ والتصدير شغالين فعلاً</p>
       <div class="list" id="tlist">${rows}</div>`;
   }
 };
@@ -1278,7 +1278,7 @@ async function runSelftest(){
   const t=async(name,fn)=>{ try{ const r=await fn(); out.push([r?"PASS":"FAIL",name]); }
     catch(e){ out.push(["ERR",name+"، "+e.message]); } paint(); };
   await t("التاب على الإجابة بيختار", async()=>{
-    location.hash="#/questions"; await tick();
+    location.hash="#/سؤال"; await tick();
     document.querySelector('[data-act="start"]').click(); await tick();
     document.querySelector('[data-conf="unsure"]').click(); await tick();
     document.querySelector('[data-opt="2"]').click(); await tick();
@@ -1308,7 +1308,7 @@ async function runSelftest(){
     const okk = gap===1 && r.step===0 && !isRight(r);
     DB.user.history=DB.user.history.filter(x=>x.qid!=="t-guess"); save(); return okk;
   });
-  await t("Confident mistakes بتظهر في القايمة", async()=>{
+  await t("أخطاء واثق بتظهر في القايمة", async()=>{
     const q={id:"t-cw",topic:"Test",ans:1};
     record(q,0,"sure","two");
     const okk = stats().confidentWrong.some(r=>r.qid==="t-cw");
@@ -1320,7 +1320,7 @@ async function runSelftest(){
   });
   await t("التصدير بيطلع JSON سليم", async()=>{
     const o=JSON.parse(exportJSON());
-    return !!o.user.history && o.content.questions.length>0 && !!o.exportedAt;
+    return !!o.user.history && o.content.سؤال.length>0 && !!o.exportedAt;
   });
   await t("الدمج بيرجع الإجابات", async()=>{
     const snap=exportJSON(); const before=DB.user.history.length;
@@ -1330,7 +1330,7 @@ async function runSelftest(){
     const n=DB.user.notes.length; addNote("اختبار","محتوى الاختبار",["اختبار"]);
     return DB.user.notes.length===n+1 && DB.user.notes[0].title==="اختبار";
   });
-  await t("البحث في Guidelines بيصفّي", async()=>{
+  await t("البحث في جايدلاينs بيصفّي", async()=>{
     location.hash="#/guidelines?q=GOLD"; await tick();
     return document.querySelectorAll(".list .item").length===1;
   });
@@ -1349,7 +1349,7 @@ async function runSelftest(){
     delete S[id]; save(); return okk;
   });
   await t("New source بيتSave وبيتصدّر", async()=>{
-    const n=(DB.user.sources||[]).length; addSource("Book or chapter","مصدر اختبار","","");
+    const n=(DB.user.sources||[]).length; addSource("كتاب أو فصل","مصدر اختبار","","");
     const okk=(DB.user.sources||[]).length===n+1 && !!JSON.parse(exportJSON()).user.sources;
     DB.user.sources.shift(); save(); return okk;
   });
@@ -1385,12 +1385,12 @@ async function runSelftest(){
     if(E.i===1){ examFinish(); await tick(60); }
     const rec=DB.user.exams[0];
     const okk = picked && (DB.user.exams||[]).length===before+1 && rec.total===E.ids.length && rec.score>=1
-      && document.body.textContent.indexOf("Exam result")>=0;
+      && document.body.textContent.indexOf("نتيجة الامتحان")>=0;
     DB.user.exams.shift(); save(); E.on=false; E.done=false;
     return okk;
   });
   await t("كارت الموضوع بيفتح صفحة الموضوع", async()=>{
-    location.hash="#/questions"; await tick();
+    location.hash="#/سؤال"; await tick();
     const card=document.querySelector("[data-topic]");
     if(!card) return false;
     const tp=card.dataset.topic;
@@ -1436,37 +1436,37 @@ function addNote(title, body, tags){
 }
 function openNote(){
   $("#overlay").innerHTML = `<div class="modal"><div class="box">
-    <div class="row between" style="margin-bottom:12px"><b class="kufi">New note</b>
-      <button class="chip" data-act="closemodal">Cancel</button></div>
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">ملاحظة جديدة</b>
+      <button class="chip" data-act="closemodal">إلغاء</button></div>
     <input id="ntitle" placeholder="Title">
-    <textarea id="nbody" placeholder="Medical note…"></textarea>
-    <input id="ntags" placeholder="Tags, comma separated">
-    <button class="btn gold" data-act="savenote">Save note</button>
+    <textarea id="nbody" placeholder="الملاحظة الطبية…"></textarea>
+    <input id="ntags" placeholder="وسوم مفصولة بفاصلة">
+    <button class="btn gold" data-act="savenote">حفظ الملاحظة</button>
   </div></div>`;
 }
 function openConfirm(id){
   const c=(DB.user.compBy||{})[id]||{by:"",date:fmtDate(Date.now())};
   $("#overlay").innerHTML = `<div class="modal"><div class="box">
-    <div class="row between" style="margin-bottom:12px"><b class="kufi">Who confirmed this item</b>
-      <button class="chip" data-act="closemodal">Cancel</button></div>
-    <input id="cby" placeholder="Consultant name" value="${esc(c.by||"")}">
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">مين أكّد البند</b>
+      <button class="chip" data-act="closemodal">إلغاء</button></div>
+    <input id="cby" placeholder="اسم الاستشاري" value="${esc(c.by||"")}">
     <input id="cdate" placeholder="Date" value="${esc(c.date||fmtDate(Date.now()))}">
-    <button class="btn gold" data-act="saveconfirm" data-cid="${id}">Save</button>
-    <p class="ref" style="margin:9px 0 0">Optional. Stored on your device and shown under the item.</p>
+    <button class="btn gold" data-act="saveconfirm" data-cid="${id}">حفظ</button>
+    <p class="ref" style="margin:9px 0 0">اختياري. بيتحفظ على جهازك وبيظهر تحت البند.</p>
   </div></div>`;
 }
 function openSource(){
   $("#overlay").innerHTML = `<div class="modal"><div class="box">
-    <div class="row between" style="margin-bottom:12px"><b class="kufi">New source</b>
-      <button class="chip" data-act="closemodal">Cancel</button></div>
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">مصدر جديد</b>
+      <button class="chip" data-act="closemodal">إلغاء</button></div>
     <select id="skind">
-      <option>Book or chapter</option><option>Guideline</option><option>Question file</option>
-      <option>Link</option><option>Notes</option>
+      <option>كتاب أو فصل</option><option>جايدلاين</option><option>ملف أسئلة</option>
+      <option>لينك</option><option>ملاحظات</option>
     </select>
     <input id="stitle" placeholder="Source name">
     <input id="smeta" placeholder="المؤلف أو الإصدار">
     <input id="slink" placeholder="Link (اختياري)">
-    <button class="btn gold" data-act="savesource">Save source</button>
+    <button class="btn gold" data-act="savesource">حفظ المصدر</button>
   </div></div>`;
 }
 function addSource(kind,title,meta,link){
@@ -1474,7 +1474,7 @@ function addSource(kind,title,meta,link){
   DB.user.sources.unshift({id:"s"+Date.now(),kind,title,meta,link,added:Date.now()}); save();
 }
 const TTS_MODEL="gemini-3.8-flash-tts";
-const bank = () => CONTENT.questions.concat(DB.user.questions||[]);
+const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 
 /* ============================ calculators ============================ */
 const CALC_GROUPS=["Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
@@ -1829,10 +1829,10 @@ function calcRun(c){
   const bad=[], empty=[];
   c.f.forEach(f=>{ const x=v[f.k];
     if(x===undefined||(typeof x==="number"&&isNaN(x))){ if(!f.opt) empty.push(f.l); return; }
-    if(f.min!==undefined&&(x<f.min||x>f.max)) bad.push(f.l+" must be between "+f.min+" and "+f.max+(f.u?" "+f.u:"")); });
-  if(bad.length){ box.innerHTML='<div class="warn"><b>Check the numbers</b><span>'+bad.map(esc).join(" · ")+'</span></div>'; return; }
+    if(f.min!==undefined&&(x<f.min||x>f.max)) bad.push(f.l+" لازم بين "+f.min+" و "+f.max+(f.u?" "+f.u:"")); });
+  if(bad.length){ box.innerHTML='<div class="warn"><b>راجع الأرقام</b><span>'+bad.map(esc).join(" · ")+'</span></div>'; return; }
   if(empty.length){ box.innerHTML='<p class="sub" style="margin:0">كمّل الحقول الناقصة: '+empty.map(esc).join(" · ")+'</p>'; return; }
-  let r; try{ r=c.run(v); }catch(e){ box.innerHTML='<div class="warn"><b>Cannot compute</b><span>Check the numbers</span></div>'; return; }
+  let r; try{ r=c.run(v); }catch(e){ box.innerHTML='<div class="warn"><b>مش قادر أحسب</b><span>راجع الأرقام</span></div>'; return; }
   box.innerHTML='<div class="big"><b>'+esc(String(r.val))+'</b><span>'+esc(r.unit||"")+'</span></div>'+
     '<div class="row" style="margin-top:10px"><span class="pill '+r.cls+'">'+esc(r.label)+'</span></div>'+
     (r.note?'<p style="margin:10px 0 0;line-height:1.9">'+bi(r.note)+'</p>':'');
@@ -1850,7 +1850,7 @@ function pickAudio(o){
   walk(o); return out;
 }
 async function synth(text){
-  const key=ttsKey(); if(!key) throw new Error("مفيش Gemini key محفوظ. ضيفه من Settings.");
+  const key=ttsKey(); if(!key) throw new Error("مفيش مفتاح Gemini محفوظ. ضيفه من Settings.");
   const voice=(DB.user.ttsVoice||"Kore").trim();
   const h={"content-type":"application/json","x-goog-api-key":key};
   const body={model:TTS_MODEL,
@@ -1888,7 +1888,7 @@ function doExport(){
 /* ============================ render + events ============================ */
 let lastRoute=null;
 function render(){
-  route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
+  route = (location.hash.replace(/^#/,"").split("?")[0] || "/سؤال");
   params = new URLSearchParams((location.hash.split("?")[1]||""));
   if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
     if(!Q.session) startSession();
@@ -1896,8 +1896,8 @@ function render(){
     if(params.has("sel")) Q.session.chosen=+params.get("sel");
     if(params.get("done")==="1") Q.session.done=true;
   }
-  const v = views[route] || views["/questions"];
-  $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>Not saved</b><span>Browser storage is full or blocked, so your changes are not saved. Export a copy now.</span><button class="chip" data-act="export" style="margin-top:8px">Export JSON</button></div>':'') + v();
+  const v = views[route] || views["/سؤال"];
+  $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>Browser storage is full or blocked, so your changes are not saved. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
   nav();
   if(route==="/calc" && params.get("id")){ const c=calcById(params.get("id")); if(c) calcRun(c); }
   const sameRoute = route===lastRoute;
@@ -1971,7 +1971,7 @@ document.addEventListener("click",e=>{
     case "next":
       if(Q.session.i+1 < Q.session.ids.length){ Q.session.i++; Q.session.chosen=null; Q.session.done=false;
         Q.session.conf=null; Q.session.reason=null; Q.session.gap=null; render(); }
-      else { Q.session=null; location.hash="#/questions"; toast("خلصت الجلسة · النتايج اتسجلت"); }
+      else { Q.session=null; location.hash="#/سؤال"; toast("خلصت الجلسة · النتايج اتسجلت"); }
       break;
     case "ctoggle": {
       const p=new URLSearchParams(params);
@@ -2004,7 +2004,7 @@ document.addEventListener("click",e=>{
     case "savesource": {
       const t=$("#stitle").value.trim()||"بدون اسم";
       addSource($("#skind").value,t,$("#smeta").value.trim(),$("#slink").value.trim());
-      $("#overlay").innerHTML=""; render(); toast("اتSave source"); break;
+      $("#overlay").innerHTML=""; render(); toast("اتحفظ المصدر"); break;
     }
 
     case "newcase": openCase(); break;
@@ -2038,7 +2038,7 @@ document.addEventListener("change",e=>{
   if(e.target.id!=="filein") return;
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ openMergePreview(r.result); };
+  r.onload=()=>{ openادمجPreview(r.result); };
   r.readAsText(f);
 });
 document.addEventListener("input",e=>{
@@ -2058,4 +2058,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+  </html>
