@@ -881,7 +881,7 @@ const views = {
         <span>${bi(v.ok+"/"+v.all+" صح · "+fmtDate(Date.now()))}</span>
         <div class="bar ${c}"><i style="width:${v100}%"></i></div></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
-          <div class="pill ${cls}">${v100}٪</div>${dm()}</div></button>`;
+          <div class="pill ${cls}">${v100}%</div>${dm()}</div></button>`;
     }).join("");
     return header() + `
       <h1 class="h1">Question bank</h1>
@@ -895,7 +895,7 @@ const views = {
       <div class="kpis">
         <div class="kpi"><b>${bank().length}</b><span>questions in the bank</span></div>
         <div class="kpi"><b class="gold">${s.due}</b><span>due for review</span></div>
-        <div class="kpi"><b>${s.acc}٪</b><span>Your accuracy</span></div>
+        <div class="kpi"><b>${s.acc}%</b><span>Your accuracy</span></div>
       </div>
       <div class="sec"><h2>Your topics</h2><a href="#/stats">Details</a></div>
       <div class="list">${rows}</div>
@@ -1190,7 +1190,7 @@ const views = {
       <a class="addbtn" href="#/calc" style="text-decoration:none">Equations &amp; scores · ${CALCS.length} calculators →</a>
       <p class="sub">Every item splits into what you know and what you can do</p>
       <div class="card" style="margin:12px 0">
-        <div class="row between"><b class="sm">Your map progress</b><span class="pill ${pct>=50?"g":"a"}">${pct}٪</span></div>
+        <div class="row between"><b class="sm">Your map progress</b><span class="pill ${pct>=50?"g":"a"}">${pct}%</span></div>
         <div class="pbar"><i style="width:${done*100/tot}%;background:#2F7D61"></i><i style="width:${study*100/tot}%;background:#C9A24A"></i></div>
         <div class="row between xs muted"><span>${done} Mastered</span><span>${study} Studying</span><span>${tot-done-study} New</span></div>
       </div>
@@ -1214,7 +1214,7 @@ const views = {
         <b>${s.backupAge===null?"مفيش نسخة احتياطية New":"Last backup احتياطية من "+s.backupAge+" يوم"}</b>
         <p>Your data lives on your device only. Export a full copy before anything happens.</p>
         <button class="go" data-act="export">Export a copy now</button></div></div>`:""}
-      <div class="big"><b>${s.acc}٪</b><span>Overall accuracy · ${s.ok} correct of ${s.total}</span></div>
+      <div class="big"><b>${s.acc}%</b><span>Overall accuracy · ${s.ok} correct of ${s.total}</span></div>
       <div class="kpis" style="margin-top:12px">
         <div class="kpi"><b>${s.total}</b><span>questions</span></div>
         <div class="kpi"><b class="gold">${s.streak}</b><span>day streak</span></div>
@@ -1235,7 +1235,7 @@ const views = {
       <div class="sec"><h2>Weakest topics</h2></div>
       <div class="list">${weak.map(({t,v100})=>`<div class="item"><div class="t"><b>${esc(t)}</b>
         <div class="bar ${v100<65?"warn":"mid"}"><i style="width:${v100}%"></i></div></div>
-        <div class="pill ${v100<65?"r":"a"}">${v100}٪</div></div>`).join("")}</div>
+        <div class="pill ${v100<65?"r":"a"}">${v100}%</div></div>`).join("")}</div>
       <div class="sec"><h2>Review schedule</h2><a href="#" data-act="start">Start reviewing</a></div>
       <p class="ref" style="margin-top:0">Ladder: 1 · 3 · 7 · 21 · 45 days. Any wrong answer sends the question back to the start.</p>
       <div class="sheet">
@@ -2058,4 +2058,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-                                                                </html>
+</html>
