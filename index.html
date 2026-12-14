@@ -222,6 +222,9 @@
   .modal{position:fixed;inset:0;background:rgba(4,10,16,.72);display:grid;align-items:end;z-index:20}
   .modal .box{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px 26px;
     max-width:430px;margin:0 auto;width:100%}
+  .sheet input,.sheet textarea,.sheet select{width:100%;background:var(--surface2);border:1px solid var(--line);
+    border-radius:11px;padding:11px 12px;color:var(--text);font:inherit;font-size:15px;outline:none}
+  .sheet input:focus,.sheet textarea:focus{border-color:var(--gold)}
   .modal input,.modal textarea,.modal select{width:100%;background:var(--surface2);border:1px solid var(--line);
     border-radius:12px;padding:12px 13px;color:var(--text);font:inherit;font-size:15px;margin-bottom:10px;outline:none}
   .modal textarea{min-height:96px;resize:vertical}
@@ -684,9 +687,8 @@ async function voiceReview(sid){
     const r=recs[i], q=bank().find(x=>x.id===r.qid);
     const text=q?("سؤال في "+q.topic+". الإجابة الصح "+"ABCDE"[q.ans]+". "+q.why):("سؤال في "+r.topic+".");
     if(el()) el().textContent="بقرا "+(i+1)+" من "+recs.length+"…";
-    try{ const url=await synth(text);
-      await new Promise(res=>{ const a=new Audio(url); a.onended=res; a.onerror=res; a.play().catch(res); });
-    }catch(e){ if(el()) el().textContent="مش عارف أطلع Voice: "+e.message; return; }
+    try{ await speakNow(text); }
+    catch(e){ if(el()) el().textContent=e.message; return; }
   }
   if(el()) el().textContent=VOICE_STOP?"وقفت.":"خلصت أخطاء النهاردة.";
 }
@@ -1096,9 +1098,9 @@ const views = {
     const k=ttsKey();
     return header()+`
       <h1 class="h1">الإعدادات</h1>
-      <p class="sub">المفتاح بيتخزن على جهازك بس، ومش بيطلع في نسخة التصدير</p>
+      <p class="sub">الصوت شغال من الموبايل من غير مفتاح. المفتاح اختياري، ولو حطيته بيتخزن على جهازك بس ومش بيطلع في نسخة التصدير</p>
       <div class="sheet" style="margin-bottom:12px">
-        <div class="row between" style="margin-bottom:9px"><b class="sm">مفتاح Gemini</b>
+        <div class="row between" style="margin-bottom:9px"><b class="sm">مفتاح Gemini (اختياري)</b>
           <span class="pill ${k?"g":"a"}">${k?"محفوظ":"مش متسجل"}</span></div>
         <input id="ttskey" type="password" placeholder="الصق المفتاح هنا" value="${esc(k)}">
         <div class="row" style="gap:8px;margin-top:10px">
@@ -1118,8 +1120,11 @@ const views = {
       </div>
       <div class="sheet" style="margin-bottom:12px">
         <div class="row between" style="margin-bottom:9px"><b class="sm">الصوت</b>
-          <span class="xs muted ltr">${TTS_MODEL}</span></div>
-        <input id="ttsvoice" placeholder="Voice name" value="${esc(DB.user.ttsVoice||"Kore")}">
+          <span class="pill ${(DevTTS.supported()&&DevTTS.arVoice())?"g":"a"}">${!DevTTS.supported()?"المتصفح مش بيدعم النطق":(DevTTS.arVoice()?("صوت عربي على الجهاز · "+esc(DevTTS.arVoice().name||"")):"مفيش صوت عربي على الجهاز")}</span></div>
+        <p class="ref" style="margin:0 0 10px">النطق بيشتغل من صوت الموبايل نفسه من غير مفتاح ولا إنترنت. لو حطيت مفتاح Gemini، صوته يبقى أنضف وهو اللي بيتكلم الأول، ولو المفتاح مش موجود أو حصلت مشكلة بيرجع لصوت الموبايل لوحده.</p>
+        <div class="xs muted" style="margin-bottom:6px">إعدادات Gemini (اختياري)</div>
+        <div class="row between" style="margin-bottom:9px"><span class="xs muted ltr">${TTS_MODEL}</span></div>
+        <input id="ttsvoice" placeholder="اسم الـ Voice" value="${esc(DB.user.ttsVoice||"Kore")}">
         <p class="ref" style="margin:9px 0 0">الـ Voice الافتراضي Kore. الأصوات الإقليمية العربية بتتجاب من مكتبة الأصوات على نفس المفتاح.</p>
       </div>
       <div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
@@ -1840,6 +1845,81 @@ function calcRun(c){
 }
 
 const ttsKey = () => (DB.user.ttsKey||"").trim();
+
+/* ==================== النطق: صوت الموبايل (Web Speech API) ====================
+   شغال من غير مفتاح ولا إنترنت. مفتاح Gemini اختياري ولو موجود بيبقى هو الأولوية. */
+const DevTTS = {
+  supported(){ return typeof window!=="undefined" && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance!=="undefined"; },
+  voices(){ try{ return window.speechSynthesis.getVoices()||[]; }catch(e){ return []; } },
+  pick(vs){
+    return (vs||[]).find(v=>/^ar(-|_|$)/i.test(v.lang||"")) || (vs||[]).find(v=>/arab|عرب/i.test(v.name||"")) || null;
+  },
+  arVoice(){ return this.pick(this.voices()); },
+  /* أصوات المتصفح بتتحمّل بعد ما الصفحة تقوم، فبنستناها شوية قبل ما نقول مفيش صوت عربي */
+  readyVoices(timeout){
+    const self=this;
+    return new Promise(resolve=>{
+      if(self.voices().length) return resolve(self.voices());
+      let done=false;
+      const fin=()=>{ if(done) return; done=true;
+        try{ window.speechSynthesis.removeEventListener("voiceschanged",on); }catch(e){}
+        resolve(self.voices()); };
+      const on=()=>fin();
+      try{ window.speechSynthesis.addEventListener("voiceschanged",on); }catch(e){}
+      setTimeout(fin, timeout||1500);
+    });
+  },
+  cancel(){ try{ window.speechSynthesis.cancel(); }catch(e){} },
+  chunks(text){
+    const parts=String(text||"").replace(/\s+/g," ").match(/[^.!?؟]+[.!?؟]*/g)||[];
+    const out=[]; let cur="";
+    parts.forEach(pp=>{ const p=pp.trim(); if(!p) return;
+      if((cur+" "+p).trim().length>160){ if(cur) out.push(cur); cur=p; } else { cur=(cur?cur+" ":"")+p; } });
+    if(cur) out.push(cur);
+    return out.length?out:[String(text||"").trim()];
+  },
+  async speak(text){
+    if(!this.supported()) throw new Error("المتصفح اللي فاتح عليه مش بيدعم النطق.");
+    const vv=this.pick(await this.readyVoices());
+    return new Promise((resolve,reject)=>{
+      if(!vv) return reject(new Error("جهازك مفيهوش صوت عربي للمتصفح. نزّل صوت عربي من إعدادات الجهاز (Android: Settings ← System ← Languages ← Text-to-speech)، أو حط مفتاح Gemini في الإعدادات."));
+      const list=this.chunks(text); let done=0;
+      list.forEach(part=>{
+        const u=new SpeechSynthesisUtterance(part);
+        u.voice=vv; u.lang=vv.lang||"ar-EG"; u.rate=1; u.pitch=1; u.volume=1;
+        u.onend=()=>{ done++; if(done>=list.length) resolve(); };
+        u.onerror=ev=>{ const err=(ev&&ev.error)||"";
+          if(err==="canceled"||err==="interrupted"){ done++; if(done>=list.length) resolve(); }
+          else reject(new Error("النطق وقف: "+err)); };
+        window.speechSynthesis.speak(u);
+      });
+    });
+  }
+};
+let WAKE=null, AUDIO_EL=null;
+async function keepAwake(on){
+  try{
+    if(on){ if(!WAKE && navigator.wakeLock && navigator.wakeLock.request) WAKE=await navigator.wakeLock.request("screen"); }
+    else if(WAKE){ await WAKE.release(); WAKE=null; }
+  }catch(e){ WAKE=null; }
+}
+function playAudio(url){
+  return new Promise((resolve,reject)=>{
+    try{ if("mediaSession" in navigator && typeof MediaMetadata!=="undefined"){
+      navigator.mediaSession.metadata=new MediaMetadata({title:"M Study",artist:"شرح السؤال",album:"M Study"}); } }catch(e){}
+    const a=new Audio(url); AUDIO_EL=a;
+    a.onended=()=>resolve(); a.onerror=()=>reject(new Error("ملف الصوت مشتغلش"));
+    const pr=a.play(); if(pr&&pr.catch) pr.catch(reject);
+  });
+}
+function stopSpeech(){
+  DevTTS.cancel();
+  try{ if(AUDIO_EL){ AUDIO_EL.pause(); AUDIO_EL=null; } }catch(e){}
+  keepAwake(false);
+}
+document.addEventListener("visibilitychange",()=>{ try{
+  if(!document.hidden && window.speechSynthesis && window.speechSynthesis.paused) window.speechSynthesis.resume();
+}catch(e){} });
 function pickAudio(o){
   let out=null;
   const walk=x=>{ if(out||x===null||typeof x!=="object") return;
@@ -1871,11 +1951,23 @@ async function synth(text){
   const b64=pickAudio(j); if(!b64) throw new Error("الرد وصل بس مفيش صوت جواه.");
   return "data:audio/wav;base64,"+b64;
 }
+async function speakNow(text){
+  const clean=String(text||"").trim(); if(!clean) return;
+  stopSpeech();
+  await keepAwake(true);
+  try{
+    if(ttsKey()){                       // لو فيه مفتاح، Gemini الأول
+      try{ const url=await synth(clean); await playAudio(url); return; }catch(e){ /* نكمل بصوت الموبايل */ }
+    }
+    await DevTTS.speak(clean);
+  } finally { await keepAwake(false); }
+}
 async function speak(text,statusId){
   const set=m=>{ const el=statusId?document.getElementById(statusId):null; if(el) el.textContent=m; };
-  set("بجهّز Voice…");
-  try{ const url=await synth(text); const a=new Audio(url); await a.play(); set(""); }
-  catch(e){ set("مش عارف أطلع Voice: "+e.message); }
+  const clean=String(text||"").trim(); if(!clean){ set(""); return; }
+  set(ttsKey()?"بجهّز Voice…":"بنطق بصوت الموبايل…");
+  try{ await speakNow(clean); set(""); }
+  catch(e){ set(e.message); }
 }
 function doExport(){
   const blob=new Blob([exportJSON()],{type:"application/json"});
@@ -2019,7 +2111,7 @@ document.addEventListener("click",e=>{
     case "examsubmit": examFinish(); render(); break;
     case "examreset": E.on=false; E.done=false; E.ans={}; if(route==="/exam") render(); else location.hash="#/exam"; break;
     case "voice": voiceReview("voicestat"); break;
-    case "voicestop": VOICE_STOP=true; break;
+    case "voicestop": VOICE_STOP=true; stopSpeech(); break;
     case "saveexam": {
       const c=+($("#excount").value||30), m=+($("#exmins").value||45);
       DB.user.examCount=Math.max(5,Math.min(60,c||30)); DB.user.examMinutes=Math.max(10,Math.min(180,m||45));
@@ -2059,4 +2151,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-            </html>
+  </html>
