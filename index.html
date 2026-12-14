@@ -421,7 +421,7 @@ const {chosen,done,conf,reason,gap} = Q.session;
 const good = done && chosen===q.ans && conf!=="guess";
 return `
 <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${esc(q.exam)}</span>
-<span class="pill">${"سؤال "+(Q.session.i+1)+" من "+Q.session.ids.length}</span>${dm()}</div>
+<span class="pill">${"سؤال "+(Q.session.i+1)+" من "+Q.session.ids.length}</span>${Q.session.free?'<span class="pill g">جلسة حرة · من غير وقت</span>':''}${dm()}</div>
 <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
 ${done?"":`<div class="conf">
 <div class="xs muted">قبل ما تجاوب: إنت واثق قد إيه؟</div>
@@ -475,6 +475,7 @@ return header() + `
 <button class="cta" data-act="start">ابدأ الجلسة ←</button>
 <div style="display:grid;gap:8px;margin-top:10px">
 <button class="addbtn" data-act="start5">كويز سريع · 5 أسئلة · دقيقتين ←</button>
+<button class="addbtn" data-act="startfree">جلسة حرة · 10 أسئلة · من غير وقت ←</button>
 <button class="addbtn" data-act="examgo">امتحان محاكي · ${DB.user.examCount||30} سؤال في ${DB.user.examMinutes||45} دقيقة ←</button>
 </div>
 </div>
@@ -1779,6 +1780,7 @@ return; }
 switch(el.dataset.act){
 case "start": startSession(10); location.hash="#/quiz"; break;
 case "start5": startSession(5); location.hash="#/quiz"; break;
+case "startfree": startSession(10); Q.session.free=true; location.hash="#/quiz"; break;
 case "submit": if(Q.session && !Q.session.done && Q.session.chosen!==null && Q.session.conf){
 const q=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
 Q.session.done=true;
@@ -1882,4 +1884,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+                                                                                  </html>
