@@ -885,7 +885,7 @@ const views = {
     }).join("");
     return header() + `
       <h1 class="h1">Question bank</h1>
-      <p class="sub">أسئلة اختيار من متعدد بخمس اختيارات، للزمالة المصرية في العناية المركزة وأسئلة باطنة مساندة</p>
+      <p class="sub">Best-of-five questions for the Egyptian Fellowship in critical care, with supporting internal medicine</p>
       <div class="hero">
         <h3>Quick session · 10 questions</h3>
         <p>Weakest topics first · 4 minutes</p>
@@ -900,7 +900,7 @@ const views = {
       <div class="sec"><h2>Your topics</h2><a href="#/stats">Details</a></div>
       <div class="list">${rows}</div>
       <div class="sec"><h2>Coming up</h2><a href="#" data-act="start">All</a></div>
-      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek} ${s.dueWeek===1?"سؤال جاي":"أسئلة جاية"} Within the week</b>
+      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek} ${s.dueWeek===1?"coming up":"أسئلة جاية"} Within the week</b>
         <span>${bi("السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم")}</span></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
           <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
