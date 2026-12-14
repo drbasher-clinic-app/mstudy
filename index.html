@@ -1095,6 +1095,34 @@ $("#overlay").innerHTML = `<div class="modal"><div class="box">
 <button class="btn gold" data-act="savesource">حفظ المصدر</button>
 </div></div>`;
 }
+/* المصادر الأساسية للامتحان الجاي: بتتزرع مرة واحدة بس، ولو المصدر موجود بالاسم مش بتتكرر */
+const CORE_SOURCES=[
+{id:"core-fficm-sba", kind:"كتاب أسئلة (SBA)",
+title:"Single Best Answer Questions for the Final FFICM",
+meta:"Cambridge University Press · 384 صفحة",
+link:"https://doi.org/10.1017/9781316393543"},
+{id:"core-sce-bof", kind:"كتاب أسئلة (Best of five)",
+title:"Best of Five MCQs for the Acute Medicine SCE",
+meta:"Oxford University Press 2016 · Nigel Lane / Louise Powter / Samir Patel · 455 صفحة",
+link:""},
+{id:"core-selfassess-cc", kind:"كتاب أسئلة + تقييم ذاتي",
+title:"Self-Assessment in Adult Multiprofessional Critical Care",
+meta:"361 صفحة · سكان A4",
+link:""}
+];
+const normTitle=t=>String(t||"").toLowerCase().replace(/[\u0640\u064B-\u0652]/g,"").replace(/[^0-9a-z\u0600-\u06FF]+/g," ").trim();
+function seedCoreSources(){
+DB.user.sources=DB.user.sources||[];
+const have=new Set(DB.user.sources.map(x=>normTitle(x.title)));
+let added=0;
+CORE_SOURCES.forEach(c=>{
+if(have.has(normTitle(c.title))) return;
+DB.user.sources.push({id:c.id,kind:c.kind,title:c.title,meta:c.meta,link:c.link,core:true,added:Date.now()});
+have.add(normTitle(c.title)); added++;
+});
+if(added) save();
+return added;
+}
 function addSource(kind,title,meta,link){
 DB.user.sources=DB.user.sources||[];
 DB.user.sources.unshift({id:"s"+Date.now(),kind,title,meta,link,added:Date.now()}); save();
@@ -1914,9 +1942,10 @@ if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
 window.addEventListener("hashchange",render);
+seedCoreSources();
 refreshContent();
 render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+  </html>
