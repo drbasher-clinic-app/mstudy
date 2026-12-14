@@ -1,0 +1,2061 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M Study</title>
+<style>
+  :root{
+    --bg:#0A1520; --surface:#112232; --surface2:#16293C; --line:#2A4460;
+    --gold:#D4AF63; --gold-dim:#8E7440;
+    --text:#EDF3F9; --muted:#A7BBCD; --dim:#93A9BE;
+    --green:#3FBF8F; --red:#E4635B; --amber:#E2B457;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic",system-ui,sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;padding:0 18px 104px;position:relative}
+  .en{font-family:"Noto Sans Arabic",system-ui;direction:ltr;unicode-bidi:isolate;font-weight:600;letter-spacing:.1px;font-size:inherit}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left;font-size:inherit}
+  .iso{direction:ltr;unicode-bidi:isolate;font-size:inherit}
+  .src{font-size:12px;color:var(--dim);margin-top:9px;padding-top:7px;border-top:1px dashed #1B2B3C;line-height:1.7}
+  h1,h2,h3,.kufi{font-family:"Noto Kufi Arabic","Noto Sans Arabic",sans-serif}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(160deg,#1B3550,#0E1E2E);
+    border:1.5px solid var(--gold);display:grid;place-items:center;
+    font-family:"Noto Kufi Arabic";font-weight:700;color:var(--gold);font-size:16px;letter-spacing:.5px}
+  .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px}
+  .brand b{font-family:"Noto Kufi Arabic";font-size:16px;letter-spacing:.2px}
+  .demo{font-size:11.5px;color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .h1{font-size:24px;margin:12px 0 4px;letter-spacing:.2px;line-height:1.4}
+  .sub{color:var(--muted);font-size:15.5px;margin:0 0 16px;line-height:1.7}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .xs{font-size:13px}
+  .sm{font-size:15px}
+
+  .hero{background:linear-gradient(150deg,#17314A 0%,#101F2E 70%);border:1px solid #2A4763;border-radius:22px;
+    padding:18px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;inset-inline-start:-40px;top:-60px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(212,175,99,.22),transparent 70%)}
+  .hero h3{margin:0 0 5px;font-size:18px}
+  .hero p{margin:0;color:#C2D3E2;font-size:14.5px;line-height:1.65}
+  .cta{margin-top:14px;background:linear-gradient(180deg,#E3C078,#C9A152);color:#241B08;border:0;border-radius:14px;
+    padding:15px 16px;font-family:"Noto Kufi Arabic";font-weight:700;font-size:16px;width:100%;display:flex;
+    align-items:center;justify-content:center;gap:8px;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .kpi b{display:block;font-family:"Noto Kufi Arabic";font-size:21px;line-height:1.35}
+  .kpi span{color:var(--muted);font-size:12.5px;line-height:1.5;display:block;margin-top:2px}
+  .gold{color:var(--gold)}
+
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;display:flex;
+    align-items:center;gap:12px;text-align:right;width:100%;font-family:inherit;color:inherit}
+  .item .t{flex:1;min-width:0}
+  .item{min-width:0}
+  .item .t b{font-size:16px;font-weight:600;display:block;line-height:1.5}
+  .item .t span{color:var(--muted);font-size:13.5px;line-height:1.6;display:block;margin-top:3px}
+  .bar{height:6px;border-radius:99px;background:#1D3348;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3FBF8F,#6FD3AE)}
+  .bar.warn i{background:linear-gradient(90deg,#E4635B,#F0918A)}
+  .bar.mid i{background:linear-gradient(90deg,#E2B457,#F0CE8B)}
+  .pill{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#B7C9DA;white-space:nowrap}
+  .pill.g{color:#8FE3C2;border-color:#2C5C4B;background:#122A24}
+  .pill.r{color:#F3A19B;border-color:#5C2C2C;background:#2A1616}
+  .pill.a{color:#F0CE8B;border-color:#5C4A2C;background:#2A2216}
+  .pill.dm{color:#E4C98F;border-color:#5C4A2C;background:#1F1A0F;font-size:11.5px;padding:3px 8px;letter-spacing:.2px}
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+  .sec h2{font-size:17px;margin:0;font-weight:700}
+  .sec a{color:var(--gold);font-size:13.5px;text-decoration:none}
+
+  .search{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;margin-bottom:13px}
+  .search input{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:none;color:var(--text);font:inherit;font-size:15px}
+  .search input::placeholder{color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:#C6D5E3;
+    white-space:nowrap;background:transparent;cursor:pointer;font-family:inherit}
+  .chip.on{background:#1C334A;border-color:#39608A;color:#E3EDF6}
+
+  .qmeta{display:flex;align-items:center;gap:8px;margin:12px 0 12px;flex-wrap:wrap}
+  .qstem{font-size:17px;line-height:1.85;margin:0 0 16px}
+  .opt{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:15px;padding:13px 14px;margin-bottom:10px;width:100%;text-align:right;font-family:inherit;color:inherit}
+  .opt .k{width:26px;height:26px;flex:none;border-radius:8px;background:#1B3048;border:1px solid #2B4763;
+    display:grid;place-items:center;font-size:13px;color:#C6D5E3;font-weight:700;font-family:"Noto Kufi Arabic"}
+  .opt.sel{border-color:var(--gold);background:#1A2A3B}
+  .opt.sel .k{background:var(--gold);color:#241B08;border-color:var(--gold)}
+  .opt.ok{border-color:#2F7D61;background:#10281F}
+  .opt.ok .k{background:var(--green);color:#062018;border-color:var(--green)}
+  .opt.no{border-color:#7D3A36;background:#2A1616}
+  .opt.no .k{background:var(--red);color:#2A0D0B;border-color:var(--red)}
+  .opt p{margin:0;font-size:16px;line-height:1.7}
+  .feedback{border-radius:16px;padding:15px;margin:14px 0;font-size:16px;line-height:1.9}
+  .feedback.ok{background:#10281F;border:1px solid #2F7D61}
+  .feedback.no{background:#2A1616;border:1px solid #7D3A36}
+  .feedback b{display:block;font-family:"Noto Kufi Arabic";margin-bottom:6px;font-size:16px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;
+    padding:15px;font-family:"Noto Kufi Arabic";font-weight:700;font-size:16px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--text);cursor:pointer}
+  .btn.gold{background:linear-gradient(180deg,#E3C078,#C9A152);color:#241B08;border:0}
+  .btn.ghost{background:transparent}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .map{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);text-align:right}
+  .map .thumb{aspect-ratio:3/4;position:relative;display:block}
+  .map .cap{padding:10px 11px}
+  .map .cap b{display:block;font-size:14px;font-weight:600;line-height:1.5}
+  .map .cap span{color:var(--muted);font-size:12.5px;line-height:1.5;display:block;margin-top:2px}
+  .thumb .n{position:absolute;top:8px;inset-inline-start:8px;font-size:11px;color:#0B1622;background:var(--gold);
+    border-radius:6px;padding:2px 7px;font-weight:700;z-index:2}
+
+  .note{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;text-align:right;
+    width:100%;font-family:inherit;color:inherit}
+  .note b{font-size:16px;display:block;margin-bottom:4px;line-height:1.5}
+  .note p{margin:0;color:#C6D5E3;font-size:16px;line-height:1.8}
+  .tags{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:12px;color:#A9CBEA;background:#152C42;border:1px solid #2A4A69;border-radius:7px;padding:3px 8px}
+  .fab{position:absolute;inset-inline-end:20px;bottom:108px;width:56px;height:56px;border-radius:18px;
+    background:linear-gradient(180deg,#E3C078,#C9A152);display:grid;place-items:center;color:#241B08;font-size:28px;
+    font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.4);font-family:system-ui;cursor:pointer;border:0}
+
+  .big{background:linear-gradient(150deg,#17314A,#101F2E);border:1px solid #2A4763;border-radius:22px;padding:18px;text-align:center}
+  .big b{font-family:"Noto Kufi Arabic";font-size:38px;display:block;line-height:1.25}
+  .big span{color:#C2D3E2;font-size:14px}
+  .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+  .heat i{aspect-ratio:1;border-radius:5px;background:#16293C}
+  .heat i.l1{background:#1E4638}.heat i.l2{background:#2A6B52}.heat i.l3{background:#3FBF8F}
+
+  /* competency map */
+  .cd{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:10px;overflow:hidden}
+  .cd>button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:inherit;
+    font-family:inherit;padding:14px;text-align:right;cursor:pointer}
+  .cd .nm{flex:1;min-width:0}
+  .cd .nm b{display:block;font-size:16px;font-weight:600;line-height:1.55}
+  .cd .nm span{display:block;font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.5}
+  .cd .pg{width:46px;flex:none}
+  .cd .pg i{display:block;height:6px;border-radius:99px;background:#12202E;overflow:hidden}
+  .cd .pg i b{display:block;height:100%;background:var(--gold);border-radius:99px}
+  .cd .pg em{font-style:normal;display:block;font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+  .ci{padding:13px 14px 14px;border-top:1px solid var(--line);background:#0C1926}
+  .ci .ttl{font-size:16px;font-weight:600;line-height:1.6;margin-bottom:8px}
+  .ci .lbl{display:flex;gap:8px;font-size:16px;line-height:1.85;color:#C6D5E3;margin-bottom:6px}
+  .ci .lbl s{flex:none;text-decoration:none;font-size:11.5px;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);color:var(--gold);margin-top:4px;line-height:16px}
+  .st{display:flex;gap:7px;margin-top:12px}
+  .st button{flex:1;font-family:inherit;font-size:13.5px;padding:10px 0;border-radius:10px;cursor:pointer;
+    background:#12202E;border:1px solid var(--line);color:#B7C9DA}
+  .st button.on{background:#14291F;border-color:#2F7D61;color:#8FE3C2}
+  .st button.on.s2{background:#2A2216;border-color:#5C4A2C;color:#F0CE8B}
+  .st button.on.s0{background:#1B3048;border-color:#2B4763;color:#B7C9DA}
+  .ref{font-size:12.5px;color:var(--dim);line-height:1.75;margin:2px 0 12px}
+  .pbar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:#12202E;margin:11px 0 9px}
+  .pbar i{display:block;height:100%}
+  .hicon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;
+    border:1px solid var(--line);color:#9FB4C8;background:#101E2B}
+  .hicon.on{color:var(--gold);border-color:#5C4A2C}
+  .hicon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+  .warn{display:flex;gap:9px;align-items:flex-start;border:1px solid #5C4A2C;background:#1F1A0F;border-radius:14px;
+    padding:13px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;color:#EEDCB4}
+  .warn b{color:var(--gold);flex:none}
+  .srow{display:flex;gap:10px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:13px 14px;margin-bottom:10px;font-family:inherit;color:inherit;text-align:right}
+  .srow .s1{flex:1;min-width:0}
+  .srow .s1 b{display:block;font-size:16px;font-weight:600;line-height:1.55}
+  .srow .s1 span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+  .newer{margin-top:10px;padding:11px 12px;border-radius:11px;border:1px dashed #3A5470;background:#0E1C29;
+    font-size:14px;line-height:1.8;color:#C6D5E3}
+  .newer b{display:block;color:var(--gold);margin-bottom:4px;font-size:12.5px}
+  .by{margin-top:10px;font-size:12.5px;color:var(--dim);line-height:1.6}
+  .by button{background:none;border:0;font-family:inherit;font-size:12.5px;padding:0;color:#A7BBCD}
+  .by button.gold{color:var(--gold)}
+  .conf{margin:0 0 14px;background:#0E1C29;border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+  .confrow{display:flex;gap:8px;margin-top:9px}
+  .confrow button{flex:1;font-family:inherit;font-size:14px;padding:10px 0;border-radius:10px;
+    border:1px solid var(--line);background:#12202E;color:#B7C9DA}
+  .confrow button.on{background:#1B3048;border-color:#39608A;color:#E3EDF6}
+  .confrow button.on.sure{background:#14291F;border-color:#2F7D61;color:#8FE3C2}
+  .confrow button.on.guess{background:#2A2216;border-color:#5C4A2C;color:#F0CE8B}
+  .reasons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .reasons button{font-family:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line);background:#12202E;color:#B7C9DA}
+  .reasons button.on{background:#1C334A;border-color:#39608A;color:#E3EDF6}
+  .banner{display:flex;gap:10px;align-items:flex-start;border:1px solid #7A5A24;background:#241A0B;
+    border-radius:16px;padding:13px 14px;margin:0 0 12px}
+  .banner b{display:block;color:var(--gold);font-size:15px;margin-bottom:3px}
+  .banner p{margin:0;font-size:13.5px;line-height:1.7;color:#F0E2C0}
+  .banner .go{margin-top:9px;font-family:inherit;font-size:13.5px;padding:9px 13px;border-radius:10px;
+    border:1px solid var(--gold-dim);background:#3A2C12;color:#F6E9C9}
+  .cw{background:var(--surface);border:1px solid #5C2C2C;border-radius:16px;padding:13px 14px;margin-bottom:10px}
+  .cw b{display:block;font-size:15px;line-height:1.6}
+  .cw .m{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.6}
+  .timer{display:flex;align-items:center;justify-content:space-between;background:#12202E;border:1px solid var(--line);
+    border-radius:14px;padding:11px 14px;margin:0 0 12px}
+  .timer b{font-family:"Noto Kufi Arabic";font-size:18px;color:var(--gold)}
+  .addbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;
+    border:1px dashed #3A5470;background:#101E2B;color:var(--gold);font-family:inherit;font-size:15px;margin:0 0 12px}
+  #app{padding-bottom:112px}
+  .backlink{display:inline-block;margin:2px 0 10px;color:var(--gold);text-decoration:none;font-size:13.5px;
+    border:1px solid var(--line);border-radius:10px;padding:6px 11px;background:#101E2B}
+  .nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#0A1520;
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);
+    padding:10px 4px 22px;z-index:5}
+  .nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#9FB4C8;text-decoration:none;
+    font-size:11px;white-space:nowrap;line-height:1.4}
+  .nav a.on{color:var(--gold)}
+  .nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+  .krow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);
+    font-size:15px;width:100%;background:transparent;border-inline:0;border-top:0;color:inherit;font-family:inherit;
+    text-align:right;line-height:1.6;gap:10px}
+  .krow:last-child{border-bottom:0}
+
+  .modal{position:fixed;inset:0;background:rgba(4,10,16,.72);display:grid;align-items:end;z-index:20}
+  .modal .box{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px 26px;
+    max-width:430px;margin:0 auto;width:100%}
+  .modal input,.modal textarea,.modal select{width:100%;background:var(--surface2);border:1px solid var(--line);
+    border-radius:12px;padding:12px 13px;color:var(--text);font:inherit;font-size:15px;margin-bottom:10px;outline:none}
+  .modal textarea{min-height:96px;resize:vertical}
+  .toast{position:fixed;bottom:100px;left:0;right:0;text-align:center;z-index:30;pointer-events:none}
+  .toast span{display:inline-block;background:#1B3550;border:1px solid var(--gold-dim);color:#F6E9C9;
+    border-radius:999px;padding:9px 17px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="overlay"></div>
+
+<script>
+/* ============================ content (demo data) ============================ */
+const CONTENT = {
+  version: 5,
+  questions:[
+    {id:"q1",domain:"Critical care",topic:"Sepsis",exam:"Critical care",
+     stem:"A 64-year-old man with septic shock from pneumonia is still at 85/50 mmHg with lactate 4.2 mmol/L after 30 mL/kg of crystalloid. What is the next step?",
+     opts:["A second 30 mL/kg crystalloid bolus","Start noradrenaline to keep MAP at 65 mmHg or above","Start dopamine as a first-line vasopressor","Give hydrocortisone before any vasopressor","Give fresh frozen plasma for volume expansion"],
+     ans:1,src:"Surviving Sepsis Campaign 2021",
+     why:"بعد ما تعطي سوائل كفاية، الـ noradrenaline هو الـ vasopressor الأول، والهدف MAP ≥ 65. الـ dopamine مش مفضّل لأنه بيزود خطر الـ arrhythmia. والـ steroids بتتضاف لو الضغط New مش مستقر على الـ vasopressor."},
+    {id:"q2",domain:"Internal medicine",topic:"Endocrine",exam:"Internal medicine",
+     stem:"A 22-year-old woman with DKA: glucose 480 mg/dL, pH 7.10, bicarbonate 8 mmol/L, potassium 3.1 mmol/L. What is the correct order?",
+     opts:["Insulin infusion now, then replace potassium when it falls","Fluids and potassium replacement before starting insulin","Bicarbonate to correct the pH","Insulin bolus 10 units then infusion","Fluids only until potassium reaches 5.0"],
+     ans:1,src:"ADA Standards of Care · DKA",
+     why:"الـ insulin بيدخّل الـ potassium جوه الخلية، فلو الـ potassium أقل من 3.5 لازم تعوّضه الأول ويستقر، وبعد كده تبدأ الـ insulin. غير كده هتعمل hypokalaemia وخطر arrhythmia."},
+    {id:"q3",domain:"Internal medicine",topic:"Cardiology",exam:"Internal medicine",
+     stem:"A 70-year-old woman with fast AF at 140/min and BP 78/50 mmHg. She is alert but haemodynamically unstable. What is the most appropriate action?",
+     opts:["IV amiodarone and observe","Rate control with bisoprolol","Immediate synchronised DC cardioversion","Digoxin loading","Anticoagulate then cardiovert after 3 weeks"],
+     ans:2,src:"ESC 2020 AF / ALS",
+     why:"الـ AF مع هبوط الضغط وعلامات نقص الـ perfusion معناها إن المريض مش مستقر، والتصرف فورًا synchronised cardioversion. الـ rate control والـ anticoagulation مكانهم في المريض المستقر."},
+    {id:"q4",domain:"Critical care",topic:"Respiratory",exam:"Critical care",
+     stem:"A patient with COPD in an acute hypercapnic exacerbation: pH 7.25, PaCO2 78 mmHg. What is the first respiratory step?",
+     opts:["High-flow nasal oxygen at 60 L/min","Non-invasive ventilation with close monitoring","Immediate intubation","Nebulised salbutamol alone","Chest physiotherapy"],
+     ans:1,src:"GOLD 2025",
+     why:"الـ NIV هي الخيار الأول في acute hypercapnic respiratory failure لما الـ pH يبقى 7.35 أو أقل، وبتقلل الحاجة للـ intubation والوفيات. الـ high flow مش بديل مثبت في الحالة دي."},
+    {id:"q5",domain:"Internal medicine",topic:"Nephrology",exam:"Internal medicine",
+     stem:"A 58-year-old man with AKI: creatinine doubled in 48 hours, urine output 0.3 mL/kg/h for 12 hours, and he has been taking NSAIDs. What is the most important step?",
+     opts:["High-dose furosemide to improve urine output","Stop the NSAIDs and work up the cause before any drug","Low-dose dopamine","Rapid 3 L of Ringer's lactate","Immediate renal biopsy"],
+     ans:1,src:"KDIGO AKI",
+     why:"الأساس إنك توقف الـ nephrotoxic drugs زي الـ NSAIDs وتعالج السبب. الـ furosemide مش بيحسّن وظيفة الكلى ولا بيقلل الوفيات، والـ dopamine اتشال من التوصيات."},
+    {id:"q6",domain:"Internal medicine",topic:"Gastroenterology",exam:"Internal medicine",
+     stem:"A patient with cirrhosis has an upper GI bleed, BP 90/60 mmHg, pulse 115/min. What should start before endoscopy?",
+     opts:["Terlipressin plus prophylactic antibiotics","PPI infusion alone","Transfusion to a haemoglobin of 10 g/dL","Lactulose","IV beta blocker"],
+     ans:0,src:"Baveno VII",
+     why:"في الـ variceal bleeding ابدأ vasoactive drug زي terlipressin أو octreotide مع prophylactic antibiotics قبل الـ endoscopy، وخلي نقل الدم مقيّد بهدف haemoglobin حوالي 7 إلى 8."},
+    {id:"q7",domain:"Internal medicine",topic:"Hematology",exam:"Internal medicine",
+     stem:"A 24-year-old man with AIHA: Hb 6.8 g/dL, high reticulocytes, direct Coombs positive for IgG and C3. What is the first-line treatment?",
+     opts:["Rituximab","Steroids, prednisolone 1 mg/kg","Splenectomy","Azathioprine","Plasmapheresis"],
+     ans:1,src:"BSH guidelines · AIHA",
+     why:"في الـ warm AIHA أول خط هو الـ corticosteroids. الـ rituximab خط تاني، أو أول في الـ cold AIHA، والـ splenectomy بعد ما يفشل العلاج الطبي."},
+    {id:"q8",domain:"Critical care",topic:"Electrolytes",exam:"Critical care",
+     stem:"A patient with sodium 118 mmol/L has confusion and now seizures. What is the right correction strategy?",
+     opts:["3% hypertonic saline with rapid correction of 12 mmol/L in 24 hours","Hypertonic saline with a calculated limit, raising sodium by less than 10 mmol/L in 24 hours","Fluid restriction only","Rapid normal saline","Free water"],
+     ans:1,src:"European hyponatraemia guideline 2014",
+     why:"في symptomatic hyponatraemia ابدأ hypertonic saline bolus من 100 إلى 150 مل، بس خلي التصحيح مقيّد، أقل من 10 mmol/L في 24 ساعة، عشان تتجنّب osmotic demyelination."},
+    {id:"q9",domain:"Critical care",topic:"Sepsis",exam:"Critical care",
+     stem:"A 60-year-old man with septic shock from pneumonia: MAP 58 mmHg after 30 mL/kg crystalloid. What is the first-line vasopressor?",
+     opts:["Dopamine","Norepinephrine","Phenylephrine","Vasopressin alone","Dobutamine"],
+     ans:1,src:"Surviving Sepsis",
+     why:"الـ norepinephrine هو أول vasopressor في septic shock بعد السوائل، وبيقلل الوفيات واضطراب النظم مقارنة بالـ dopamine. الـ vasopressin بيتضاف كخط تاني لتقليل جرعة الـ noradrenaline."},
+    {id:"q10",domain:"Internal medicine",topic:"Cardiology",exam:"Internal medicine",
+     stem:"A 58-year-old man with STEMI, symptom onset 90 minutes ago, in a hospital without PCI capability and a 2-hour transfer time. What is the best reperfusion strategy?",
+     opts:["Transfer for primary PCI without any drug","Immediate fibrinolysis within 30 minutes of diagnosis","Conservative management","Heparin infusion alone","Urgent CABG"],
+     ans:1,src:"ESC ACS",
+     why:"لو الـ primary PCI مش متاح في خلال 120 دقيقة من التشخيص، fibrinolysis في خلال 30 دقيقة هو الاختيار، وبعدها نقل لمركز PCI. التأخير في الحالة دي بيكلّف عضلة قلبية."},
+    {id:"q11",domain:"Critical care",topic:"Nephrology",exam:"Critical care",
+     stem:"A 70-year-old with AKI has potassium 6.9 mmol/L and a widened QRS. What is the first step?",
+     opts:["IV calcium gluconate","Insulin with dextrose","Nebulised salbutamol","Urgent dialysis","Sodium bicarbonate"],
+     ans:0,src:"UK Kidney Association hyperkalaemia",
+     why:"الـ calcium الأول لأنه بيحمي القلب من اضطراب النظم في دقايق، وبعده insulin-dextrose وsalbutamol ينقلوا البوتاسيوم جوه الخلية، وبعدها نشيله من الجسم بالـ dialysis لو لزم."},
+    {id:"q12",domain:"Internal medicine",topic:"Endocrine",exam:"Internal medicine",
+     stem:"A patient with thyrotoxicosis has fever 40C, pulse 140/min, agitation and vomiting. Which drug starts first to block hormone synthesis?",
+     opts:["Propranolol","Propylthiouracil","Lugol iodine","Hydrocortisone","Radioactive iodine"],
+     ans:1,src:"ATA thyroid storm",
+     why:"في thyroid storm الـ thionamide الأول (PTU أو methimazole) لمنع التصنيع، والـ iodine بعد ساعة على الأقل عشان ما يبقاش وقود للتصنيع، والـ beta blocker والـ steroids مساندين."},
+    {id:"q13",domain:"Critical care",topic:"Respiratory",exam:"Critical care",
+     stem:"A patient with ARDS: PaO2/FiO2 140 on PEEP 12, bilateral infiltrates, no cardiac cause. What is the lung-protective ventilation target?",
+     opts:["Tidal volume 6 mL/kg predicted body weight with plateau below 30 cmH2O","Tidal volume 10 mL/kg to keep normocapnia","High tidal volume with low PEEP","Permissive hyperoxia with FiO2 1.0","Pressure support only"],
+     ans:0,src:"ARDSNet",
+     why:"الـ 6 مل/كجم من الـ predicted body weight مع plateau أقل من 30 بيقلل الوفيات. الـ hypercapnia المسموحة أفضل من الـ volutrauma."},
+    {id:"q14",domain:"Critical care",topic:"Respiratory",exam:"Critical care",
+     stem:"A patient with confirmed massive PE has BP 82/50 mmHg and raised troponin. What is the treatment?",
+     opts:["IV heparin only","Systemic thrombolysis","Oral anticoagulation and discharge","Inferior vena cava filter","Nebulised heparin"],
+     ans:1,src:"ESC pulmonary embolism",
+     why:"الـ massive PE مع instability وhypotension معناها reperfusion فورًا بالـ systemic thrombolysis. الـ heparin لوحده مش كفاية في الحالة دي، والـ embolectomy لو الـ thrombolysis فشل أو ممنوع."}
+  ],
+  guidelines:[
+    {id:"g1",title:"تحديث معايير ADA للسكري 2027",org:"ADA",date:"14-12-2026",tag:"Endocrine",
+     chg:"GLP-1 بقى الخيار الأول في obesity مع T2D من BMI 27 · ابدأ دوائيين للضغط من 140/90 · SGLT2 للوقاية الأولية من CKD · استخدام الـ CGM أوسع · malnutrition-related diabetes بقى تشخيص مستقل",
+     link:"https://diabetesjournals.org/care/article/50/Supplement_1/S6/173035/Summary-of-Revisions-Standards-of-Care-in-Diabetes"},
+    {id:"g2",title:"تحديث ACC/AHA للوقاية الأولية 2026",org:"ACC/AHA",date:"10-12-2026",tag:"Cardiology",
+     chg:"الـ PREVENT equations بدل المعادلات القديمة · الـ CAC لو صفر مش سبب لتأخير الـ statin · الـ alcohol: مفيش كمية آمنة",
+     link:"https://professional.heart.org/en/science-news/2026-guideline-on-the-primary-prevention-of-cardiovascular-disease/top-things-to-know"},
+    {id:"g3",title:"تقرير GOLD 2027",org:"GOLD",date:"15-11-2026",tag:"Respiratory",
+     chg:"العلاج الأول لـ Group A بقى LAMA زي tiotropium · الـ pulmonary rehab من أول التشخيص لمجموعتي B و E",
+     link:"https://goldcopd.org/2027-gold-report-and-pocket-guide/"},
+    {id:"g4",title:"تجربة FISSH",org:"Lancet Respiratory Medicine",date:"24-11-2026",tag:"Critical care",
+     chg:"Ringer's مقابل saline في septic shock: مفيش فرق في الـ mortality",
+     link:"https://www.thelancet.com/journals/lanres/article/PIIS2213-2600(26)00347-4/abstract"},
+    {id:"g5",title:"تقييم واضطرابات الحديد (iron disorders)",org:"Am J Hematol (NCHC consensus)",date:"26-11-2026",tag:"Haematology",
+     chg:"Ferinject عليه black box warning لـ hypophosphataemia · راقب الـ phosphate",
+     link:"https://onlinelibrary.wiley.com/doi/10.1002/ajh.70547"}
+  ],
+  maps:[
+    {id:"m1",title:"Iron deficiency anaemia",sub:"Haematology · محاضرة 2",n:"2",c1:"#1C3B5A",c2:"#0F2438"},
+    {id:"m2",title:"Haemolytic anaemias",sub:"Haematology · محاضرة 9",n:"9",c1:"#3A2145",c2:"#1B1026"},
+    {id:"m3",title:"Autoimmune haemolytic anaemia",sub:"Haematology · محاضرة 8",n:"8",c1:"#40283A",c2:"#20121C"},
+    {id:"m4",title:"DKA و HHS",sub:"Endocrine",n:"",c1:"#1B3F3A",c2:"#0D211E"},
+    {id:"m5",title:"Sepsis bundles",sub:"Critical care",n:"",c1:"#3E2F1A",c2:"#20170C"},
+    {id:"m6",title:"Dyslipidaemia",sub:"Cardiology",n:"",c1:"#22304F",c2:"#111A2C"}
+  ]
+};
+
+/* ============================ competency map (CoBaTrICE / FICM) ============================ */
+const COMP = {
+  note:"دي مرجع دولي مؤقت مش المنهج المصري: القائمة مبنية على CoBaTrICE، ولما توصل نسخة منهج الزمالة المصرية نستبدلها ببنوده.",
+  domains:[
+    {id:"airway", name:"Airway", ref:"CoBaTrICE 1.6 · 5.1 · 5.4", items:[
+      {id:"aw1", t:"تقييم الـ difficult airway قبل الـ intubation",
+       k:"علامات الـ difficult airway: التشريح والمرض، وعوامل الخطر في مريض الـ ICU، ومتى تختار مسار غير الـ intubation.",
+       d:"تقييم موثّق في الملف قبل كل تنبيب (intubation)، وخطة بديلة مكتوبة مع الفريق."},
+      {id:"aw2", t:"تأمين الـ definitive airway",
+       k:"دواعي الـ intubation، واختيار الدواء والجرعة، وتأكيد الموضع بالـ capnography، ومضاعفات الـ intubation.",
+       d:"تنبيب رغامي (intubation) مع تأكيد مزدوج للموضع، وتثبيت الأنبوب ومراجعة عمقه."},
+      {id:"aw3", t:"التعامل مع الـ difficult أو الـ failed airway",
+       k:"خطوات خطة الـ failed airway، وأدوات الإنقاذ، ومتى تلجأ للـ front-of-neck access.",
+       d:"تشغيل خطة الفشل بصوت مسموع مع الفريق، وتوزيع الأدوار قبل ما تحتاجها."},
+      {id:"aw4", t:"الـ extubation الآمن",
+       k:"معايير الجاهزية للـ extubation، وتقييم الـ cuff leak، وخطر الـ reintubation.",
+       d:"تعمل الـ extubation بخطة واضحة، وتراقب أول ساعة، وتجهّز خطة إعادة التنبيب."}
+    ]},
+    {id:"vent", name:"Mechanical ventilation", ref:"CoBaTrICE 3.8", items:[
+      {id:"vt1", t:"Settings الأولى للـ mechanical ventilation",
+       k:"الفرق بين الـ volume control والـ pressure control، ووظيفة الـ PEEP والـ driving pressure.",
+       d:"تظبيط إعدادات البداية حسب الوزن المتوقع (predicted body weight) وحالة المريض، وتسجيلها في الملف."},
+      {id:"vt2", t:"الـ lung-protective ventilation في ARDS",
+       k:"هدف 6 مل/كجم من الوزن المتوقع (predicted body weight)، وحدود الـ plateau pressure، ودور الـ recruitment.",
+       d:"تطبيق إعدادات الحماية، وقياس الـ plateau كل شيفت، وEdit الـ PEEP على النتيجة."},
+      {id:"vt3", t:"الـ prone position",
+       k:"دواعي الـ prone ومدته وموانعه ومخاطره.",
+       d:"تنفيذ جلسة prone كاملة بأمان مع الفريق، والوقاية من قُرح الضغط (pressure injuries)."},
+      {id:"vt4", t:"الـ weaning من الـ ventilator",
+       k:"معايير الـ spontaneous breathing trial، ومؤشرات فشل الـ weaning.",
+       d:"تشغيل SBT، وقرار الـ extubation أو استكمال الدعم."},
+      {id:"vt5", t:"الـ NIV والـ HFNO",
+       k:"دواعي وموانع الـ NIV، ومكان الـ high flow nasal oxygen.",
+       d:"تظبيط NIV أو HFNO، وتقييم الاستجابة في أول ساعة، وقرار التصعيد."},
+      {id:"vt6", t:"مضاعفات الـ ventilation والـ VAP",
+       k:"الـ barotrauma والـ volutrauma، ومكونات حزمة الوقاية من الـ VAP.",
+       d:"تنفيذ VAP bundle يوميًا، ورفع رأس السرير، وتقييم الحاجة للدعم كل يوم."}
+    ]},
+    {id:"haemo", name:"Haemodynamics", ref:"CoBaTrICE 3.3 · 4.4 · 2.9", items:[
+      {id:"hm1", t:"تصنيف الـ shock",
+       k:"الأنواع الأربعة وعلاماتها: distributive و hypovolaemic و cardiogenic و obstructive.",
+       d:"تصنيف حالة الـ shock سريريًا ومع الـ echo قبل ما تبدأ العلاج."},
+      {id:"hm2", t:"الـ invasive monitoring",
+       k:"قراءة الـ arterial line، وحدود الـ CVP، ودور الـ pulse contour والـ PA catheter.",
+       d:"تركيب خط شرياني (arterial line) وقراءة الاتجاهات بدل الرقم الواحد."},
+      {id:"hm3", t:"السوائل والـ fluid responsiveness",
+       k:"أنواع الـ fluids، ومتى تكون ضارة، واختبار الـ fluid responsiveness.",
+       d:"تحدي سوائل (fluid challenge) بمقدار محدد وقياس الاستجابة قبل التكرار."},
+      {id:"hm4", t:"الـ vasopressors والـ inotropes",
+       k:"الـ noradrenaline كخط أول، والجرعات، ومتى تضيف vasopressin أو dobutamine.",
+       d:"تشغيل مضخة الـ vasopressor وEditها حسب الهدف، مع متابعة الـ perfusion في الأطراف."}
+    ]},
+    {id:"sepsis", name:"Sepsis", ref:"CoBaTrICE 3.9 · 2.5", items:[
+      {id:"sp1", t:"التعرف المبكر على الـ sepsis",
+       k:"علامات الـ sepsis، وقيمة الـ lactate، وأدوات الـ early warning.",
+       d:"تشغيل حزمة الإنتان (sepsis bundle) في أول ساعة، وتسجيل أوقات كل خطوة."},
+      {id:"sp2", t:"الـ antibiotics والـ cultures",
+       k:"مبدأ الـ antibiotic stewardship، ومتى تأخذ الـ cultures قبل الجرعة.",
+       d:"سحب المزارع (cultures) واختيار المضاد التجريبي (empirical antibiotic) حسب المصدر المحتمل."},
+      {id:"sp3", t:"الـ source control",
+       k:"الحالات اللي محتاجة تدخل جراحي أو drainage فوري.",
+       d:"تنسيق مع الجراحة أو الـ interventional radiology وتوثيق الوقت."},
+      {id:"sp4", t:"الـ septic shock المستمر",
+       k:"التصعيد بعد السوائل، ودور الـ steroids، ومراقبة الـ perfusion.",
+       d:"تصعيد الدعم بشكل منظم مع إعادة تقييم كل ساعة."}
+    ]},
+    {id:"renal", name:"AKI / CRRT", ref:"CoBaTrICE 3.4 · 4.7", items:[
+      {id:"rn1", t:"تشخيص الـ AKI ومرحلتها",
+       k:"معايير الـ KDIGO، وتقسيم السبب: pre-renal و renal و post-renal.",
+       d:"تقييم السبب ووقف الـ nephrotoxic drugs قبل أي قرار."},
+      {id:"rn2", t:"دواعي الـ RRT العاجلة",
+       k:"الدواعي العاجلة: الـ refractory acidosis، والـ hyperkalaemia، وحالات الـ poisoning، والـ fluid overload.",
+       d:"اتخاذ قرار البدء بالتنسيق مع الـ nephrology وتوثيق السبب."},
+      {id:"rn3", t:"تشغيل الـ CRRT",
+       k:"مبادئ الـ haemofiltration والـ haemodialysis، وبناء الـ prescription، والـ anticoagulation.",
+       d:"تشغيل جلسة CRRT تحت إشراف، ومتابعة الضغط والـ filters."},
+      {id:"rn4", t:"مضاعفات الـ CRRT وEdit الـ prescription",
+       k:"اختلال الـ electrolytes والـ acid-base، وتجلط الـ filter، والـ hypophosphataemia.",
+       d:"Edit الـ prescription والـ fluids حسب النتائج اليومية."}
+    ]},
+    {id:"neuro", name:"Neuro-critical care", ref:"CoBaTrICE 5", items:[
+      {id:"nr1", t:"تقييم الـ conscious level",
+       k:"الـ GCS، وفحص الـ pupils، وردود الـ brainstem.",
+       d:"تقييم موثّق كل ساعة مع مقارنة بالتقييم اللي قبله."},
+      {id:"nr2", t:"الـ neuroprotection",
+       k:"أهداف الـ CPP والـ ICP، ودور الـ sedation والـ PaCO2 والـ temperature والـ sodium.",
+       d:"تطبيق حزمة الـ neuroprotection وتفادي الـ hypotension."},
+      {id:"nr3", t:"الـ ICP monitoring",
+       k:"دواعي المراقبة، وأساسيات إدارة الـ EVD، وخطر الـ infection.",
+       d:"مشاركة في إدارة EVD أو drain تحت إشراف."},
+      {id:"nr4", t:"الـ status epilepticus",
+       k:"خطوات العلاج المتتابعة، ومتى تحتاج الـ sedation والـ intubation.",
+       d:"إدارة الحالة بالخطوات الصحيحة وتوقيت كل خطوة."},
+      {id:"nr5", t:"تشخيص موت الدماغ بمعايير عصبية (brain death)",
+       k:"الشروط المسبقة (prerequisites) والاختبارات واختبار انقطاع النفس.",
+       d:"مشاركة في إجراء التشخيص وتوثيقه حسب البروتوكول."}
+    ]},
+    {id:"trauma", name:"Trauma", ref:"CoBaTrICE 1.5 · 1.6", items:[
+      {id:"tr1", t:"الـ primary survey",
+       k:"تسلسل الـ ABCDE وأولويات كل خطوة.",
+       d:"قيادة أو مشاركة التقييم الأولي (primary survey) كامل في دقايق."},
+      {id:"tr2", t:"الـ E-FAST",
+       k:"النوافذ الأربعة (windows)، والنتائج اللي بتغيّر القرار.",
+       d:"تنفيذ E-FAST وقراءة النتيجة في سياق المريض."},
+      {id:"tr3", t:"الـ major haemorrhage",
+       k:"بروتوكول الـ massive transfusion، والـ tranexamic acid، ومبدأ الـ damage control.",
+       d:"تشغيل بروتوكول نقل الدم الكبير (MTP) مع بنك الدم والفريق."},
+      {id:"tr4", t:"الـ burns",
+       k:"إصابة المجرى الهوائي (airway) والتسمم بالـ carbon monoxide، وحساب السوائل.",
+       d:"تقييم الـ burn وحساب السوائل ومراقبة الـ airway."}
+    ]},
+    {id:"tox", name:"Toxicology", ref:"CoBaTrICE 3.10", items:[
+      {id:"tx1", t:"تقييم الـ poisoned patient",
+       k:"الـ toxidromes وتوقيت ظهور الأعراض.",
+       d:"تاريخ دقيق للمادة والكمية والوقت مع فحص كامل."},
+      {id:"tx2", t:"الـ toxic alcohols",
+       k:"الـ methanol والـ ethylene glycol، والـ osmolar gap، وخطة العلاج.",
+       d:"إعطاء الـ antidote المناسب والتنسيق للـ dialysis."},
+      {id:"tx3", t:"الـ common antidotes",
+       k:"paracetamol و opioids و benzodiazepines و organophosphates.",
+       d:"إعطاء الـ antidote الصح بالجرعة والتوقيت."},
+      {id:"tx4", t:"الـ dialysis-able toxins",
+       k:"أي السموم تستفيد من الـ RRT ومتى.",
+       d:"قرار الـ dialysis بالتنسيق مع الـ nephrology والـ toxicology."}
+    ]},
+    {id:"proc", name:"Procedures", ref:"CoBaTrICE 5", items:[
+      {id:"pc1", t:"الـ central venous access",
+       k:"المواضع والمخاطر، والـ coagulopathy اللي تمنع.",
+       d:"تركيب CVC بالـ ultrasound وتأكيد الموضع."},
+      {id:"pc2", t:"الـ arterial line",
+       k:"الدواعي والمضاعفات واختبار Allen.",
+       d:"تركيب خط شرياني (arterial line) وقراءة الـ waveform."},
+      {id:"pc3", t:"الـ chest drain والـ thoracocentesis",
+       k:"الدواعي والموانع وخطر حدوث الـ pneumothorax.",
+       d:"تنفيذ thoracocentesis أو مساعدة في تركيب chest drain."},
+      {id:"pc4", t:"الـ lumbar puncture والـ EVD",
+       k:"الدواعي والموانع وخطر الـ herniation.",
+       d:"تنفيذ lumbar puncture أو المشاركة في EVD."},
+      {id:"pc5", t:"الـ NG tube والـ enteral feeding",
+       k:"تركيب الـ NG tube، وموانع الـ enteral feeding، وخطر الـ aspiration.",
+       d:"تركيب NG وتأكيد الموضع وبدء التغذية بأمان."},
+      {id:"pc6", t:"الـ tracheostomy",
+       k:"الدواعي والتوقيت، والفرق بين الـ surgical والـ percutaneous.",
+       d:"المشاركة في الإجراء والرعاية بعد الـ stoma."}
+    ]},
+    {id:"pocus", name:"POCUS / echo", ref:"CoBaTrICE 2.3", items:[
+      {id:"pu1", t:"الـ transthoracic echo",
+       k:"النوافذ الأساسية (windows)، وتقييم وظيفة البطينين، والـ tamponade.",
+       d:"الحصول على الـ windows الأساسية وتقييم الوظيفة والانصباب."},
+      {id:"pu2", t:"الـ lung ultrasound",
+       k:"الـ A lines والـ B lines، والـ effusion، والـ consolidation، والـ pneumothorax.",
+       d:"فحص الرئة وقراءة النتيجة في مريض الـ hypoxaemia."},
+      {id:"pu3", t:"الـ abdominal ultrasound",
+       k:"السائل الحر (free fluid)، والـ hydronephrosis، وحجم المثانة.",
+       d:"تقييم السائل الحر والكلى والمثانة قبل القرار."},
+      {id:"pu4", t:"الـ vascular ultrasound",
+       k:"تشخيص الـ DVT والمساعدة في الـ vascular access.",
+       d:"استخدام الـ ultrasound لتوجيه القسطرة وتقييم الأوعية."},
+      {id:"pu5", t:"تجميع الصورة في الـ shock",
+       k:"ربط نتائج القلب والرئة والأوعية بنوع الـ shock.",
+       d:"قرار علاجي مبني على الـ POCUS مع الفحص السريري."}
+    ]},
+    {id:"human", name:"End of life / family communication", ref:"CoBaTrICE 8 · 12.1-12.3", items:[
+      {id:"hu1", t:"الـ family meeting",
+       k:"بنية الـ family meeting، والتحضير، واللغة اللي تتفهم.",
+       d:"قيادة محادثة صعبة مع أسرة مريض حرج وتوثيقها."},
+      {id:"hu2", t:"الـ withholding والـ withdrawal of life-sustaining treatment",
+       k:"الفرق بين القرارين، والأساس الأخلاقي والقانوني، واحترام الدين.",
+       d:"المشاركة في قرار موثّق مع الفريق والأسرة."},
+      {id:"hu3", t:"الـ palliative care في الـ ICU",
+       k:"التحكم في الـ pain والـ dyspnoea والأعراض في آخر الحياة.",
+       d:"خطة أعراض واضحة ومتابعتها."},
+      {id:"hu4", t:"الـ organ donation",
+       k:"تشخيص الوفاة، ومتى ينبّه فريق الـ donation، والـ physiological support.",
+       d:"تنبيه الفريق في الوقت الصح وتوثيق المحادثة."},
+      {id:"hu5", t:"الـ handover والـ documentation",
+       k:"بنية تسليم منظمة، وأهم المعلومات اللي بتتوه.",
+       d:"تسليم شيفت منظم وموثّق بدون فقدان معلومة."}
+    ]}
+  ]
+};
+
+/* ============================ courses (grounded, with accrediting body) ============================ */
+const COURSES = [
+  {id:"crs-fice", name:"FICE", full:"Focused Intensive Care Echocardiography",
+   adds:"الـ echo الأساسية في الـ ICU: تقييم الـ LV والـ RV، والـ pericardial effusion والـ tamponade، وقرارات الـ shock.",
+   who:"معتمدة بشكل مشترك من الـ Intensive Care Society و FICM و British Society of Echocardiography. يوم تدريب وبعده 50 فحص تحت إشراف، منهم 10 مباشر.",
+   link:"https://www.wessexics.com/resources/fice"},
+  {id:"crs-fusic", name:"FUSIC", full:"Focused Ultrasound in Intensive Care",
+   adds:"مسار الـ ultrasound في العناية: FUSIC Heart و Lung و Abdomen، مع logbook و mentor.",
+   who:"الـ Intensive Care Society (ICS) هي اللي بتعتمد الـ FUSIC.",
+   link:"https://ics.ac.uk/learning/fusic.html"},
+  {id:"crs-das", name:"DAS approved airway courses", full:"Difficult Airway Society",
+   adds:"الـ difficult airway عمليًا: الأدوات، والـ front-of-neck access، والـ team drills.",
+   who:"الـ Difficult Airway Society بتدي شارة اعتماد للكورسات، وهي مش بتنظمها بنفسها.",
+   link:"https://das.uk.com/courses/"},
+  {id:"crs-esicm-mv", name:"ESICM ventilation pathway", full:"Acute Respiratory Failure and Mechanical Ventilation",
+   adds:"مسار من تلات مستويات في الـ mechanical ventilation والـ ARDS: Foundation و Transition و Advanced.",
+   who:"الـ ESICM (European Society of Intensive Care Medicine).",
+   link:"https://www.esicm.org/acute-respiratory-failure-and-mechanical-ventilation-pathway/"},
+  {id:"crs-venti", name:"Venti Cairo", full:"Essentials of Mechanical Ventilation",
+   adds:"كورس مصري في الـ mechanical ventilation: الأنماط، والـ settings، والـ waveforms، واستراتيجيات ARDS و COPD.",
+   who:"بمدرسين من الـ ECCCP، ومعتمد من IERS، و AARC بتعترف ببرامج الـ respiratory care اللي بتطابق معايير IERS.",
+   link:"https://venticairo.ecccp.org/"},
+  {id:"crs-esicm-renal", name:"ESICM intensive care nephrology", full:"Levels 1-3",
+   adds:"الـ AKI والـ RRT لحد الـ CRRT: الـ prescription، والـ anticoagulation، والـ vascular access.",
+   who:"الـ ESICM، بتلات مستويات: Foundation و Transition و Advanced.",
+   link:"https://www.esicm.org/intensive-care-nephrology-1/"},
+  {id:"crs-sesam", name:"Simulation courses", full:"SESAM accredited centres",
+   adds:"الـ simulation للـ airway والـ shock والـ team training، وبتقيس أداءك في السيناريو مش في الامتحان.",
+   who:"الـ SESAM بتعتمد المراكز اللي بتقدم الـ simulation، فالسؤال يبقى المركز معتمد ولا لأ.",
+   link:"https://sesamsociety.org/accreditation/"}
+];
+
+/* ============================ store ============================ */
+const SRS=[1,3,7,21,45];
+const KEY="mstudy.v1";
+let DB = load();
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return seed();
+}
+let SAVE_ERR=false;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); SAVE_ERR=false; return true; }
+  catch(e){ SAVE_ERR=true; return false; } }
+function seed(){
+  // demo history so the prototype looks alive; real answers are appended to the same list
+  const db={v:1,content:CONTENT,user:{history:[],notes:[],lastBackup:null,comp:{},compBy:{},cases:[],exams:[],questions:[],sources:[...new Set(CONTENT.questions.map(q=>q.src))].map((t,i)=>
+    ({id:"s"+(i+1),kind:"Guideline",title:t,meta:"",link:""}))}};
+  return db;
+}
+/* content updates must never touch answers/notes */
+function refreshContent(){
+  if((DB.content.version||0) < CONTENT.version){ DB.content = CONTENT; save(); }
+}
+
+/* ============================ helpers ============================ */
+function bi(s){
+  let un=String(s);
+  for(let i=0;i<2;i++) un=un.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
+  const ents=[];
+  let t=esc(un).replace(/&[a-zA-Z#0-9]+;/g, m=>{ ents.push(m); return "\u0000"+(ents.length-1)+"\u0001"; });
+  t=t.replace(/[A-Za-z][A-Za-z0-9+\-/%=°.,() ]*[A-Za-z0-9)]/g, m=>`<span class="en">${m}</span>`);
+  return t.replace(/\u0000(\d+)\u0001/g, (m,i)=>ents[+i])
+    .replace(/\d{1,2}-\d{1,2}-\d{4}/g, m=>`<span class="iso">${m}</span>`)
+    .replace(/\d+\/\d+/g, m=>`<span class="iso">${m}</span>`);
+}
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const $ = s => document.querySelector(s);
+let params = new URLSearchParams((location.hash.split("?")[1]||""));
+let route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
+const day = 86400000;
+const fmtDate = t => { const d=new Date(t); const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}`; };
+const ar = n => String(n);
+const REASONS=[['knowledge','Knowledge gap'],['reading','Misread the question'],['two','Between two options'],['outdated','Outdated info']];
+const RLABEL=k=>{const r=REASONS.find(x=>x[0]===k); return r?r[1]:'';};
+function compState(){ if(!DB.user.comp) DB.user.comp={}; return DB.user.comp; }
+
+
+/* ============================ derived stats ============================ */
+const isRight = r => !!r.correct && r.conf!=="guess";
+function lastRec(qid){
+  let out=null;
+  DB.user.history.forEach(x=>{ if(x.qid===qid && (!out||x.ts>=out.ts)) out=x; });
+  return out;
+}
+function latestByQ(){
+  const m={};
+  DB.user.history.forEach(x=>{ if(!m[x.qid]||x.ts>=m[x.qid].ts) m[x.qid]=x; });
+  return m;
+}
+function stats(){
+  const h = DB.user.history;
+  const now = Date.now();
+  const total=h.length, ok=h.filter(isRight).length;
+  const acc = total? Math.round(ok*100/total):0;
+  const latest = latestByQ();
+  const allLatest = Object.values(latest);
+  const open = allLatest.filter(r=>!isRight(r));
+  const due = allLatest.filter(r=>r.due<=now+day).length;
+  const byTopic={};
+  h.forEach(x=>{ const t=byTopic[x.topic]||(byTopic[x.topic]={ok:0,all:0}); t.all++; if(isRight(x)) t.ok++; });
+  const days=new Set(h.map(x=>new Date(x.ts).toDateString()));
+  let streak=0; for(let i=0;i<60;i++){ const d=new Date(now-i*day).toDateString(); if(days.has(d)) streak++; else if(i>0) break; }
+  const heat=[]; for(let i=34;i>=0;i--){ const d=new Date(now-i*day).toDateString();
+    heat.push(h.filter(x=>new Date(x.ts).toDateString()===d).length); }
+  const dueNow = allLatest.filter(r=>r.due<=now).length;
+  const dueTomorrow = allLatest.filter(r=>r.due>now && r.due<=now+2*day).length;
+  const dueWeek = allLatest.filter(r=>r.due>now+2*day && r.due<=now+8*day).length;
+  const confidentWrong = open.filter(r=>r.conf==="sure").sort((a,b)=>b.ts-a.ts);
+  const reasons={};
+  h.forEach(x=>{ if(x.reason) reasons[x.reason]=(reasons[x.reason]||0)+1; });
+  const backupAge = DB.user.lastBackup ? Math.floor((now-DB.user.lastBackup)/day) : null;
+  return {total,ok,acc,due,byTopic,streak,heat,dueNow,dueTomorrow,dueWeek,confidentWrong,reasons,backupAge,latest};
+}
+
+/* ============================ icons / chrome ============================ */
+const icons = {
+  q:'<path d="M4 7h3M4 12h3M4 17h3"/><path d="M11 7h9M11 12h9M11 17h6"/>',
+  g:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  m:'<circle cx="12" cy="5" r="2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M12 7v4M12 11 6.5 16M12 11l5.5 5"/>',
+  n:'<path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 16.5h5"/>',
+  c:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.3 1.3L8 4.6M4 12l1.3 1.3L8 10.6M4 18l1.3 1.3L8 16.6"/>',
+  src:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/><path d="M12 4v16"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M3 12h2.2M18.8 12H21M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>',
+  s:'<path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/>'
+};
+function nav(){
+  const items=[["/questions","Questions","q"],["/guidelines","Guidelines","g"],["/maps","Maps","m"],["/competency","Competencies","c"],["/notes","Notes","n"]];
+  $("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${route===h?"on":""}">
+    <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
+}
+const dm = () => "";
+const header = () => `<div class="top">
+    <div class="brand"><div class="logo">M</div><div><b>M Study</b><small>Fellowship · Internal medicine · Critical care</small></div></div>
+    <div class="row" style="gap:8px;align-items:center">
+      
+      <a class="hicon ${route==="/stats"?"on":""}" href="#/stats" aria-label="Statistics">
+        <svg viewBox="0 0 24 24">${icons.s}</svg></a>
+      <a class="hicon ${route==="/settings"?"on":""}" href="#/settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24">${icons.set}</svg></a>
+    </div>
+  </div>`;
+const searchBox = (ph,id) => `<div class="search">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+  <input id="${id}" placeholder="${ph}"></div>`;
+function toast(msg){
+  const el=document.createElement("div"); el.className="toast"; el.innerHTML=`<span>${esc(msg)}</span>`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),1900);
+}
+
+/* ============================ quiz state ============================ */
+const Q = {session:null};
+const E = {on:false, ids:[], i:0, ans:{}, endsAt:0, done:false, timer:null};
+let VOICE_STOP=false, MERGE_TEXT=null;
+async function voiceReview(sid){
+  const el=()=>document.getElementById(sid);
+  const today=new Date().toDateString();
+  const recs=DB.user.history.filter(r=>new Date(r.ts).toDateString()===today && !isRight(r));
+  if(!recs.length){ if(el()) el().textContent="مفيش أخطاء النهاردة."; return; }
+  VOICE_STOP=false;
+  for(let i=0;i<recs.length;i++){
+    if(VOICE_STOP) break;
+    const r=recs[i], q=bank().find(x=>x.id===r.qid);
+    const text=q?("سؤال في "+q.topic+". الإجابة الصح "+"ABCDE"[q.ans]+". "+q.why):("سؤال في "+r.topic+".");
+    if(el()) el().textContent="بقرا "+(i+1)+" من "+recs.length+"…";
+    try{ const url=await synth(text);
+      await new Promise(res=>{ const a=new Audio(url); a.onended=res; a.onerror=res; a.play().catch(res); });
+    }catch(e){ if(el()) el().textContent="مش عارف أطلع Voice: "+e.message; return; }
+  }
+  if(el()) el().textContent=VOICE_STOP?"وقفت.":"خلصت أخطاء النهاردة.";
+}
+function examStart(){
+  const n=Math.min(DB.user.examCount||30, bank().length);
+  E.on=true; E.ids=bank().slice(0,n).map(q=>q.id); E.i=0; E.ans={}; E.done=false;
+  E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
+  if(E.timer) clearInterval(E.timer);
+  E.timer=setInterval(()=>{ if(!E.on||E.done) return;
+    const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
+    const c=document.getElementById("clock");
+    if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+    if(left<=0) examFinish(); },1000);
+}
+function examFinish(){
+  if(E.timer) clearInterval(E.timer);
+  const topics={}; let score=0;
+  E.ids.forEach(id=>{ const q=bank().find(x=>x.id===id); if(!q) return;
+    const ok=E.ans[id]===q.ans; if(ok) score++;
+    const t=topics[q.topic]||(topics[q.topic]={ok:0,all:0}); t.all++; if(ok) t.ok++; });
+  DB.user.exams=DB.user.exams||[];
+  DB.user.exams.unshift({id:"e"+Date.now(),ts:Date.now(),total:E.ids.length,score,minutes:DB.user.examMinutes||45,topics});
+  E.ids.forEach(id=>{ const q=bank().find(x=>x.id===id); if(!q) return;
+    const chosen=E.ans[id]; if(chosen===undefined) return;
+    const correct=chosen===q.ans;
+    const prev=lastRec(id); const step=correct?Math.min(4,(prev?prev.step:0)+1):0;
+    DB.user.history.push({qid:id,topic:q.topic,correct,conf:"sure",step,ts:Date.now(),
+      due:Date.now()+SRS[step]*day,reason:correct?null:"knowledge",src:"exam"}); });
+  save(); E.done=true; if(route==="/exam") render();
+}
+function startSession(){
+  const s = stats();
+  const weak = Object.entries(s.byTopic).sort((a,b)=> (a[1].ok/a[1].all) - (b[1].ok/b[1].all)).map(([t])=>t);
+  const rank=t=>{ const i=weak.indexOf(t); return i<0?99:i; };
+  const dueOf=q=>{ const r=lastRec(q.id); return r?r.due:0; };
+  const dueQs = bank().filter(q=>dueOf(q)<=Date.now()).sort((a,b)=>dueOf(a)-dueOf(b));
+  const rest = bank().filter(q=>dueQs.indexOf(q)<0).sort((a,b)=>rank(a.topic)-rank(b.topic));
+  const ordered = [...dueQs, ...rest];
+  const pick = ordered.filter((q,i)=>ordered.indexOf(q)===i).slice(0,10);
+  Q.session = {ids:pick.map(q=>q.id), i:0, chosen:null, done:false, conf:null, reason:null, gap:null};
+}
+
+function courseBlock(f){
+  const S=compState();
+  const rows=COURSES.map(c=>{
+    const st=S[c.id]||"new";
+    if(f!=="all" && st!==f) return "";
+    return `<div class="ci">
+      <div class="ttl">${esc(c.name)}</div>
+      <div class="xs muted" style="margin:-4px 0 7px">${esc(c.full)}</div>
+      <div class="lbl"><s>بتضيف</s><span>${bi(c.adds)}</span></div>
+      <div class="lbl"><s>معتمدة من</s><span>${bi(c.who)}</span></div>
+      <a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">الLink ↗</a>
+      <div class="st">
+        <button data-comp="${c.id}:new" class="${st==="new"?"on s0":""}">New</button>
+        <button data-comp="${c.id}:study" class="${st==="study"?"on s2":""}">بجهزها</button>
+        <button data-comp="${c.id}:done" class="${st==="done"?"on":""}">خلصتها</button>
+      </div>
+    </div>`;}).join("");
+  if(!rows) return "";
+  const done=COURSES.filter(c=>S[c.id]==="done").length;
+  return `<div class="cd" style="margin-top:14px">
+    <div class="nm" style="padding:12px 13px"><b>الدورات والشهادات</b><span>${COURSES.length} دورات · خلصت ${done}</span></div>
+    ${rows}
+  </div>`;
+}
+
+/* ============================ views ============================ */
+function addCase(topic,date,point){
+  DB.user.cases=DB.user.cases||[];
+  DB.user.cases.unshift({id:"c"+Date.now(),topic,date:date||fmtDate(Date.now()),point:point||"",ts:Date.now()});
+  save();
+}
+function openCase(){
+  const topics=[...new Set(bank().map(q=>q.topic))];
+  $("#overlay").innerHTML = `<div class="modal"><div class="box">
+    <div class="row between" style="margin-bottom:10px"><b class="kufi">حالة جديدة</b>
+      <button class="chip" data-act="closemodal">إلغاء</button></div>
+    <p class="ref" style="margin:0 0 10px">مفيش أي بيانات مرضى هنا: مفيش اسم ولا رقم ملف. الموضوع بس والدرس المستفاد.</p>
+    <input id="ctopic" list="tlist2" placeholder="الموضوع">
+    <datalist id="tlist2">${topics.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
+    <input id="cdate" placeholder="Date" value="${fmtDate(Date.now())}">
+    <textarea id="cpoint" placeholder="الدرس المستفاد في سطرين"></textarea>
+    <button class="btn gold" data-act="savecase">حفظ وفتح الموضوع</button>
+  </div></div>`;
+}
+function openMergePreview(text){
+  let sum;
+  try{ sum=mergeSummary(text); }catch(e){ toast("الملف مش صالح"); return; }
+  $("#overlay").innerHTML = `<div class="modal"><div class="box">
+    <div class="row between" style="margin-bottom:10px"><b class="kufi">دمج النسخة</b>
+      <button class="chip" data-act="closemodal">إلغاء</button></div>
+    <div class="sheet" style="margin-bottom:12px">
+      <div class="krow"><span>سجلات هتتضاف</span><b class="gold">${sum.added}</b></div>
+      <div class="krow"><span>سجلات هتتحدث</span><b>${sum.updated}</b></div>
+      <div class="krow"><span>محذوفة هتتشال</span><b>${sum.deleted}</b></div>
+    </div>
+    <p class="ref" style="margin:0 0 10px">الأحدث في الوقت بيكسب، ومفيش استبدال صامت.</p>
+    <button class="btn gold" data-act="mergeok">ادمج</button>
+  </div></div>`;
+  MERGE_TEXT=text;
+}
+function mergeSummary(text){
+  const o=JSON.parse(text); if(!o||!o.user) throw new Error("bad");
+  const mine=DB.user, inc=o.user;
+  let added=0,updated=0,deleted=0;
+  const hk=r=>r.qid+"@"+r.ts;
+  const mineH=new Set((mine.history||[]).map(hk));
+  (inc.history||[]).forEach(r=>{ mineH.has(hk(r))?updated++:added++; });
+  const nk=n=>n.id;
+  const mineN=new Set((mine.notes||[]).map(nk));
+  (inc.notes||[]).forEach(n=>{ mineN.has(nk(n))?updated++:added++; });
+  const ck=c=>c.id;
+  const mineC=new Set((mine.cases||[]).map(ck));
+  (inc.cases||[]).forEach(c=>{ mineC.has(ck(c))?updated++:added++; });
+  const sk=x=>x.id;
+  const mineS=new Set((mine.sources||[]).map(sk));
+  (inc.sources||[]).forEach(x=>{ mineS.has(sk(x))?updated++:added++; });
+  const ek=e=>e.id;
+  const mineE=new Set((mine.exams||[]).map(ek));
+  (inc.exams||[]).forEach(e=>{ mineE.has(ek(e))?updated++:added++; });
+  const incComp=inc.comp||{}, mineComp=mine.comp||{};
+  Object.keys(incComp).forEach(k=>{ (k in mineComp)?updated++:added++; });
+  const incBy=inc.compBy||{}, mineBy=mine.compBy||{};
+  Object.keys(incBy).forEach(k=>{ (k in mineBy)?updated++:added++; });
+  return {added,updated,deleted};
+}
+function mergeInto(text){
+  const o=JSON.parse(text), inc=o.user||{};
+  const U=DB.user;
+  const hk=r=>r.qid+"@"+r.ts;
+  const mineH=new Set((U.history||[]).map(hk));
+  (inc.history||[]).forEach(r=>{ if(!mineH.has(hk(r))) U.history.push(r); });
+  const mergeList=(key,src)=>{ const cur=U[key]||(U[key]=[]); const ids=new Set(cur.map(x=>x.id));
+    (src||[]).forEach(x=>{ if(!ids.has(x.id)) cur.push(x); }); };
+  mergeList("notes",inc.notes); mergeList("cases",inc.cases); mergeList("sources",inc.sources);
+  mergeList("exams",inc.exams); mergeList("questions",inc.questions);
+  U.comp=U.comp||{}; Object.keys(inc.comp||{}).forEach(k=>{ if(!(k in U.comp)) U.comp[k]=inc.comp[k]; });
+  U.compBy=U.compBy||{}; Object.keys(inc.compBy||{}).forEach(k=>{ if(!(k in U.compBy)) U.compBy[k]=inc.compBy[k]; });
+  if(inc.lastBackup && (!U.lastBackup||inc.lastBackup>U.lastBackup)) U.lastBackup=inc.lastBackup;
+  save();
+}
+
+function quizBody(){
+    if(!Q.session) startSession();
+    const q = bank().find(x=>x.id===Q.session.ids[Q.session.i]) || bank()[0];
+    const {chosen,done,conf,reason,gap} = Q.session;
+    const good = done && chosen===q.ans && conf!=="guess";
+    return `
+      <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${esc(q.exam)}</span>
+        <span class="pill">${"Question "+(Q.session.i+1)+" of "+Q.session.ids.length}</span>${dm()}</div>
+      <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
+      ${done?"":`<div class="conf">
+        <div class="xs muted">Before you answer: how sure are you?</div>
+        <div class="confrow">
+          <button data-conf="sure" class="${conf==="sure"?"on sure":""}">Sure</button>
+          <button data-conf="unsure" class="${conf==="unsure"?"on":""}">Unsure</button>
+          <button data-conf="guess" class="${conf==="guess"?"on guess":""}">Guess</button>
+        </div>
+      </div>`}
+      <div>${q.opts.map((o,i)=>{
+        let cls="opt";
+        if(done){ if(i===q.ans) cls+=" ok"; else if(i===chosen) cls+=" no"; }
+        else if(i===chosen) cls+=" sel";
+        return `<button class="${cls}" data-opt="${i}" ${done?"disabled":""}><div class="k">${"ABCDE"[i]}</div><p dir="ltr" style="text-align:left">${esc(o)}</p></button>`;
+      }).join("")}</div>
+      ${done?`<div class="feedback ${good?"ok":"no"}">
+          <b>${good?"Correct ✓":(chosen===q.ans?"Right but a guess · counted wrong":"Wrong ✕")}</b>
+          <div class="xs muted" style="margin-top:7px">Explanation</div>
+          <div style="margin-top:3px">${bi(q.why)}</div>
+          <div class="xs muted" style="margin-top:8px">Source: <span class="en">${esc(q.src)}</span></div>
+          ${chosen===q.ans?"":`<div class="xs muted" style="margin-top:4px">Correct answer: <span class="en">${"ABCDE"[q.ans]}</span></div>`}
+          ${q.newer?`<div class="newer"><b>Newer note · <span class="ltr">${esc(q.newer.date)}</span></b><div>${bi(q.newer.text)}</div></div>`:""}
+          ${good?"":`<div class="xs muted" style="margin-top:11px">Why was it wrong?</div>
+            <div class="reasons">${REASONS.map(([k,t])=>`<button data-reason="${k}" class="${reason===k?"on":""}">${t}</button>`).join("")}</div>`}
+          <div class="xs gold" style="margin-top:10px">${gap?"Comes back in "+gap+" days":""}</div>
+          <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 Read the explanation</button>
+          <div class="xs muted" id="audiostat" style="margin-top:6px;line-height:1.7"></div>
+        </div>
+        <button class="btn gold" data-act="next">${Q.session.i+1<Q.session.ids.length?"Next question →":"Finish session"}</button>`
+       :`<button class="btn gold" data-act="submit" ${(chosen===null||!conf)?"disabled style=opacity:.5":""}>${conf?"Confirm answer":"Pick your confidence first"}</button>`}`;
+}
+
+const views = {
+  "/questions": ()=>{
+    const s=stats();
+    const rows=Object.entries(s.byTopic).map(([t,v])=>{
+      const v100=Math.round(v.ok*100/v.all);
+      const c = v100<65?"warn":v100<75?"mid":"";
+      const cls = v100<65?"r":v100<75?"a":"g";
+      return `<button class="item" data-topic="${esc(t)}"><div class="t"><b>${esc(t)}</b>
+        <span>${bi(v.ok+"/"+v.all+" صح · "+fmtDate(Date.now()))}</span>
+        <div class="bar ${c}"><i style="width:${v100}%"></i></div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div class="pill ${cls}">${v100}٪</div>${dm()}</div></button>`;
+    }).join("");
+    return header() + `
+      <h1 class="h1">Question bank</h1>
+      <p class="sub">أسئلة اختيار من متعدد بخمس اختيارات، للزمالة المصرية في العناية المركزة وأسئلة باطنة مساندة</p>
+      <div class="hero">
+        <h3>Quick session · 10 questions</h3>
+        <p>Weakest topics first · 4 minutes</p>
+        <button class="cta" data-act="start">Start session →</button>
+      </div>
+      <button class="addbtn" data-act="examgo">Mock exam · ${DB.user.examCount||30} questions in ${DB.user.examMinutes||45} minutes →</button>
+      <div class="kpis">
+        <div class="kpi"><b>${bank().length}</b><span>questions in the bank</span></div>
+        <div class="kpi"><b class="gold">${s.due}</b><span>due for review</span></div>
+        <div class="kpi"><b>${s.acc}٪</b><span>Your accuracy</span></div>
+      </div>
+      <div class="sec"><h2>Your topics</h2><a href="#/stats">Details</a></div>
+      <div class="list">${rows}</div>
+      <div class="sec"><h2>Coming up</h2><a href="#" data-act="start">All</a></div>
+      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek} ${s.dueWeek===1?"سؤال جاي":"أسئلة جاية"} Within the week</b>
+        <span>${bi("السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم")}</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
+  },
+  "/calc": ()=>{
+    const id=params.get("id");
+    if(!id){
+      const q=(params.get("q")||"").trim().toLowerCase();
+      const hit=c=>!q||c.name.toLowerCase().includes(q)||c.ar.indexOf(q)>=0||c.id.includes(q);
+      return header()+`
+        <a class="backlink" href="#/competency">← Competencies</a>
+        <h1 class="h1">Equations &amp; scores</h1>
+        <p class="sub">Every score as a calculator: enter the numbers, get the result, the interpretation and the source</p>
+        ${searchBox("Search by English or Arabic name","calcq")}
+        ${CALC_GROUPS.map(g=>{
+          const items=CALCS.filter(c=>c.g===g&&hit(c));
+          if(!items.length) return "";
+          return `<div class="sec"><h2>${esc(g)}</h2><span class="xs muted">${items.length}</span></div>
+          <div class="list">${items.map(c=>`<a class="item" href="#/calc?id=${c.id}">
+            <div class="t"><b dir="ltr" style="display:block;text-align:left">${esc(c.name)}</b>
+            <span>${esc(c.ar)}</span></div><div class="pill">→</div></a>`).join("")}</div>`;
+        }).join("")}`;
+    }
+    const c=calcById(id);
+    if(!c) return header()+`<a class="backlink" href="#/calc">← Back</a><h1 class="h1">Calculator not found</h1>`;
+    return header()+`
+      <a class="backlink" href="#/calc">← All calculators</a>
+      <h1 class="h1" dir="ltr" style="text-align:left">${esc(c.name)}</h1>
+      <p class="sub">${esc(c.ar)}</p>
+      <div class="sheet" style="margin-bottom:12px">
+        ${c.f.map(f=>f.type==="choice"
+          ? `<div class="krow"><span>${esc(f.l)}</span>
+             <select data-k="${f.k}" style="max-width:180px;font-family:inherit;font-size:14px">${f.opts.map(o=>`<option value="${o[1]}">${esc(o[0])}</option>`).join("")}</select></div>`
+          : `<div class="krow"><span>${esc(f.l)}${f.u?` <span class="xs muted ltr">${esc(f.u)}</span>`:""}</span>
+             <input data-k="${f.k}" type="number" inputmode="decimal" step="${f.step||1}" value="${f.def!==undefined?f.def:""}"
+               placeholder="—" style="max-width:120px;text-align:center"></div>`).join("")}
+      </div>
+      <div class="sheet" id="calcres"><p class="sub" style="margin:0">Fill the fields to see the result.</p></div>
+      <p class="ref" style="margin-top:12px">Source: ${esc(c.src)}</p>`;
+  },
+  "/topic": ()=>{
+    const t=params.get("t")||"";
+    if(!t) return header()+`<h1 class="h1">Topics</h1><p class="sub">Pick a topic from the question bank.</p>`;
+    const qs=bank().filter(q=>q.topic===t);
+    const gs=DB.content.guidelines.filter(g=>g.tag===t||(g.title+" "+g.chg).toLowerCase().includes(t.toLowerCase()));
+    const ns=(DB.user.notes||[]).filter(n=>n.tags.includes(t)||(n.title+" "+n.body).toLowerCase().includes(t.toLowerCase()));
+    const cs=(DB.user.cases||[]).filter(c=>c.topic===t);
+    const ci=[]; COMP.domains.forEach(d=>d.items.forEach(it=>{ if((it.t+" "+it.k+" "+it.d).toLowerCase().includes(t.toLowerCase())) ci.push(it); }));
+    const wrong=DB.user.history.filter(r=>r.topic===t&&!isRight(r)).sort((a,b)=>b.ts-a.ts);
+    return header()+`
+      <h1 class="h1">${esc(t)}</h1>
+      <p class="sub">Everything linked to this topic in one place</p>
+      <button class="addbtn" data-act="newcase">+ Case on this topic</button>
+      <div class="sec"><h2>Your cases</h2><span class="xs muted">${cs.length}</span></div>
+      <div class="list">${cs.map(c=>`<div class="cw" style="border-color:var(--line)"><b>${esc(c.date)}</b><div class="m">${bi(c.point)}</div></div>`).join("")||`<p class="sub">No cases yet.</p>`}</div>
+      <div class="sec"><h2>Questions</h2><span class="xs muted">${qs.length}</span></div>
+      <div class="list">${qs.map(q=>`<div class="item"><div class="t"><b>${esc(q.domain)}</b>
+        <span dir="ltr" style="display:block;text-align:left">${esc(q.stem.slice(0,110))}…</span></div></div>`).join("")||`<p class="sub">No questions.</p>`}</div>
+      <div class="sec"><h2>Guidelines</h2><span class="xs muted">${gs.length}</span></div>
+      <div class="list">${gs.map(g=>`<div class="item"><div class="t"><b>${bi(g.title)}</b><span>${esc(g.date)}</span></div></div>`).join("")||`<p class="sub">No summaries.</p>`}</div>
+      <div class="sec"><h2>Your notes</h2><span class="xs muted">${ns.length}</span></div>
+      <div class="list">${ns.map(n=>`<div class="item"><div class="t"><b>${bi(n.title)}</b></div></div>`).join("")||`<p class="sub">No notes.</p>`}</div>
+      <div class="sec"><h2>Competency items</h2><span class="xs muted">${ci.length}</span></div>
+      <div class="list">${ci.map(it=>`<div class="item"><div class="t"><b>${bi(it.t)}</b></div></div>`).join("")||`<p class="sub">No items.</p>`}</div>
+      ${wrong.length?`<div class="sec"><h2>Wrong answers on this topic</h2><span class="xs muted">${wrong.length} محاولة</span></div>
+      <div class="list">${wrong.map(r=>{const qq=bank().find(x=>x.id===r.qid);
+        const txt=qq?esc(qq.stem.slice(0,110))+"…":"سؤال مش في البنك";
+        return `<div class="cw"><b dir="ltr" style="display:block;text-align:left">${txt}</b>
+        <div class="m">${bi("غلطتها · "+fmtDate(r.ts))}${r.conf==="sure"?" · واثق":""}</div></div>`;}).join("")}</div>`:""}`;
+  },
+  "/exam": ()=>{
+    const avail=bank().length;
+    if(!E.on || E.done){
+      if(E.done){
+        const last=(DB.user.exams||[])[0];
+        const rows=Object.entries(last?last.topics:{}).map(([t,v])=>`<div class="item"><div class="t"><b>${esc(t)}</b>
+          <div class="bar ${v.ok*100/v.all<65?"warn":"mid"}"><i style="width:${Math.round(v.ok*100/v.all)}%"></i></div></div>
+          <div class="pill">${v.ok}/${v.all}</div></div>`).join("");
+        const wrong=E.ids.map(id=>bank().find(q=>q.id===id)).filter(q=>q&&E.ans[q.id]!==q.ans);
+        return header()+`
+          <h1 class="h1">Exam result</h1>
+          <div class="big"><b>${last?last.score:0}/${last?last.total:0}</b><span>Time المسموح ${last?last.minutes:0} دقيقة</span></div>
+          <div class="sec"><h2>Breakdown by topic</h2></div>
+          <div class="list">${rows||`<p class="sub">—</p>`}</div>
+          <div class="sec"><h2>What you got wrong</h2><span class="xs muted">${wrong.length}</span></div>
+          <div class="list">${wrong.map(q=>`<div class="cw"><b>${esc(q.topic)}</b><div class="m" dir="ltr" style="text-align:left">${esc(q.stem.slice(0,120))}…</div></div>`).join("")||`<p class="sub">Nothing wrong.</p>`}</div>
+          <button class="btn gold" data-act="examreset" style="margin-top:12px">New exam</button>`;
+      }
+      return header()+`
+        <h1 class="h1">Mock exam</h1>
+        <p class="sub">No feedback and no correct answer until the last question</p>
+        <div class="sheet" style="margin-bottom:12px">
+          <div class="krow"><span>Questions</span><b>${Math.min(DB.user.examCount||30,avail)}</b></div>
+          <div class="krow"><span>Time</span><b>${DB.user.examMinutes||45} دقيقة</b></div>
+          <div class="krow"><span>In the bank</span><b>${avail} سؤال</b></div>
+        </div>
+        <button class="btn gold" data-act="examstart">Start the exam</button>
+        <p class="ref">Count and time are set in Settings.</p>`;
+    }
+    const q=bank().find(x=>x.id===E.ids[E.i]);
+    const chosen=E.ans[q.id];
+    return header()+`
+      <div class="timer"><span class="xs muted">Time left</span><b id="clock">--:--</b></div>
+      <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${bi("سؤال "+(E.i+1)+" من "+E.ids.length)}</span></div>
+      <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
+      <div>${q.opts.map((o,i)=>`<button class="opt ${chosen===i?"sel":""}" data-examopt="${i}"><div class="k">${"ABCDE"[i]}</div>
+        <p dir="ltr" style="text-align:left">${esc(o)}</p></button>`).join("")}</div>
+      <button class="btn gold" data-act="${E.i+1<E.ids.length?"examnext":"examsubmit"}" ${chosen===undefined?"disabled style=opacity:.5":""}>
+        ${E.i+1<E.ids.length?"Next question →":"سلّم الامتحان"}</button>`;
+  },
+  "/quiz": ()=> header() + `<div id="qwrap">` + quizBody() + `</div>`,
+  "/guidelines": ()=>{
+    const sub = params.get("t")||"sum";
+    const subtabs = `<div class="chips" style="margin-bottom:14px">
+      <button class="chip ${sub==="sum"?"on":""}" data-act="gsum">Summaries</button>
+      <button class="chip ${sub==="src"?"on":""}" data-act="gsrc">Sources</button></div>`;
+    if(sub==="src") return header()+`<h1 class="h1">Guidelines</h1>`+subtabs+views["/sources"]();
+    const tag = params.get("tag")||"All";
+    const qq = (params.get("q")||"").trim();
+    const tags=["All",...new Set(DB.content.guidelines.map(g=>g.tag))];
+    const list = DB.content.guidelines.filter(g=>
+      (tag==="All"||g.tag===tag) && (!qq || (g.title+g.chg+g.org).toLowerCase().includes(qq.toLowerCase())));
+    return header() + `
+      <h1 class="h1">Guidelines</h1>
+      ${subtabs}
+      <p class="sub">Summaries from approved sources · ${DB.content.guidelines.length} summaries</p>
+      ${searchBox("ابحث في Summaries…","gsearch")}
+      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <div class="list">
+        ${list.map(g=>`<div class="item" style="align-items:stretch;flex-direction:column;gap:7px">
+          <div class="row between" style="width:100%">
+            <span class="xs muted iso">${g.date}</span><span class="pill">${esc(g.tag)}</span></div>
+          <b style="font-size:16px;font-weight:600;line-height:1.6;text-align:right">${bi(g.title)}</b>
+          <div style="text-align:right">${g.chg.split("·").map(c=>
+            `<div style="font-size:15.5px;color:#C6D5E3;line-height:1.85;display:flex;gap:7px;margin-top:4px">
+               <span class="gold" style="flex:none">•</span><span>${bi(c.trim())}</span></div>`).join("")}</div>
+          <div class="row between" style="width:100%;margin-top:2px">
+            <a class="xs gold" href="${esc(g.link)}" target="_blank" rel="noopener" style="text-decoration:none">Link ↗</a>
+            <span class="xs muted en">${esc(g.org)}</span></div>
+        </div>`).join("") || `<p class="sub">No matching summaries.</p>`}
+      </div>`;
+  },
+  "/maps": ()=>{
+    const qq=(params.get("q")||"").trim().toLowerCase();
+    const list=DB.content.maps.filter(m=>!qq || (m.title+m.sub).toLowerCase().includes(qq));
+    return header() + `
+      <h1 class="h1">Mind maps</h1>
+      <p class="sub">Lesson posters and visual summaries · ${DB.content.maps.length} maps</p>
+      ${searchBox("ابحث بعنوان الخريطة…","msearch")}
+      <div class="grid">
+        ${list.map(m=>`<div class="map">
+          <div class="thumb" style="background:linear-gradient(160deg,${m.c1},${m.c2})">
+            ${m.n?`<span class="n">محاضرة ${m.n}</span>`:""}
+            <span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">Demo</span>
+            <svg viewBox="0 0 120 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+              <circle cx="60" cy="52" r="19" fill="none" stroke="#D4AF63" stroke-width="1.2" opacity=".85"/>
+              <circle cx="60" cy="52" r="8" fill="#D4AF63" opacity=".9"/>
+              <path d="M60 60v18M60 78 30 104M60 78l30 26M60 78v40" stroke="#D4AF63" stroke-width="1" opacity=".5"/>
+              <circle cx="30" cy="106" r="5" fill="#E9F0F7" opacity=".5"/>
+              <circle cx="90" cy="106" r="5" fill="#E9F0F7" opacity=".5"/>
+              <circle cx="60" cy="122" r="5" fill="#E9F0F7" opacity=".5"/>
+              <rect x="34" y="134" width="52" height="2.5" rx="1.2" fill="#E9F0F7" opacity=".25"/>
+              <rect x="42" y="142" width="36" height="2.5" rx="1.2" fill="#E9F0F7" opacity=".18"/>
+            </svg>
+          </div>
+          <div class="cap"><b>${bi(m.title)}</b><span>${bi(m.sub)}</span></div>
+        </div>`).join("")}
+      </div>`;
+  },
+  "/sources": ()=>{
+    const embed = params.get("t")==="src";
+    const qq=(params.get("q")||"").trim().toLowerCase();
+    const srcs=DB.user.sources||[];
+    const noSrc=bank().filter(q=>!q.src).length;
+    const list=srcs.filter(x=>!qq || (x.title+x.meta+x.kind).toLowerCase().includes(qq));
+    return (embed?"":header()+`<h1 class="h1">Sources</h1>`)+`
+      <p class="sub">Every question counts against its source, and no answer comes without one</p>
+      <div class="warn"><b>Rule</b><span>السؤال بيتحسب على مصدره الأساسي، وأي مصدر تاني بيدعم نفس النقطة بيتحط جنبه كدعم. أسئلة بدون مصدر: ${noSrc} من ${bank().length}.</span></div>
+      ${searchBox("ابحث في Sources…","ssearch")}
+      <button class="addbtn" data-act="newsource">+ New source</button>
+      <div class="list">
+        ${list.map(x=>{
+          const n=bank().filter(q=>q.src===x.title).length;
+          return `<div class="srow">
+            <div class="s1"><b>${bi(x.title)}</b><span>${bi((x.kind||"مصدر")+(x.meta?" · "+x.meta:"")+" · مبني عليه "+n+" سؤال")}</span></div>
+            ${x.link?`<a class="xs gold" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>`:""}
+            <div class="pill ${n?"g":"a"}">${n}</div>
+          </div>`;}).join("") || `<p class="sub">No matching sources.</p>`}
+      </div>
+      <p class="ref">لما تضيف Link، التطبيق بيسحب الصفحات المباشرة البسيطة بس. المواقع اللي محتاجة تسجيل دخول أو محتواها متحرك مش بتتسحب، والملفات بتترفع زي ما هي.</p>`;
+  },
+  "/settings": ()=>{
+    const k=ttsKey();
+    return header()+`
+      <h1 class="h1">Settings</h1>
+      <p class="sub">The key is stored on your device only and never appears in an exported copy</p>
+      <div class="sheet" style="margin-bottom:12px">
+        <div class="row between" style="margin-bottom:9px"><b class="sm">Gemini key</b>
+          <span class="pill ${k?"g":"a"}">${k?"Saved":"Not set"}</span></div>
+        <input id="ttskey" type="password" placeholder="Paste the key here" value="${esc(k)}">
+        <div class="row" style="gap:8px;margin-top:10px">
+          <button class="btn gold" data-act="savetts" style="flex:1">Save</button>
+          <button class="btn ghost" data-act="testtts" style="flex:1">Test voice</button>
+        </div>
+        <div class="xs muted" id="ttsout" style="margin-top:9px;line-height:1.7"></div>
+      </div>
+      <div class="sheet" style="margin-bottom:12px">
+        <div class="row between" style="margin-bottom:9px"><b class="sm">Mock exam</b>
+          <span class="xs muted">${DB.user.examCount||30} questions · ${DB.user.examMinutes||45} minutes</span></div>
+        <div class="row" style="gap:8px">
+          <input id="excount" type="number" min="5" max="60" value="${DB.user.examCount||30}" placeholder="Questions">
+          <input id="exmins" type="number" min="10" max="180" value="${DB.user.examMinutes||45}" placeholder="minutes">
+        </div>
+        <button class="btn ghost" data-act="saveexam" style="margin-top:9px">Save exam settings</button>
+      </div>
+      <div class="sheet" style="margin-bottom:12px">
+        <div class="row between" style="margin-bottom:9px"><b class="sm">Voice</b>
+          <span class="xs muted ltr">${TTS_MODEL}</span></div>
+        <input id="ttsvoice" placeholder="Voice name" value="${esc(DB.user.ttsVoice||"Kore")}">
+        <p class="ref" style="margin:9px 0 0">Voice الافتراضي Kore. الأصوات الإقليمية العربية بتتجاب من مكتبة الأصوات على نفس المفتاح.</p>
+      </div>
+      <div class="warn"><b>Security</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
+  },
+  "/notes": ()=>{
+    const qq=(params.get("q")||"").trim().toLowerCase();
+    const tag=params.get("tag")||"All";
+    const tags=["All",...new Set(DB.user.notes.flatMap(n=>n.tags))];
+    const list=DB.user.notes.filter(n=>
+      (tag==="All"||n.tags.includes(tag)) &&
+      (!qq || (n.title+n.body+n.tags.join(" ")).toLowerCase().includes(qq)));
+    return header() + `
+      <h1 class="h1">Notes</h1>
+      <p class="sub">Your notes with search and tags · ${DB.user.notes.length} notes</p>
+      ${searchBox("Search your notes…","nsearch")}
+      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-ntag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <div class="list">
+        ${list.map(n=>`<button class="note" data-note="${esc(n.id)}" style="border:1px solid var(--line)"><b dir="auto">${bi(n.title)}</b><p dir="auto">${bi(n.body)}</p>
+          <div class="tags">${(Array.isArray(n.tags)?n.tags:String(n.tags||"").split(",")).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}${dm()}</div></button>`).join("") ||
+          `<p class="sub">No matching notes.</p>`}
+      </div>
+      <button class="fab" data-act="newnote">+</button>`;
+  },
+  "/competency": ()=>{
+    const f=params.get("f")||"all";
+    const qq=(params.get("q")||"").trim().toLowerCase();
+    const openSet=new Set((params.get("open")||"").split(",").filter(Boolean));
+    const S=compState();
+    const tot=COMP.domains.reduce((a,d)=>a+d.items.length,0);
+    const done=COMP.domains.reduce((a,d)=>a+d.items.filter(it=>S[it.id]==="done").length,0);
+    const study=COMP.domains.reduce((a,d)=>a+d.items.filter(it=>S[it.id]==="study").length,0);
+    const pct=Math.round(done*100/tot);
+    const fchips=[["all","All"],["new","New"],["study","Studying"],["done","Mastered"]];
+    const doms=COMP.domains.map(d=>{
+      const its=d.items.filter(it=>{
+        const st=S[it.id]||"new";
+        if(f!=="all" && st!==f) return false;
+        if(qq && !(it.t+" "+it.k+" "+it.d).toLowerCase().includes(qq)) return false;
+        return true;
+      });
+      if(!its.length) return "";
+      const dd=d.items.filter(it=>S[it.id]==="done").length;
+      const op=openSet.has(d.id)||!!qq;
+      const body=its.map(it=>{
+        const st=S[it.id]||"new";
+        const cb=(DB.user.compBy||{})[it.id];
+        return `<div class="ci">
+          <div class="ttl">${bi(it.t)}</div>
+          <div class="lbl"><s>Know</s><span>${bi(it.k)}</span></div>
+          <div class="lbl"><s>Do</s><span>${bi(it.d)}</span></div>
+          <div class="st">
+            <button data-comp="${it.id}:new" class="${st==="new"?"on s0":""}">New</button>
+            <button data-comp="${it.id}:study" class="${st==="study"?"on s2":""}">Studying</button>
+            <button data-comp="${it.id}:done" class="${st==="done"?"on":""}">Mastered</button>
+          </div>
+          <div class="by">${cb?`أكّده ${bi(cb.by)} · <span class="ltr">${esc(cb.date)}</span> · <button class="gold" data-act="confirmby" data-cid="${it.id}">Edit</button>`:`<button data-act="confirmby" data-cid="${it.id}">Who confirmed it? (optional)</button>`}</div>
+        </div>`;}).join("");
+      return `<div class="cd">
+        <button data-act="ctoggle" data-id="${d.id}">
+          <div class="nm"><b>${bi(d.name)}</b><span>${d.items.length} بنود</span></div>
+          <div class="pg"><i><b style="width:${Math.round(dd*100/d.items.length)}%"></b></i><em>${dd}/${d.items.length}</em></div>
+        </button>
+        ${op?body+`<div class="src" style="margin:0;padding:8px 13px 11px;background:#0C1926">Source: <span class="ltr">${esc(d.ref)}</span></div>`:""}
+      </div>`;
+    }).join("");
+    return header()+`
+      <h1 class="h1">Critical care competencies</h1>
+      <a class="addbtn" href="#/calc" style="text-decoration:none">Equations &amp; scores · ${CALCS.length} calculators →</a>
+      <p class="sub">Every item splits into what you know and what you can do</p>
+      <div class="card" style="margin:12px 0">
+        <div class="row between"><b class="sm">Your map progress</b><span class="pill ${pct>=50?"g":"a"}">${pct}٪</span></div>
+        <div class="pbar"><i style="width:${done*100/tot}%;background:#2F7D61"></i><i style="width:${study*100/tot}%;background:#C9A24A"></i></div>
+        <div class="row between xs muted"><span>${done} Mastered</span><span>${study} Studying</span><span>${tot-done-study} New</span></div>
+      </div>
+      ${searchBox("Search competencies…","csearch")}
+      <div class="chips">${fchips.map(([k,t])=>`<button class="chip ${k===f?"on":""}" data-cf="${k}">${t}</button>`).join("")}</div>
+      <p class="ref">Temporary international reference: <span class="ltr">CoBaTrICE (ESICM) 2021</span>. ${bi(COMP.note)}</p>
+      ${doms || `<p class="sub">No matching items.</p>`}
+      ${courseBlock(f)}`;
+  },
+  "/stats": ()=>{
+    const s=stats();
+    const weak=Object.entries(s.byTopic).map(([t,v])=>({t,v100:Math.round(v.ok*100/v.all)}))
+      .sort((a,b)=>a.v100-b.v100).slice(0,3);
+    const heat=s.heat.map(v=>`<i class="${v===0?"":v===1?"l1":v===2?"l2":"l3"}"></i>`).join("");
+    const cw=s.confidentWrong.slice(0,6);
+    const needBackup = s.backupAge===null || s.backupAge>=7;
+    return header() + `
+      <h1 class="h1">Statistics</h1>
+      <p class="sub">Last 30 days · ${s.total} questions answered</p>
+      ${needBackup?`<div class="banner"><div>
+        <b>${s.backupAge===null?"مفيش نسخة احتياطية New":"Last backup احتياطية من "+s.backupAge+" يوم"}</b>
+        <p>Your data lives on your device only. Export a full copy before anything happens.</p>
+        <button class="go" data-act="export">Export a copy now</button></div></div>`:""}
+      <div class="big"><b>${s.acc}٪</b><span>Overall accuracy · ${s.ok} correct of ${s.total}</span></div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi"><b>${s.total}</b><span>questions</span></div>
+        <div class="kpi"><b class="gold">${s.streak}</b><span>day streak</span></div>
+        <div class="kpi"><b>${s.due}</b><span>due for review</span></div>
+      </div>
+      <div class="sec"><h2>Confident mistakes</h2><span class="xs muted">${s.confidentWrong.length}</span></div>
+      <p class="ref" style="margin-top:0">أسئلة جاوبتها غلط وإنت Sure. دي أخطر حاجة في المذاكرة، عشان كده ليها قايمة لوحدها.</p>
+      <div class="list">${cw.map(r=>{
+        const q=bank().find(x=>x.id===r.qid);
+        return `<div class="cw"><b>${esc(r.topic)}</b>
+          ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem)}</div>`:""}
+          <div class="m">${bi("جاوبتها غلط وإنت Sure · "+fmtDate(r.ts))}${r.reason?" · "+esc(RLABEL(r.reason)):""}</div>
+        </div>`;}).join("") || `<p class="sub">No confident mistakes yet.</p>`}</div>
+      <div class="card" style="margin:14px 0">
+        <div class="row between"><b class="sm">Daily activity</b><span class="xs muted">5 weeks</span></div>
+        <div class="heat">${heat}</div>
+      </div>
+      <div class="sec"><h2>Weakest topics</h2></div>
+      <div class="list">${weak.map(({t,v100})=>`<div class="item"><div class="t"><b>${esc(t)}</b>
+        <div class="bar ${v100<65?"warn":"mid"}"><i style="width:${v100}%"></i></div></div>
+        <div class="pill ${v100<65?"r":"a"}">${v100}٪</div></div>`).join("")}</div>
+      <div class="sec"><h2>Review schedule</h2><a href="#" data-act="start">Start reviewing</a></div>
+      <p class="ref" style="margin-top:0">Ladder: 1 · 3 · 7 · 21 · 45 days. Any wrong answer sends the question back to the start.</p>
+      <div class="sheet">
+        <div class="krow"><span>Due now</span><b class="gold">${s.dueNow}</b></div>
+        <div class="krow"><span>Tomorrow and after</span><b>${s.dueTomorrow}</b></div>
+        <div class="krow"><span>Within the week</span><b>${s.dueWeek}</b></div>
+      </div>
+      <div class="sec"><h2>Your backup</h2></div>
+      <div class="sheet">
+        <button class="krow" data-act="export"><span>Export a full copy (JSON)</span><span class="gold">↓</span></button>
+        <button class="krow" data-act="import"><span>Import a copy</span><span class="gold">↑</span></button>
+        <div class="krow"><span>Last backup</span><span class="xs muted">${bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب")}</span></div>
+      </div>
+      <div class="sec"><h2>Audio review</h2></div>
+      <div class="sheet">
+        <button class="krow" data-act="voice"><span>Listen to today’s mistakes</span><span class="gold">🔊</span></button>
+        <button class="krow" data-act="voicestop"><span>Stop playback</span><span class="xs muted">■</span></button>
+        <div class="xs muted" id="voicestat" style="margin-top:6px;line-height:1.7"></div>
+      </div>
+      <input type="file" id="filein" accept="application/json,.json" style="display:none">`;
+  },
+  "/selftest": ()=>{
+    const rows = SELFTEST_OUT ? SELFTEST_OUT.map(([st,n])=>`<div class="item"><div class="t"><b>${n}</b></div>
+        <div class="pill ${st==="PASS"?"g":"r"}">${st}</div></div>`).join("")
+      : `<div class="item"><div class="t"><b>Running…</b></div></div>`;
+    return header()+`<h1 class="h1">Self test</h1>
+      <p class="sub">Checks that tabs, saving and export really work</p>
+      <div class="list" id="tlist">${rows}</div>`;
+  }
+};
+
+let SELFTEST_OUT=null;
+async function runSelftest(){
+  const SNAP=JSON.stringify(DB.user);
+  const out=[];
+  const paint=()=>{ const el=document.getElementById("tlist"); if(!el) return;
+    el.innerHTML=out.map(([st,n])=>`<div class="item"><div class="t"><b>${n}</b></div>
+      <div class="pill ${st==="PASS"?"g":"r"}">${st}</div></div>`).join(""); };
+  const tick=(ms=120)=>new Promise(r=>setTimeout(r,ms));
+  const t=async(name,fn)=>{ try{ const r=await fn(); out.push([r?"PASS":"FAIL",name]); }
+    catch(e){ out.push(["ERR",name+"، "+e.message]); } paint(); };
+  await t("التاب على الإجابة بيختار", async()=>{
+    location.hash="#/questions"; await tick();
+    document.querySelector('[data-act="start"]').click(); await tick();
+    document.querySelector('[data-conf="unsure"]').click(); await tick();
+    document.querySelector('[data-opt="2"]').click(); await tick();
+    return Q.session && Q.session.chosen===2 && Q.session.conf==="unsure" && !!document.querySelector(".opt.sel");
+  });
+  await t("تأكيد الإجابة بيسجل ويطلع التغذية الراجعة", async()=>{
+    const before=DB.user.history.length;
+    document.querySelector('[data-act="submit"]').click(); await tick();
+    return DB.user.history.length===before+1 && Q.session.done===true && !!document.querySelector(".feedback");
+  });
+  await t("الغلط بيرجع بعد يوم واحد", async()=>{
+    const last=DB.user.history[DB.user.history.length-1];
+    return last.correct===false && last.step===0 && Math.abs((last.due-Date.now())/day-1)<0.05;
+  });
+  await t("سلم المراجعة 1 · 3 · 7 · 21 · 45", async()=>{
+    const q={id:"t-srs",topic:"Test",ans:1};
+    const gaps=[];
+    for(let i=0;i<5;i++){ DB.user.history.push({qid:"t-srs",topic:"Test",correct:true,conf:"sure",step:Math.min(i,4),ts:Date.now(),due:Date.now()});
+      gaps.push(record(q,1,"sure",null)); }
+    DB.user.history=DB.user.history.filter(x=>x.qid!=="t-srs"); save();
+    return gaps.join(",")==="3,7,21,45,45";
+  });
+  await t("صح بس Guess يتحسب غلط", async()=>{
+    const q={id:"t-guess",topic:"Test",ans:1};
+    const gap=record(q,1,"guess",null);
+    const r=DB.user.history[DB.user.history.length-1];
+    const okk = gap===1 && r.step===0 && !isRight(r);
+    DB.user.history=DB.user.history.filter(x=>x.qid!=="t-guess"); save(); return okk;
+  });
+  await t("Confident mistakes بتظهر في القايمة", async()=>{
+    const q={id:"t-cw",topic:"Test",ans:1};
+    record(q,0,"sure","two");
+    const okk = stats().confidentWrong.some(r=>r.qid==="t-cw");
+    DB.user.history=DB.user.history.filter(x=>x.qid!=="t-cw"); save(); return okk;
+  });
+  await t("السؤال اللي بعده", async()=>{
+    document.querySelector('[data-act="next"]').click(); await tick();
+    return Q.session.i===1 && Q.session.done===false;
+  });
+  await t("التصدير بيطلع JSON سليم", async()=>{
+    const o=JSON.parse(exportJSON());
+    return !!o.user.history && o.content.questions.length>0 && !!o.exportedAt;
+  });
+  await t("الدمج بيرجع الإجابات", async()=>{
+    const snap=exportJSON(); const before=DB.user.history.length;
+    DB.user.history=[]; mergeInto(snap); const okk=DB.user.history.length===before; save(); return okk;
+  });
+  await t("الNotes بتتSave", async()=>{
+    const n=DB.user.notes.length; addNote("اختبار","محتوى الاختبار",["اختبار"]);
+    return DB.user.notes.length===n+1 && DB.user.notes[0].title==="اختبار";
+  });
+  await t("البحث في Guidelines بيصفّي", async()=>{
+    location.hash="#/guidelines?q=GOLD"; await tick();
+    return document.querySelectorAll(".list .item").length===1;
+  });
+  await t("البحث في الNotes بيصفّي", async()=>{
+    location.hash="#/notes?q=ABG"; await tick();
+    return document.querySelectorAll(".list .note").length===1;
+  });
+  await t("البيانات بتتخزن على الجهاز", async()=>{
+    try{ return !!localStorage.getItem(KEY); }catch(e){ return false; }
+  });
+  await t("كفايات: التقييم بيتSave وبيتصدّر", async()=>{
+    const S=compState(); const id=COMP.domains[0].items[0].id;
+    S[id]="done"; save();
+    const raw=JSON.parse(localStorage.getItem(KEY));
+    const okk = raw.user.comp && raw.user.comp[id]==="done" && JSON.parse(exportJSON()).user.comp[id]==="done";
+    delete S[id]; save(); return okk;
+  });
+  await t("New source بيتSave وبيتصدّر", async()=>{
+    const n=(DB.user.sources||[]).length; addSource("Book or chapter","مصدر اختبار","","");
+    const okk=(DB.user.sources||[]).length===n+1 && !!JSON.parse(exportJSON()).user.sources;
+    DB.user.sources.shift(); save(); return okk;
+  });
+  await t("المفتاح مش بيطلع في نسخة التصدير", async()=>{
+    DB.user.ttsKey="TEST-KEY-123"; const o=exportJSON();
+    const okk = o.indexOf("TEST-KEY-123")===-1 && JSON.parse(o).user.history.length>0;
+    delete DB.user.ttsKey; save(); return okk;
+  });
+  await t("اسم اللي أكّد البند بيتSave", async()=>{
+    DB.user.compBy=DB.user.compBy||{}; DB.user.compBy.aw1={by:"د. تجربة",date:"14-12-2026"}; save();
+    const okk = !!JSON.parse(exportJSON()).user.compBy.aw1; delete DB.user.compBy.aw1; save(); return okk;
+  });
+  await t("حالة جديدة بتتSave وبتظهر على الموضوع", async()=>{
+    const tp=bank()[0].topic;
+    addCase(tp, "14-12-2026", "درس Demo من الاختبار");
+    const c=(DB.user.cases||[]).find(x=>x.point==="درس Demo من الاختبار");
+    location.hash="#/topic?t="+encodeURIComponent(tp); await tick();
+    const shown=document.getElementById("app").textContent.indexOf("درس Demo من الاختبار")>=0;
+    DB.user.cases=DB.user.cases.filter(x=>x!==c); save();
+    return !!c && shown;
+  });
+  await t("الامتحان بيدخل الإجابة بالضغط ويسجل النتيجة", async()=>{
+    const before=(DB.user.exams||[]).length;
+    location.hash="#/exam"; await tick();
+    document.querySelector('[data-act="examstart"]').click(); await tick();
+    const firstId=E.ids[0], q0=bank().find(x=>x.id===firstId);
+    const btn=document.querySelector('[data-examopt="'+q0.ans+'"]');
+    if(!btn) return false;
+    btn.click(); await tick(60);
+    const picked = E.ans[firstId]===q0.ans && !!document.querySelector(".opt.sel");
+    const next=document.querySelector('[data-act="examnext"]')||document.querySelector('[data-act="examsubmit"]');
+    next.click(); await tick(60);
+    if(E.i===1){ examFinish(); await tick(60); }
+    const rec=DB.user.exams[0];
+    const okk = picked && (DB.user.exams||[]).length===before+1 && rec.total===E.ids.length && rec.score>=1
+      && document.body.textContent.indexOf("Exam result")>=0;
+    DB.user.exams.shift(); save(); E.on=false; E.done=false;
+    return okk;
+  });
+  await t("كارت الموضوع بيفتح صفحة الموضوع", async()=>{
+    location.hash="#/questions"; await tick();
+    const card=document.querySelector("[data-topic]");
+    if(!card) return false;
+    const tp=card.dataset.topic;
+    card.click(); await tick();
+    return location.hash.indexOf("#/topic?t=")===0 && decodeURIComponent(location.hash).indexOf(tp)>=0;
+  });
+  await t("الدمج بيضيف من غير ما يمسح", async()=>{
+    const mine=DB.user.notes.length;
+    const payload=JSON.stringify({v:1,user:{history:[],notes:[
+      {id:"nmerge1",title:"ملاحظة من نسخة تانية",body:"x",tags:[],updated:Date.now()}]}});
+    const sum=mergeSummary(payload); mergeInto(payload);
+    const okk = sum.added===1 && DB.user.notes.length===mine+1;
+    DB.user.notes=DB.user.notes.filter(x=>x.id!=="nmerge1"); save();
+    return okk;
+  });
+  DB.user=JSON.parse(SNAP); save();
+  const pass=out.filter(x=>x[0]==="PASS").length;
+  out.push([pass===out.length?"PASS":"ERR",`النتيجة: ${pass} من ${out.length}`]);
+  SELFTEST_OUT=out;
+  location.hash="#/selftest"; render();
+}
+
+/* ============================ actions ============================ */
+function record(q, chosen, conf, reason){
+  const correct = chosen===q.ans;
+  const good = correct && conf!=="guess";
+  const prev = lastRec(q.id);
+  const prevStep = (prev && typeof prev.step==="number") ? prev.step : -1;
+  const step = good ? Math.min(prevStep+1, SRS.length-1) : 0;
+  const gap = SRS[step];
+  DB.user.history.push({qid:q.id, topic:q.topic, correct, conf:conf||"unsure", reason:reason||null,
+    step, ts:Date.now(), due:Date.now()+gap*day});
+  save();
+  return gap;
+}
+function exportJSON(){
+  const u=Object.assign({},DB.user); delete u.ttsKey;
+  return JSON.stringify({app:"M Study", exportedAt:new Date().toISOString(), v:1,
+    content:DB.content, user:u}, null, 2);
+}
+function addNote(title, body, tags){
+  DB.user.notes.unshift({id:"n"+Date.now(), title, body, tags, updated:Date.now()}); save();
+}
+function openNote(){
+  $("#overlay").innerHTML = `<div class="modal"><div class="box">
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">New note</b>
+      <button class="chip" data-act="closemodal">Cancel</button></div>
+    <input id="ntitle" placeholder="Title">
+    <textarea id="nbody" placeholder="Medical note…"></textarea>
+    <input id="ntags" placeholder="Tags, comma separated">
+    <button class="btn gold" data-act="savenote">Save note</button>
+  </div></div>`;
+}
+function openConfirm(id){
+  const c=(DB.user.compBy||{})[id]||{by:"",date:fmtDate(Date.now())};
+  $("#overlay").innerHTML = `<div class="modal"><div class="box">
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">Who confirmed this item</b>
+      <button class="chip" data-act="closemodal">Cancel</button></div>
+    <input id="cby" placeholder="Consultant name" value="${esc(c.by||"")}">
+    <input id="cdate" placeholder="Date" value="${esc(c.date||fmtDate(Date.now()))}">
+    <button class="btn gold" data-act="saveconfirm" data-cid="${id}">Save</button>
+    <p class="ref" style="margin:9px 0 0">Optional. Stored on your device and shown under the item.</p>
+  </div></div>`;
+}
+function openSource(){
+  $("#overlay").innerHTML = `<div class="modal"><div class="box">
+    <div class="row between" style="margin-bottom:12px"><b class="kufi">New source</b>
+      <button class="chip" data-act="closemodal">Cancel</button></div>
+    <select id="skind">
+      <option>Book or chapter</option><option>Guideline</option><option>Question file</option>
+      <option>Link</option><option>Notes</option>
+    </select>
+    <input id="stitle" placeholder="Source name">
+    <input id="smeta" placeholder="المؤلف أو الإصدار">
+    <input id="slink" placeholder="Link (اختياري)">
+    <button class="btn gold" data-act="savesource">Save source</button>
+  </div></div>`;
+}
+function addSource(kind,title,meta,link){
+  DB.user.sources=DB.user.sources||[];
+  DB.user.sources.unshift({id:"s"+Date.now(),kind,title,meta,link,added:Date.now()}); save();
+}
+const TTS_MODEL="gemini-3.8-flash-tts";
+const bank = () => CONTENT.questions.concat(DB.user.questions||[]);
+
+/* ============================ calculators ============================ */
+const CALC_GROUPS=["Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
+const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
+const CALCS=[
+{g:"Respiratory",id:"aagrad",name:"A-a gradient",ar:"فرق الأكسجين بين الحويصلات والشرايين",src:"Standard gas equations",
+ f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (optional)",min:18,max:110,opt:1}],
+ run:v=>{ const g=(v.fio2*(760-47)-v.paco2/0.8)-v.pao2;
+   const exp=isNaN(v.age)?20:Math.round(v.age/4+4);
+   return {val:Math.round(g),unit:"mmHg",label:g<=20?"Normal or near normal":g<=35?"High":"Clearly raised",cls:g<=20?"g":g<=35?"a":"r",
+   note:(isNaN(v.age)?"المتوقع تقديريًا حوالي 20 ملم زئبق لأن العمر مش مسجل. ":"المتوقع حسب العمر حوالي "+exp+" ملم زئبق (age/4 + 4). ")+"الزيادة معناها مشكلة في تبادل الغازات أو shunt، مش نقص أكسجين في الهوا المستنشق."};}},
+{g:"Respiratory",id:"pf",name:"P/F ratio",ar:"نسبة PaO2 على FiO2",src:"ARDS Berlin definition",
+ f:[{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21}],
+ run:v=>{ const r=v.pao2/v.fio2;
+   return {val:Math.round(r),unit:"",label:r>400?"طبيعي":r>300?"Mild impairment":r>200?"Mild ARDS":r>100?"Moderate ARDS":"Severe ARDS",cls:r>400?"g":r>300?"a":r>200?"a":"r",
+   note:"لو المريض على PEEP 5 أو أكتر وفيه infiltrates على الأشعة، التصنيف ده هو تصنيف ARDS."};}},
+{g:"Respiratory",id:"osi",name:"OSI",ar:"مؤشر تشبع الأكسجين",src:"PALICC / PARDS",
+ f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},{k:"spo2",l:"SpO2",u:"%",min:50,max:100}],
+ run:v=>{ const o=(v.fio2*100*v.map)/v.spo2;
+   return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"PMild ARDS":o<12.3?"PModerate ARDS":"PSevere ARDS",cls:o<5?"g":o<7.5?"a":"r",
+   note:"بيستخدم في الأطفال لما الـ SpO2 كفاية، وبيغني عن الـ P/F."};}},
+{g:"Respiratory",id:"curb65",name:"CURB-65",ar:"شدة الالتهاب الرئوي",src:"BTS pneumonia guideline",
+ f:[{k:"conf",l:"Confusion",type:"choice",opts:[["No",0],["Yes",1]]},{k:"urea",l:"Urea",u:"mmol/L",min:1,max:60},{k:"rr",l:"Respiratory rate",u:"/min",min:6,max:70},
+    {k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:220},{k:"dbp",l:"Diastolic BP",u:"mmHg",min:20,max:140},{k:"age",l:"Age",u:"years",min:1,max:110}],
+ run:v=>{ const sc=v.conf+(v.urea>7?1:0)+(v.rr>=30?1:0)+((v.sbp<90||v.dbp<=60)?1:0)+(v.age>=65?1:0);
+   return {val:sc,unit:"من 5",label:sc<=1?"Low risk · home treatment possible":sc===2?"Moderate risk · admit":"High risk · admit and ICU review",cls:sc<=1?"g":sc===2?"a":"r",
+   note:"الـ urea فوق 7، النَفَس 30 أو أكتر، الضغط نازل، والسن 65 أو أكتر: كل واحدة نقطة."};}},
+{g:"Respiratory",id:"wellspe",name:"Wells PE",ar:"احتمالية الجلطة الرئوية",src:"Wells criteria",
+ f:[...yesno("dvt","DVT signs"),...yesno("alt","PE is the most likely diagnosis"),...yesno("hr","Heart rate over 100"),...yesno("immob","Surgery or immobilisation in 4 weeks"),
+    ...yesno("prev","Previous PE or DVT"),...yesno("hemo","Haemoptysis"),...yesno("ca","Active cancer")],
+ run:v=>{ const sc=3*v.dvt+3*v.alt+1.5*v.hr+1.5*v.immob+1.5*v.prev+v.hemo+v.ca;
+   return {val:sc,unit:"",label:sc>6?"High probability":sc>=2?"Intermediate probability":"Low probability",cls:sc>6?"r":sc>=2?"a":"g",
+   note:"مع الاحتمالية العالية ابدأ imaging مباشرة. الLow معناها D-dimer الأول."};}},
+{g:"Respiratory",id:"geneva",name:"Geneva score",ar:"احتمالية الجلطة الرئوية (Geneva)",src:"Revised Geneva score",
+ f:[{k:"age",l:"Age",u:"years",min:1,max:110},...yesno("prev","DVT أو PE قبل كده"),...yesno("surg","Surgery or fracture in a month"),...yesno("ca","Active cancer"),
+    ...yesno("pain","Pain in one leg"),...yesno("hemo","Haemoptysis"),{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},...yesno("tender","Tenderness with unilateral swelling")],
+ run:v=>{ const sc=(v.age>65?1:0)+3*v.prev+2*v.surg+2*v.ca+3*v.pain+2*v.hemo+(v.hr>=95?5:v.hr>=75?3:0)+4*v.tender;
+   return {val:sc,unit:"",label:sc>=11?"High probability":sc>=4?"Intermediate":"Low",cls:sc>=11?"r":sc>=4?"a":"g",
+   note:"الـ Geneva مش محتاج خبرة سريرية زي Wells، وده اللي بيفيد في التقييم المبدئي."};}},
+{g:"Respiratory",id:"bode",name:"BODE index",ar:"مؤشر BODE في COPD",src:"Celli et al, NEJM 2004",
+ f:[{k:"bmi",l:"BMI",u:"kg/m2",min:8,max:60},{k:"fev1",l:"FEV1 % predicted",u:"%",min:5,max:140},{k:"mmrc",l:"mMRC dyspnea",u:"0 – 4",min:0,max:4},{k:"walk",l:"6-minute walk distance",u:"m",min:0,max:900}],
+ run:v=>{ const b=(v.bmi<=21?1:0)+(v.fev1>=65?0:v.fev1>=50?1:v.fev1>=36?2:3)+(v.mmrc<=1?0:v.mmrc===2?1:v.mmrc===3?2:3)+(v.walk>=350?0:v.walk>=250?1:v.walk>=150?2:3);
+   return {val:b,unit:"من 10",label:b<=2?"Quartile 1 · best prognosis":b<=4?"Quartile 2":b<=6?"Quartile 3":"Quartile 4 · worst prognosis",cls:b<=2?"g":b<=6?"a":"r",
+   note:"BODE بيتنبأ بالوفيات أحسن من FEV1 لوحده، وبيتابع الاستجابة للـ rehab."};}},
+{g:"Cardiovascular",id:"map",name:"MAP",ar:"متوسط الضغط الشرياني",src:"Standard haemodynamics",
+ f:[{k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:250},{k:"dbp",l:"Diastolic BP",u:"mmHg",min:20,max:150}],
+ run:v=>{ const m=(v.sbp+2*v.dbp)/3;
+   return {val:Math.round(m),unit:"mmHg",label:m<65?"Below perfusion threshold":m<70?"Borderline":"كافي",cls:m<65?"r":m<70?"a":"g",
+   note:"الهدف المعتاد في ICU إن الـ MAP يبقى 65 أو أكتر، وده جاي من Surviving Sepsis 2021 ومش رقم مطلق — بيختلف حسب الحالة والمرض الأساسي."};}},
+{g:"Cardiovascular",id:"svr",name:"SVR",ar:"مقاومة الأوعية الطرفية",src:"Standard haemodynamics",
+ f:[{k:"map",l:"MAP",u:"mmHg",min:30,max:200},{k:"cvp",l:"CVP",u:"mmHg",min:0,max:40},{k:"co",l:"Cardiac output",u:"L/min",min:1,max:15,step:0.1}],
+ run:v=>{ const r=((v.map-v.cvp)*80)/v.co;
+   return {val:Math.round(r),unit:"dyn·s·cm⁻⁵",label:r<800?"Low SVR · septic or vasodilatory":r<=1200?"طبيعي":"High · vasoconstriction",cls:r<800?"a":r<=1200?"g":"a",
+   note:"الـ SVR بيوجّه اختيار الـ vasopressor مقابل الـ inotrope."};}},
+{g:"Cardiovascular",id:"co",name:"Cardiac output",ar:"النتاج القلبي",src:"Standard haemodynamics",
+ f:[{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},{k:"sv",l:"Stroke volume",u:"mL",min:10,max:200}],
+ run:v=>{ const c=v.hr*v.sv/1000;
+   return {val:Math.round(c*10)/10,unit:"L/min",label:c<4?"Low":c<=8?"طبيعي":"High",cls:c<4?"a":c<=8?"g":"a",
+   note:"الـ CO = HR × SV، والـ index بيقسم على مساحة الجسم."};}},
+{g:"Cardiovascular",id:"shockidx",name:"Shock index",ar:"مؤشر الصدمة",src:"Standard haemodynamics",
+ f:[{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},{k:"sbp",l:"Systolic BP",u:"mmHg",min:40,max:250}],
+ run:v=>{ const i=v.hr/v.sbp;
+   return {val:Math.round(i*100)/100,unit:"",label:i<0.7?"طبيعي":i<0.9?"Slightly raised":i<1.1?"High":"Clearly abnormal",cls:i<0.7?"g":i<0.9?"a":"r",
+   note:"فوق 0.9 في مريض نازف معناها إن الحالة بتتدهور قبل ما الضغط يقع."};}},
+{g:"Cardiovascular",id:"killip",name:"Killip class",ar:"تصنيف كيليب في الجلطة القلبية",src:"Killip & Kimball",
+ f:[{k:"k",l:"Examination",type:"choice",opts:[["No failure قلبي",1],["rales في أقل من نص الرئتين",2],["وذمة رئوية واضحة",3],["صدمة قلبية",4]]}],
+ run:v=>{ const k=v.k;
+   return {val:"Class "+["","I","II","III","IV"][k],unit:"",label:k===1?"No failure":k===2?"Mild failure":k===3?"Severe failure":"Cardiogenic shock · high mortality",cls:k===1?"g":k===2?"a":"r",
+   note:"الـ Killip من الفحص بس، وبيتغير بسرعة لو المريض اتدهور."};}},
+{g:"Cardiovascular",id:"grace",name:"GRACE score",ar:"خطورة ACS",src:"GRACE 2.0",
+ f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},{k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:250},
+    {k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},{k:"killip",l:"Killip class",u:"1 – 4",min:1,max:4},
+    ...yesno("arrest","Cardiac arrest at admission"),...yesno("st","ST deviation"),...yesno("enz","إنزيمات القلب Highة")],
+ run:v=>{ const pA=v.age<40?0:v.age<50?18:v.age<60?36:v.age<70?55:v.age<80?73:91;
+   const pH=v.hr<70?0:v.hr<90?7:v.hr<110?13:v.hr<150?23:v.hr<200?36:46;
+   const pS=v.sbp<80?24:v.sbp<100?22:v.sbp<120?18:v.sbp<140?14:v.sbp<160?10:v.sbp<200?4:0;
+   const pC=v.cr<0.4?1:v.cr<0.8?3:v.cr<1.2?5:v.cr<1.6?7:v.cr<2?9:v.cr<4?15:20;
+   const sc=pA+pH+pS+pC+([0,0,15,29,44][v.killip]||0)+30*v.arrest+28*v.st+14*v.enz;
+   const risk=sc<=108?"أقل من 1%":sc<=140?"1 – 3%":sc<=200?"3 – 8%":"أكتر من 8%";
+   return {val:sc,unit:"",label:"In-hospital mortality about "+risk,cls:sc<=140?"g":sc<=200?"a":"r",
+   note:"الـ GRACE بيحدد مين محتاج early invasive strategy."};}},
+{g:"Cardiovascular",id:"timi",name:"TIMI risk score",ar:"خطورة ACS بدون ST elevation",src:"TIMI UA/NSTEMI",
+ f:[{k:"age",l:"Age",u:"years",min:18,max:110},...yesno("risk","Three or more CAD risk factors"),...yesno("cad","Known CAD, stenosis over 50%"),
+    ...yesno("asa","Aspirin in the last 7 days"),...yesno("st","ST deviation over 0.5 mm"),...yesno("ang","Severe angina in the last 24 hours"),...yesno("marker","troponin أو إنزيمات Highة")],
+ run:v=>{ const sc=(v.age>=65?1:0)+v.risk+v.cad+v.asa+v.st+v.ang+v.marker;
+   const r=[4.7,4.7,8.3,13.2,19.9,26.2,40.9][Math.min(6,sc)]||40.9;
+   return {val:sc,unit:"من 7",label:"14-day event risk about "+r+"%",cls:sc<=2?"g":sc<=4?"a":"r",
+   note:"كل نقطة بتزود الخطر، و5 أو أكتر بيرجّح early invasive."};}},
+{g:"Cardiovascular",id:"chads",name:"CHA2DS2-VASc",ar:"خطورة الجلطة في AF",src:"ESC atrial fibrillation",
+ f:[...yesno("chf","Heart failure or dysfunction"),...yesno("htn","ضغط High"),{k:"age",l:"Age",u:"years",min:18,max:110},
+    ...yesno("dm","Diabetes"),...yesno("cva","Stroke or TIA before"),...yesno("vasc","Vascular disease"),...yesno("female","Female")],
+ run:v=>{ const sc=(v.chf?1:0)+(v.htn?1:0)+(v.age>=75?2:v.age>=65?1:0)+(v.dm?1:0)+2*v.cva+v.vasc+v.female;
+   return {val:sc,unit:"من 9",label:sc===0?"No anticoagulation":sc===1?"Consider anticoagulation":"Anticoagulation indicated",cls:sc===0?"g":sc===1?"a":"r",
+   note:"الأنثى لوحدها مش سبب للأدوية، بتحسب نقطة بس مع عوامل تانية."};}},
+{g:"Cardiovascular",id:"hasbled",name:"HAS-BLED",ar:"خطورة النزيف مع مضاد التجلط",src:"ESC atrial fibrillation",
+ f:[...yesno("htn","Uncontrolled hypertension"),...yesno("renal","Abnormal renal function"),...yesno("liver","Abnormal liver function"),...yesno("cva","Previous stroke"),
+    ...yesno("bleed","Previous bleeding"),...yesno("inr","Labile INR"),{k:"age",l:"Age",u:"years",min:18,max:110},
+    ...yesno("drugs","Drugs that increase bleeding"),...yesno("alc","Alcohol over 8 units a week")],
+ run:v=>{ const sc=v.htn+v.renal+v.liver+v.cva+v.bleed+v.inr+(v.age>65?1:0)+v.drugs+v.alc;
+   return {val:sc,unit:"من 9",label:sc<=2?"Acceptable risk":sc===3?"High risk · review drugs":"Very high risk",cls:sc<=2?"g":sc===3?"a":"r",
+   note:"الـ HAS-BLED العالي مش مانع من مضاد التجلط، معناه تظبط العوامل اللي تتظبط وتتابع أقرب."};}},
+{g:"Renal & electrolytes",id:"ag",name:"Anion gap",ar:"فجوة الأنيونات",src:"Standard acid-base",
+ f:[{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},{k:"cl",l:"Chloride",u:"mmol/L",min:60,max:140},{k:"hco3",l:"Bicarbonate",u:"mmol/L",min:2,max:50},{k:"alb",l:"Albumin",u:"g/dL (اختياري)",min:1,max:6,step:0.1,opt:1}],
+ run:v=>{ let g=v.na-(v.cl+v.hco3);
+   if(!isNaN(v.alb)) g=g+2.5*(4-v.alb);
+   return {val:Math.round(g),unit:"mmol/L",label:g<8?"Low":g<=12?"طبيعي":"High · HAGMA",cls:g<8?"a":g<=12?"g":"r",
+   note:"الـ albumin بيأثر: نقص كل 1 جم/دل بيقلل الـ gap حوالي 2.5، فصححله."};}},
+{g:"Renal & electrolytes",id:"delta",name:"Delta gap",ar:"فجوة الدلتا",src:"Standard acid-base",
+ f:[{k:"ag",l:"Anion gap",u:"mmol/L",min:2,max:50},{k:"hco3",l:"Bicarbonate",u:"mmol/L",min:2,max:50}],
+ run:v=>{ const d=(v.ag-12)/(24-v.hco3);
+   return {val:Math.round(d*10)/10,unit:"",label:d<1?"Mixed with NAGMA":d<=2?"HAGMA alone":"Mixed with metabolic alkalosis",cls:d<1?"a":d<=2?"g":"a",
+   note:"بيقولك لو فيه disorder تاني مخفي ورا الـ HAGMA."};}},
+{g:"Renal & electrolytes",id:"osmgap",name:"Osmolar gap",ar:"فجوة الأسمولية",src:"Standard toxicology",
+ f:[{k:"osm",l:"Measured osmolality",u:"mOsm/kg",min:200,max:450},{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},
+    {k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900},{k:"bun",l:"Urea (BUN)",u:"mg/dL",min:2,max:200}],
+ run:v=>{ const g=v.osm-(2*v.na+v.glu/18+v.bun/2.8);
+   return {val:Math.round(g),unit:"mOsm/kg",label:g<10?"طبيعي":g<20?"Slightly raised":"High · فكر في سُمّية",cls:g<10?"g":g<20?"a":"r",
+   note:"الHigh معناه في مادة مش داخلة في الحساب زي alcohol أو ethylene glycol أو mannitol."};}},
+{g:"Renal & electrolytes",id:"corrna",name:"Corrected sodium",ar:"الصوديوم المصحح للسكر",src:"Standard electrolyte correction",
+ f:[{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},{k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900}],
+ run:v=>{ const c=v.na+1.6*(v.glu-100)/100;
+   return {val:Math.round(c*10)/10,unit:"mmol/L",label:c<130?"True hyponatraemia":c<=145?"طبيعي":"High",cls:c<130?"a":c<=145?"g":"a",
+   note:"كل 100 مجم/دل سكر فوق 100 بيرفع الصوديوم المقاس حوالي 1.6، فمتقلقش من الرقم قبل التصحيح."};}},
+{g:"Renal & electrolytes",id:"fwd",name:"Free water deficit",ar:"نقص الماء الحر",src:"Standard hypernatraemia",
+ f:[{k:"na",l:"Sodium",u:"mmol/L",min:120,max:190},{k:"wt",l:"Weight",u:"kg",min:2,max:250}],
+ run:v=>{ const d=0.6*v.wt*(v.na/140-1);
+   return {val:Math.round(d*10)/10,unit:"لتر",label:v.na<=145?"No clear free water deficit":"Needs gradual replacement",cls:v.na<=145?"g":"a",
+   note:"صحح أقل من 10 مليمول في 24 ساعة، والأسرع من كده خطر تشنجات."};}},
+{g:"Renal & electrolytes",id:"fena",name:"FeNa",ar:"الكسر المطروح من الصوديوم",src:"Standard AKI workup",
+ f:[{k:"una",l:"Urine sodium",u:"mmol/L",min:1,max:250},{k:"pna",l:"Plasma sodium",u:"mmol/L",min:90,max:190},
+    {k:"ucr",l:"Urine creatinine",u:"mg/dL",min:2,max:400},{k:"pcr",l:"Plasma creatinine",u:"mg/dL",min:0.2,max:15,step:0.1}],
+ run:v=>{ const f=(v.una*v.pcr)/(v.pna*v.ucr)*100;
+   return {val:Math.round(f*10)/10,unit:"%",label:f<1?"Pre-renal likely":f<=2?"Borderline":"Intrinsic · ATN likely",cls:f<1?"g":f<=2?"a":"r",
+   note:"الـ diuretics بترفع الـ FeNa، فاستخدم FeUrea في الحالة دي."};}},
+{g:"Renal & electrolytes",id:"crcl",name:"Creatinine clearance",ar:"تصفية الكرياتينين",src:"Cockcroft-Gault",
+ f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight",u:"kg",min:20,max:250},{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
+    {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
+ run:v=>{ let c=((140-v.age)*v.wt)/(72*v.cr); if(v.sex===1) c*=0.85;
+   return {val:Math.round(c),unit:"mL/min",label:c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure",cls:c>=60?"g":c>=30?"a":"r",
+   note:"ده اللي بيستخدم في Edit جرعات الأدوية، مش الـ eGFR."};}},
+{g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول",src:"KDIGO AKI",
+ f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:5000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},{k:"hrs",l:"Over hours",u:"hours",min:1,max:48}],
+ run:v=>{ const r=v.vol/(v.wt*v.hrs);
+   return {val:Math.round(r*100)/100,unit:"mL/kg/h",label:r<0.3?"KDIGO stage 2-3":r<0.5?"KDIGO stage 1":"كافي",cls:r<0.3?"r":r<0.5?"a":"g",
+   note:"أقل من 0.5 لمدة 6 ساعات متصلة = AKI stage 1 حسب KDIGO."};}}
+,{g:"Neuro",id:"gcs",name:"GCS",ar:"مقياس غلاسكو للوعي",src:"Teasdale & Jennett",
+ f:[{k:"eye",l:"Eye opening",type:"choice",opts:[["4 · spontaneous",4],["3 · to speech",3],["2 · to pain",2],["1 · none",1]]},
+    {k:"verbal",l:"Verbal",type:"choice",opts:[["5 · oriented",5],["4 · confused",4],["3 · inappropriate",3],["2 · sounds",2],["1T · intubated",1],["1 · none",1]]},
+    {k:"motor",l:"Motor",type:"choice",opts:[["6 · obeys",6],["5 · localises",5],["4 · withdraws",4],["3 · flexion",3],["2 · extension",2],["1 · none",1]]}],
+ run:v=>{ const g=v.eye+v.verbal+v.motor;
+   return {val:g,unit:"of 15",label:g>=13?"Mild":g>=9?"Moderate":"Severe",cls:g>=13?"g":g>=9?"a":"r",
+   note:"8 أو أقل معناها الـ airway محتاج حماية. الـ motor لوحده أقوى مؤشر على النتيجة، فسجّله دايمًا. لو المريض متنفس صناعي سجّل V=1T بدل 1، لأن التصنيف بيتغير."};}}
+,{g:"Neuro",id:"four",name:"FOUR score",ar:"مقياس FOUR",src:"Wijdicks 2011",
+ f:[{k:"e",l:"Eye response",type:"choice",opts:[["4 · tracks",4],["3 · opens",3],["2 · opens to pain",2],["1 · pain only",1],["0 · none",0]]},
+    {k:"m",l:"Motor response",type:"choice",opts:[["4 · thumbs up",4],["3 · flexes",3],["2 · extends",2],["1 · none",1],["0 · status",0]]},
+    {k:"b",l:"Brainstem reflexes",type:"choice",opts:[["4 · present",4],["3 · one pupil fixed",3],["2 · pupils or cornea absent",2],["1 · both absent",1],["0 · with apnoea",0]]},
+    {k:"r",l:"Respiration",type:"choice",opts:[["4 · not intubated",4],["3 · above vent rate",3],["2 · at vent rate",2],["1 · below vent rate",1],["0 · apnoea",0]]}],
+ run:v=>{ const f=v.e+v.m+v.b+v.r;
+   return {val:f,unit:"of 16",label:f<=4?"Very low":f<=7?"Low":f<=12?"Intermediate":"Reassuring",cls:f<=7?"r":f<=12?"a":"g",
+   note:"الـ FOUR بيقيس الـ brainstem والتنفس، وده اللي بيفرق عن GCS في المريض المتنفس صناعيًا."};}}
+,{g:"Neuro",id:"rass",name:"RASS",ar:"مقياس الإثارة والهدوء",src:"Sessler 2002",
+ f:[{k:"r",l:"Level",type:"choice",opts:[["+4 · combative",4],["+3 · very agitated",3],["+2 · agitated",2],["+1 · restless",1],["0 · alert and calm",0],["-1 · drowsy",-1],["-2 · light sedation",-2],["-3 · moderate sedation",-3],["-4 · deep sedation",-4],["-5 · unarousable",-5]]}],
+ run:v=>{ const r=v.r;
+   return {val:r,unit:"",label:r===0?"On target":r>0?"Agitated":r>=-2?"Light sedation":r>=-3?"Moderate sedation":"Deep sedation",cls:(r>=-2&&r<=0)?"g":(r>=-3&&r<=1)?"a":"r",
+   note:"الهدف المعتاد في ICU بين 0 و −2. الأعمق من كده بيطوّل مدة التهوية."};}}
+,{g:"Neuro",id:"cam",name:"CAM-ICU",ar:"تقييم الهذيان",src:"Ely 2001",
+ f:[...yesno("acute","Acute change or fluctuating mental status"),...yesno("inatt","Inattention"),
+    ...yesno("rass","Altered level of consciousness (RASS ≠ 0)"),...yesno("think","Disorganized thinking")],
+ run:v=>{ const pos=!!(v.acute&&v.inatt&&(v.rass||v.think));
+   return {val:pos?"Positive":"Negative",unit:"",label:pos?"Delirium present":"No delirium",cls:pos?"r":"g",
+   note:"إيجابي لو فيه تغير حاد + عدم انتباه + (وعي غير طبيعي أو تفكير غير منظم). الإيجابي بيستاهل مراجعة الأسباب والأدوية."};}}
+,{g:"Neuro",id:"nihss",name:"NIHSS",ar:"مقياس السكتة الدماغية",src:"NIH Stroke Scale",
+ f:[{k:"a",l:"1a Consciousness",u:"0 – 3",min:0,max:3},{k:"b",l:"1b Questions",u:"0 – 2",min:0,max:2},
+    {k:"c",l:"1c Commands",u:"0 – 2",min:0,max:2},{k:"gaze",l:"2 Gaze",u:"0 – 2",min:0,max:2},
+    {k:"vis",l:"3 Visual fields",u:"0 – 3",min:0,max:3},{k:"face",l:"4 Facial palsy",u:"0 – 3",min:0,max:3},
+    {k:"armL",l:"5a Left arm",u:"0 – 4",min:0,max:4},{k:"armR",l:"5b Right arm",u:"0 – 4",min:0,max:4},
+    {k:"legL",l:"6a Left leg",u:"0 – 4",min:0,max:4},{k:"legR",l:"6b Right leg",u:"0 – 4",min:0,max:4},
+    {k:"ataxia",l:"7 Ataxia",u:"0 – 2",min:0,max:2},{k:"sens",l:"8 Sensory",u:"0 – 2",min:0,max:2},
+    {k:"lang",l:"9 Language",u:"0 – 3",min:0,max:3},{k:"dys",l:"10 Dysarthria",u:"0 – 2",min:0,max:2},
+    {k:"ext",l:"11 Extinction",u:"0 – 2",min:0,max:2}],
+ run:v=>{ const t=v.a+v.b+v.c+v.gaze+v.vis+v.face+v.armL+v.armR+v.legL+v.legR+v.ataxia+v.sens+v.lang+v.dys+v.ext;
+   return {val:t,unit:"of 42",label:t===0?"No deficit":t<=4?"Minor":t<=15?"Moderate":t<=20?"Moderate to severe":"Severe",cls:t<=4?"g":t<=15?"a":"r",
+   note:"سجّل كل بند لوحده. 4 أو أقل minor stroke، و16 أو أكتر بيرفع خطر الـ haemorrhage مع الـ thrombolysis."};}}
+,{g:"General severity",id:"qsofa",name:"qSOFA",ar:"فرز سريع للإنتان",src:"Sepsis-3",
+ f:[{k:"rr",l:"Respiratory rate",u:"/min",min:4,max:70},{k:"sbp",l:"Systolic BP",u:"mmHg",min:40,max:250},
+    ...yesno("mental","Altered mental status (GCS under 15)")],
+ run:v=>{ const s=(v.rr>=22?1:0)+(v.sbp<=100?1:0)+v.mental;
+   return {val:s,unit:"of 3",label:s>=2?"High risk":s===1?"Watch":"Low risk",cls:s>=2?"r":s===1?"a":"g",
+   note:"الـ qSOFA للفرز بره الـ ICU. لو 2 أو أكتر، راجع الإنتان وابدأ التقييم الكامل — مش تشخيص ولا بديل عن SOFA."};}}
+,{g:"General severity",id:"sofa",name:"SOFA",ar:"فشل الأعضاء",src:"Vincent 1996",
+ f:[{k:"pf",l:"PaO2/FiO2",u:"",min:20,max:600},
+    {k:"plt",l:"Platelets",u:"×1000/µL",min:1,max:800},
+    {k:"bili",l:"Bilirubin",u:"mg/dL",min:0.1,max:40,step:0.1},
+    {k:"map",l:"MAP or vasopressors",type:"choice",opts:[["MAP ≥ 70",0],["MAP < 70",1],["dopamine ≤ 5 or dobutamine",2],["dopamine > 5 or noradrenaline ≤ 0.1",3],["dopamine > 15 or noradrenaline > 0.1",4]]},
+    {k:"gcs",l:"GCS",u:"3 – 15",min:3,max:15},
+    {k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:20,step:0.1}],
+ run:v=>{ const r=(v.pf>=400?0:v.pf>=300?1:v.pf>=200?2:v.pf>=100?3:4)
+   +(v.plt>=150?0:v.plt>=100?1:v.plt>=50?2:v.plt>=20?3:4)
+   +(v.bili<1.2?0:v.bili<2?1:v.bili<6?2:v.bili<12?3:4)
+   +v.map
+   +(v.gcs>=15?0:v.gcs>=13?1:v.gcs>=10?2:v.gcs>=6?3:4)
+   +(v.cr<1.2?0:v.cr<2?1:v.cr<3.5?2:v.cr<5?3:4);
+   return {val:r,unit:"of 24",label:r>=2?"Organ dysfunction present":r===1?"Borderline":"Normal",cls:r>=2?"r":r===1?"a":"g",
+   note:"زيادة نقطتين أو أكتر = فشل عضو. الـ SOFA بيتابع التغير يوم بيوم، والفرق أهم من الرقم المطلق."};}}
+,{g:"General severity",id:"apache2",name:"APACHE II",ar:"خطورة المرض الحرجة",src:"Knaus 1985",
+ f:[{k:"temp",l:"Temperature",u:"°C",min:25,max:44,step:0.1},{k:"map",l:"MAP",u:"mmHg",min:20,max:200},
+    {k:"hr",l:"Heart rate",u:"/min",min:10,max:250},{k:"rr",l:"Respiratory rate",u:"/min",min:2,max:80},
+    {k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"ph",l:"Arterial pH",u:"",min:6.5,max:7.9,step:0.01},
+    {k:"na",l:"Sodium",u:"mmol/L",min:90,max:200},{k:"k",l:"Potassium",u:"mmol/L",min:1,max:9,step:0.1},
+    {k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:20,step:0.1},{k:"hct",l:"Haematocrit",u:"%",min:5,max:75},
+    {k:"wbc",l:"WBC",u:"×1000/µL",min:0.2,max:80,step:0.1},{k:"gcs",l:"GCS",u:"3 – 15",min:3,max:15},
+    {k:"age",l:"Age",u:"years",min:16,max:110},
+    {k:"chronic",l:"Chronic health",type:"choice",opts:[["none",0],["elective post-op",2],["non-operative or emergency post-op",5]]}],
+ run:v=>{ const P=(x,rows)=>{ for(const [lim,pt] of rows) if(x<=lim) return pt; return rows[rows.length-1][1]; };
+   const t=v.temp>=41?4:v.temp>=39?3:v.temp>=38.5?1:v.temp>=36?0:v.temp>=34?1:v.temp>=32?2:v.temp>=30?3:4;
+   const mp=v.map>=160?4:v.map>=130?3:v.map>=110?2:v.map>=70?0:v.map>=50?2:4;
+   const hr=v.hr>=180?4:v.hr>=140?3:v.hr>=110?2:v.hr>=70?0:v.hr>=55?2:v.hr>=40?3:4;
+   const rr=v.rr>=50?4:v.rr>=35?3:v.rr>=25?1:v.rr>=12?0:v.rr>=10?1:v.rr>=6?2:4;
+   const ox=v.pao2>70?0:v.pao2>=61?1:v.pao2>=55?3:4;
+   const ph=v.ph>=7.7?4:v.ph>=7.6?3:v.ph>=7.5?1:v.ph>=7.33?0:v.ph>=7.25?2:v.ph>=7.15?3:4;
+   const na=v.na>=180?4:v.na>=160?3:v.na>=155?2:v.na>=150?1:v.na>=130?0:v.na>=120?2:v.na>=111?3:4;
+   const k=v.k>=7?4:v.k>=6?3:v.k>=5.5?1:v.k>=3.5?0:v.k>=3?1:v.k>=2.5?2:4;
+   const cr=v.cr>=3.5?4:v.cr>=2?3:v.cr>=1.5?2:v.cr>=0.6?0:2;
+   const hct=v.hct>=60?4:v.hct>=50?2:v.hct>=46?1:v.hct>=30?0:v.hct>=20?2:4;
+   const wbc=v.wbc>=40?4:v.wbc>=20?2:v.wbc>=15?1:v.wbc>=3?0:v.wbc>=1?2:4;
+   const sc=t+mp+hr+rr+ox+ph+na+k+cr+hct+wbc+(15-v.gcs)+ (v.age>=75?6:v.age>=65?5:v.age>=55?3:v.age>=45?2:0) + v.chronic;
+   const risk=sc<=4?"< 4%":sc<=9?"4 – 8%":sc<=14?"8 – 15%":sc<=19?"15 – 25%":sc<=24?"25 – 40%":sc<=29?"40 – 55%":sc<=34?"55 – 73%":"> 73%";
+   return {val:sc,unit:"of 71",label:"Hospital mortality about "+risk,cls:sc<=9?"g":sc<=19?"a":"r",
+   note:"الـ APACHE II بياخد أسوأ قيمة في أول 24 ساعة. لو المريض مش متنفس صناعي بند الأكسجين بيبقى PaO2، ولو على FiO2 عالية بتستخدم A-a gradient في النسخة الأصلية."};}}
+,{g:"Hepatic/GI",id:"childpugh",name:"Child-Pugh",ar:"تصنيف شدة تليف الكبد",src:"Child-Turcotte-Pugh",
+ f:[{k:"bili",l:"Bilirubin",u:"mg/dL",min:0.2,max:30,step:0.1},
+    {k:"alb",l:"Albumin",u:"g/dL",min:1,max:5.5,step:0.1},
+    {k:"inr",l:"INR",u:"",min:0.8,max:5,step:0.1},
+    {k:"asc",l:"Ascites",type:"choice",opts:[["None",1],["Mild",2],["Severe",3]]},
+    {k:"enc",l:"Encephalopathy",type:"choice",opts:[["None",1],["Grade 1-2",2],["Grade 3-4",3]]}],
+ run:v=>{ const b=v.bili<2?1:v.bili<=3?2:3;
+   const a=v.alb>3.5?1:v.alb>=2.8?2:3;
+   const i=v.inr<1.7?1:v.inr<=2.3?2:3;
+   const t=b+a+i+v.asc+v.enc;
+   return {val:t,unit:"of 15",label:t<=6?"Class A":t<=9?"Class B":"Class C",cls:t<=6?"g":t<=9?"a":"r",
+   note:"Class A بيقعد سنين، Class C متوسط البقيا شهور. التصنيف بيستخدم في قرارات الزرع والجراحة."};}}
+,{g:"Hepatic/GI",id:"meldna",name:"MELD-Na",ar:"أولوية زرع الكبد",src:"UNOS / OPTN",
+ f:[{k:"bili",l:"Bilirubin",u:"mg/dL",min:0.2,max:40,step:0.1},
+    {k:"inr",l:"INR",u:"",min:0.8,max:10,step:0.1},
+    {k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
+    {k:"na",l:"Sodium",u:"mmol/L",min:110,max:150}],
+ run:v=>{ const b=Math.max(1,v.bili), i=Math.max(1,v.inr), c=Math.min(4,Math.max(1,v.cr));
+   let m=3.78*Math.log(b)+11.2*Math.log(i)+9.57*Math.log(c)+6.43;
+   m=Math.min(40,Math.max(6,m));
+   const na=Math.min(137,Math.max(125,v.na));
+   let s=m+1.32*(137-na)-0.033*m*(137-na);
+   s=Math.min(40,Math.max(6,s));
+   return {val:Math.round(s),unit:"of 40",label:s<10?"Low":" ".trim()+(s<20?"Moderate":s<30?"High":"> 30 · very high"),cls:s<10?"g":s<20?"a":"r",
+   note:"كل ما الرقم زاد، أولوية الزرع زادت. الكرياتينين بيتحسب بحد أقصى 4، والصوديوم بين 125 و137."};}}
+,{g:"Hepatic/GI",id:"ranson",name:"Ranson",ar:"شدة التهاب البنكرياس",src:"Ranson 1974",
+ f:[{k:"age",l:"Age over 55",type:"choice",opts:[["No",0],["Yes",1]]},
+    {k:"wbc",l:"WBC",u:"×1000/µL",min:1,max:60},
+    {k:"glu",l:"Glucose",u:"mg/dL",min:40,max:800},
+    {k:"ldh",l:"LDH",u:"IU/L",min:40,max:3000},
+    {k:"ast",l:"AST",u:"IU/L",min:5,max:3000},
+    {k:"hctdrop",l:"Hct fall over 48h",u:"%",min:0,max:40},
+    {k:"bunrise",l:"BUN rise over 48h",u:"mg/dL",min:0,max:80},
+    {k:"ca",l:"Calcium",u:"mg/dL",min:4,max:12,step:0.1},
+    {k:"pao2",l:"PaO2",u:"mmHg",min:30,max:500},
+    {k:"fluid",l:"Fluid sequestration",u:"L",min:0,max:15,step:0.1}],
+ run:v=>{ const a=v.age+(v.wbc>16?1:0)+(v.glu>200?1:0)+(v.ldh>350?1:0)+(v.ast>250?1:0)
+   +(v.hctdrop>10?1:0)+(v.bunrise>5?1:0)+(v.ca<8?1:0)+(v.pao2<60?1:0)+(v.fluid>6?1:0);
+   return {val:a,unit:"of 10",label:a<=2?"Mild":a<=4?"Moderate":a<=6?"Severe":"Very severe",cls:a<=2?"g":a<=4?"a":"r",
+   note:"الـ Ranson بياخد قيم الدخول وقيم بعد 48 ساعة. 3 أو أكتر معناها محتاج مراقبة قريبة وسوائل مكثفة."};}}
+,{g:"Hepatic/GI",id:"bisap",name:"BISAP",ar:"شدة التهاب البنكرياس (BISAP)",src:"Wu 2008",
+ f:[{k:"bun",l:"BUN",u:"mg/dL",min:2,max:150},
+    ...yesno("mental","Impaired mental status"),
+    {k:"sirs",l:"SIRS criteria",u:"0 – 4",min:0,max:4},
+    {k:"age",l:"Age",u:"years",min:16,max:110},
+    ...yesno("effusion","Pleural effusion")],
+ run:v=>{ const s=(v.bun>25?1:0)+v.mental+(v.sirs>=2?1:0)+(v.age>60?1:0)+v.effusion;
+   return {val:s,unit:"of 5",label:s<=1?"Low":s===2?"Moderate":"Severe",cls:s<=1?"g":s===2?"a":"r",
+   note:"3 أو أكتر بيرفع خطر الوفيات، وبيتحسب في أول 24 ساعة. أبسط من Ranson وأسرع."};}}
+,{g:"Nutrition & dosing",id:"ibw",name:"IBW",ar:"الوزن المثالي",src:"Devine 1974",
+ f:[{k:"h",l:"Height",u:"cm",min:120,max:220},
+    {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
+ run:v=>{ const inch=v.h/2.54; const w=(v.sex===0?50:45.5)+2.3*(inch-60);
+   return {val:Math.round(w*10)/10,unit:"kg",label:w>0?"Calculated":"—",cls:"g",
+   note:"الـ IBW بيدخل في حساب الحجوم الصغيرة والجرعات، مش في حساب السعرات للمريض البدين."};}}
+,{g:"Nutrition & dosing",id:"pbw",name:"PBW",ar:"الوزن المتوقع للتهوية",src:"ARDSNet",
+ f:[{k:"h",l:"Height",u:"cm",min:120,max:220},
+    {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
+ run:v=>{ const inch=v.h/2.54; const w=(v.sex===0?50:45.5)+2.3*(inch-60);
+   return {val:Math.round(w*10)/10,unit:"kg",label:"Tidal volume at 6 mL/kg = "+Math.round(w*6)+" mL",cls:"g",
+   note:"الـ PBW هو اللي بيتحسب منه tidal volume في ARDS، مش الوزن الحقيقي."};}}
+,{g:"Nutrition & dosing",id:"bmi",name:"BMI",ar:"مؤشر كتلة الجسم",src:"WHO",
+ f:[{k:"w",l:"Weight",u:"kg",min:20,max:300,step:0.1},{k:"h",l:"Height",u:"cm",min:120,max:220}],
+ run:v=>{ const m=v.h/100; const b=v.w/(m*m);
+   return {val:Math.round(b*10)/10,unit:"kg/m²",label:b<18.5?"Underweight":b<25?"Normal":b<30?"Overweight":b<35?"Obese I":b<40?"Obese II":"Obese III",cls:b>=18.5&&b<25?"g":b<30?"a":"r",
+   note:"في العناية المركزة الوزن الحقيقي بيتأثر بالسوائل، فسجّل الوزن قبل التعويض لو ممكن."};}}
+,{g:"Nutrition & dosing",id:"bsa",name:"BSA",ar:"مساحة سطح الجسم",src:"Mosteller",
+ f:[{k:"w",l:"Weight",u:"kg",min:1,max:300,step:0.1},{k:"h",l:"Height",u:"cm",min:30,max:220}],
+ run:v=>{ const a=Math.sqrt((v.h*v.w)/3600);
+   return {val:Math.round(a*100)/100,unit:"m²",label:"Dosing surface area",cls:"g",
+   note:"الـ BSA بتستخدم في جرعات الـ chemotherapy وبعض الأدوية اللي بتتحسب على المساحة."};}}
+,{g:"Nutrition & dosing",id:"harris",name:"Harris-Benedict",ar:"معدل الأيض الأساسي",src:"Harris-Benedict revised",
+ f:[{k:"w",l:"Weight",u:"kg",min:20,max:300,step:0.1},{k:"h",l:"Height",u:"cm",min:120,max:220},
+    {k:"age",l:"Age",u:"years",min:16,max:110},
+    {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
+ run:v=>{ const b=v.sex===0?(88.362+13.397*v.w+4.799*v.h-5.677*v.age):(447.593+9.247*v.w+3.098*v.h-4.330*v.age);
+   return {val:Math.round(b),unit:"kcal/day",label:"Resting energy expenditure",cls:"g",
+   note:"ده الـ BMR مش احتياج المريض الكلي. في العناية المركزة ابدأ بحوالي 25 سعرة/كجم وبعض الحالات أقل، ومتابعة الـ indirect calorimetry أدق."};}}
+,{g:"General severity",id:"saps2",name:"SAPS II",ar:"خطورة المرض الحرجة (SAPS II)",src:"Le Gall 1993",
+ f:[{k:"age",l:"Age",u:"years",min:16,max:110},
+    {k:"hr",l:"Heart rate",u:"/min",min:10,max:250},
+    {k:"sbp",l:"Systolic BP",u:"mmHg",min:20,max:260},
+    {k:"temp",l:"Temperature",u:"°C",min:30,max:43,step:0.1},
+    {k:"vent",l:"Ventilated",type:"choice",opts:[["No",0],["Yes",1]]},
+    {k:"oxy",l:"PaO2/FiO2 if ventilated, otherwise PaO2",u:"",min:20,max:600},
+    {k:"urine",l:"Urine output",u:"L/24h",min:0,max:12,step:0.1},
+    {k:"bun",l:"BUN",u:"mg/dL",min:2,max:250},
+    {k:"na",l:"Sodium",u:"mmol/L",min:100,max:180},
+    {k:"k",l:"Potassium",u:"mmol/L",min:1.5,max:8,step:0.1},
+    {k:"hco3",l:"Bicarbonate",u:"mmol/L",min:2,max:45},
+    {k:"bili",l:"Bilirubin",u:"mg/dL",min:0.1,max:30,step:0.1},
+    {k:"gcs",l:"GCS",u:"3 – 15",min:3,max:15},
+    {k:"adm",l:"Admission type",type:"choice",opts:[["Elective surgical",0],["Medical",6],["Emergency surgical",8]]},
+    {k:"chronic",l:"Chronic disease",type:"choice",opts:[["None",0],["Metastatic cancer",9],["Haematological malignancy",10],["AIDS",17]]}],
+ run:v=>{ const p=v.age<40?0:v.age<60?7:v.age<70?12:v.age<75?15:18;
+   const hr=v.hr<40?11:v.hr<70?2:v.hr<120?0:v.hr<160?4:7;
+   const sb=v.sbp<70?13:v.sbp<100?5:v.sbp<200?0:2;
+   const tp=v.temp<39?0:3;
+   const ox=v.vent?(v.oxy<100?11:6):(v.oxy<100?5:0);
+   const ur=v.urine>=1?0:v.urine>=0.5?4:11;
+   const bu=v.bun<28?0:v.bun<84?6:10;
+   const na=v.na<125?5:v.na<145?0:1;
+   const kk=v.k<3?3:v.k<5?0:1;
+   const hc=v.hco3<15?6:v.hco3<20?3:0;
+   const bi=v.bili<4?0:v.bili<6?4:9;
+   const gc=v.gcs>=14?0:v.gcs>=11?5:v.gcs>=6?7:10;
+   const sc=p+hr+sb+tp+ox+ur+bu+na+kk+hc+bi+gc+v.adm+v.chronic;
+   const risk=sc<30?"around 10%":sc<40?"around 20%":sc<50?"around 30-40%":sc<60?"around 50-60%":sc<70?"around 70-80%":"> 80%";
+   return {val:sc,unit:"of 163",label:"Hospital mortality "+risk,cls:sc<40?"g":sc<60?"a":"r",
+   note:"الـ SAPS II بياخد أسوأ قيمة في أول 24 ساعة. لو المريض مش متنفس صناعي، خانة الأكسجين تبقى PaO2 بدل النسبة. الرقم تقديري للمجموعة، مش قرار فردي."};}}
+];
+function calcById(id){ return CALCS.find(c=>c.id===id); }
+function calcInputs(c){
+  const out={};
+  c.f.forEach(f=>{ const el=document.querySelector('[data-k="'+f.k+'"]'); if(!el) return;
+    if(f.type==="choice"){ out[f.k]=Number(el.value); return; }
+    const raw=(el.value||"").trim(); out[f.k]= raw===""?NaN:Number(raw); });
+  return out;
+}
+function calcRun(c){
+  const v=calcInputs(c), box=document.getElementById("calcres");
+  if(!box) return;
+  const bad=[], empty=[];
+  c.f.forEach(f=>{ const x=v[f.k];
+    if(x===undefined||(typeof x==="number"&&isNaN(x))){ if(!f.opt) empty.push(f.l); return; }
+    if(f.min!==undefined&&(x<f.min||x>f.max)) bad.push(f.l+" must be between "+f.min+" and "+f.max+(f.u?" "+f.u:"")); });
+  if(bad.length){ box.innerHTML='<div class="warn"><b>Check the numbers</b><span>'+bad.map(esc).join(" · ")+'</span></div>'; return; }
+  if(empty.length){ box.innerHTML='<p class="sub" style="margin:0">كمّل الحقول الناقصة: '+empty.map(esc).join(" · ")+'</p>'; return; }
+  let r; try{ r=c.run(v); }catch(e){ box.innerHTML='<div class="warn"><b>Cannot compute</b><span>Check the numbers</span></div>'; return; }
+  box.innerHTML='<div class="big"><b>'+esc(String(r.val))+'</b><span>'+esc(r.unit||"")+'</span></div>'+
+    '<div class="row" style="margin-top:10px"><span class="pill '+r.cls+'">'+esc(r.label)+'</span></div>'+
+    (r.note?'<p style="margin:10px 0 0;line-height:1.9">'+bi(r.note)+'</p>':'');
+}
+
+const ttsKey = () => (DB.user.ttsKey||"").trim();
+function pickAudio(o){
+  let out=null;
+  const walk=x=>{ if(out||x===null||typeof x!=="object") return;
+    if(Array.isArray(x)){ for(const i of x) walk(i); return; }
+    const mt=(x.mime_type||x.mimeType||"");
+    if(typeof x.data==="string" && x.data.length>400 && (mt? mt.indexOf("audio")===0 : true)){ out=x.data; return; }
+    for(const k in x) walk(x[k]);
+  };
+  walk(o); return out;
+}
+async function synth(text){
+  const key=ttsKey(); if(!key) throw new Error("مفيش Gemini key محفوظ. ضيفه من Settings.");
+  const voice=(DB.user.ttsVoice||"Kore").trim();
+  const h={"content-type":"application/json","x-goog-api-key":key};
+  const body={model:TTS_MODEL,
+    input:[{type:"user_input",content:[{type:"text",text,
+      annotations:[{type:"speech_metadata",style:"calm, clear, teaching tone"}]}]}],
+    response_format:{type:"audio"},
+    generation_config:{speech_config:[{voice}]}};
+  let r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:h,body:JSON.stringify(body)});
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok && r.status===404){
+    const b2={contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],
+      speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
+    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+TTS_MODEL+":generateContent",{method:"POST",headers:h,body:JSON.stringify(b2)});
+    j=null; try{ j=await r.json(); }catch(e){}
+  }
+  if(!r.ok) throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));
+  const b64=pickAudio(j); if(!b64) throw new Error("الرد وصل بس مفيش صوت جواه.");
+  return "data:audio/wav;base64,"+b64;
+}
+async function speak(text,statusId){
+  const set=m=>{ const el=statusId?document.getElementById(statusId):null; if(el) el.textContent=m; };
+  set("بجهّز Voice…");
+  try{ const url=await synth(text); const a=new Audio(url); await a.play(); set(""); }
+  catch(e){ set("مش عارف أطلع Voice: "+e.message); }
+}
+function doExport(){
+  const blob=new Blob([exportJSON()],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="m-study-backup-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); DB.user.lastBackup=Date.now(); save();
+  toast("اتصدّرت نسخة كاملة");
+}
+
+/* ============================ render + events ============================ */
+let lastRoute=null;
+function render(){
+  route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
+  params = new URLSearchParams((location.hash.split("?")[1]||""));
+  if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
+    if(!Q.session) startSession();
+    if(params.has("i")) Q.session.i=+params.get("i");
+    if(params.has("sel")) Q.session.chosen=+params.get("sel");
+    if(params.get("done")==="1") Q.session.done=true;
+  }
+  const v = views[route] || views["/questions"];
+  $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>Not saved</b><span>Browser storage is full or blocked, so your changes are not saved. Export a copy now.</span><button class="chip" data-act="export" style="margin-top:8px">Export JSON</button></div>':'') + v();
+  nav();
+  if(route==="/calc" && params.get("id")){ const c=calcById(params.get("id")); if(c) calcRun(c); }
+  const sameRoute = route===lastRoute;
+  lastRoute = route;
+  const y=params.get("y");
+  if(!y && !sameRoute) requestAnimationFrame(()=>window.scrollTo(0,0));
+  // live search boxes keep focus + filter
+  const map={gsearch:"/guidelines", msearch:"/maps", nsearch:"/notes", csearch:"/competency", ssearch:"/sources"};
+  Object.entries(map).forEach(([id,r])=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.value=params.get("q")||"";
+    el.addEventListener("input",e=>{
+      const p=new URLSearchParams(params); if(e.target.value) p.set("q",e.target.value); else p.delete("q");
+      const focusPos=e.target.selectionStart;
+      location.replace("#"+r+"?"+p.toString());
+      requestAnimationFrame(()=>{ const n=document.getElementById(id); if(n){ n.focus(); n.setSelectionRange(focusPos,focusPos);} });
+    });
+  });
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic]");
+  if(!el) return;
+  if(el.dataset.opt!==undefined){
+    if(Q.session && !Q.session.done){
+      Q.session.chosen=+el.dataset.opt;
+      document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel", o===el));
+      const sb=document.querySelector('[data-act="submit"]');
+      if(sb && Q.session.conf) sb.removeAttribute("disabled");
+    }
+    return;
+  }
+  if(el.dataset.tag!==undefined){ const p=new URLSearchParams(params); p.set("tag",el.dataset.tag); location.hash="#/guidelines?"+p; return; }
+  if(el.dataset.ntag!==undefined){ const p=new URLSearchParams(params); p.set("tag",el.dataset.ntag); location.hash="#/notes?"+p; return; }
+  if(el.dataset.note!==undefined){ const n=DB.user.notes.find(x=>x.id===el.dataset.note);
+    if(n) toast(n.title); return; }
+  if(el.dataset.comp!==undefined){
+    const [id,st]=el.dataset.comp.split(":"); const S=compState();
+    if(st==="new") delete S[id]; else S[id]=st;
+    save(); render(); return; }
+  if(el.dataset.conf!==undefined){
+    if(Q.session && !Q.session.done){
+      Q.session.conf=el.dataset.conf;
+      if(Q.session.chosen!==null){
+        const q=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
+        Q.session.done=true; Q.session.gap=record(q,Q.session.chosen,Q.session.conf,Q.session.reason);
+      }
+      const w=document.getElementById("qwrap");
+      if(w) w.innerHTML=quizBody(); else render();
+    }
+    return; }
+  if(el.dataset.reason!==undefined){
+    if(Q.session && Q.session.done){
+      Q.session.reason=el.dataset.reason;
+      const r=DB.user.history[DB.user.history.length-1];
+      if(r && r.qid===Q.session.ids[Q.session.i]){ r.reason=el.dataset.reason; save(); }
+      render(); }
+    return; }
+  if(el.dataset.cf!==undefined){ const p=new URLSearchParams(params); p.set("f",el.dataset.cf);
+    location.hash="#/competency?"+p; return; }
+  if(el.dataset.topic!==undefined){ location.hash="#/topic?t="+encodeURIComponent(el.dataset.topic); return; }
+  if(el.dataset.examopt!==undefined){
+    if(E.on && !E.done){ const q=bank().find(x=>x.id===E.ids[E.i]);
+      if(q){ E.ans[q.id]=+el.dataset.examopt; render(); } }
+    return; }
+  switch(el.dataset.act){
+    case "start": startSession(); location.hash="#/quiz"; break;
+    case "submit": if(Q.session && !Q.session.done && Q.session.chosen!==null && Q.session.conf){
+        const q=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
+        Q.session.done=true;
+        Q.session.gap=record(q,Q.session.chosen,Q.session.conf,Q.session.reason); render(); } break;
+    case "next":
+      if(Q.session.i+1 < Q.session.ids.length){ Q.session.i++; Q.session.chosen=null; Q.session.done=false;
+        Q.session.conf=null; Q.session.reason=null; Q.session.gap=null; render(); }
+      else { Q.session=null; location.hash="#/questions"; toast("خلصت الجلسة · النتايج اتسجلت"); }
+      break;
+    case "ctoggle": {
+      const p=new URLSearchParams(params);
+      const set=new Set((p.get("open")||"").split(",").filter(Boolean));
+      const id=el.dataset.id;
+      if(set.has(id)) set.delete(id); else set.add(id);
+      if(set.size) p.set("open",[...set].join(",")); else p.delete("open");
+      location.hash="#/competency?"+p; break; }
+    case "export": doExport(); break;
+    case "import": document.getElementById("filein")?.click(); break;
+    case "newnote": openNote(); break;
+    case "gsum": location.hash="#/guidelines"; break;
+    case "gsrc": location.hash="#/guidelines?t=src"; break;
+    case "newsource": openSource(); break;
+    case "savetts": {
+      const kk=document.getElementById("ttskey"), vv=document.getElementById("ttsvoice");
+      DB.user.ttsKey=(kk?kk.value:"").trim(); DB.user.ttsVoice=(vv&&vv.value.trim())||"Kore";
+      save(); render(); toast("اتحفظ"); break; }
+    case "testtts": speak("أهلاً يا دكتور. ده اختبار للصوت العربي في تطبيق المذاكرة.", "ttsout"); break;
+    case "read": {
+      const qq=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
+      if(qq) speak(qq.why,"audiostat"); break; }
+    case "confirmby": openConfirm(el.dataset.cid); break;
+    case "saveconfirm": {
+      const by=(document.getElementById("cby").value||"").trim();
+      const dt=(document.getElementById("cdate").value||"").trim()||fmtDate(Date.now());
+      DB.user.compBy=DB.user.compBy||{};
+      if(by) DB.user.compBy[el.dataset.cid]={by,date:dt}; else delete DB.user.compBy[el.dataset.cid];
+      save(); $("#overlay").innerHTML=""; render(); break; }
+    case "savesource": {
+      const t=$("#stitle").value.trim()||"بدون اسم";
+      addSource($("#skind").value,t,$("#smeta").value.trim(),$("#slink").value.trim());
+      $("#overlay").innerHTML=""; render(); toast("اتSave source"); break;
+    }
+
+    case "newcase": openCase(); break;
+    case "savecase": {
+      const tp=($("#ctopic").value||"").trim(); if(!tp){ toast("اكتب الموضوع"); break; }
+      addCase(tp,($("#cdate").value||"").trim(),($("#cpoint").value||"").trim());
+      $("#overlay").innerHTML=""; location.hash="#/topic?t="+encodeURIComponent(tp); toast("اتحفظت الحالة"); break; }
+    case "examgo": E.on=false; E.done=false; location.hash="#/exam"; break;
+    case "examstart": examStart(); render(); break;
+    case "examnext": if(E.i+1<E.ids.length){ E.i++; render(); } break;
+    case "examsubmit": examFinish(); render(); break;
+    case "examreset": E.on=false; E.done=false; E.ans={}; if(route==="/exam") render(); else location.hash="#/exam"; break;
+    case "voice": voiceReview("voicestat"); break;
+    case "voicestop": VOICE_STOP=true; break;
+    case "saveexam": {
+      const c=+($("#excount").value||30), m=+($("#exmins").value||45);
+      DB.user.examCount=Math.max(5,Math.min(60,c||30)); DB.user.examMinutes=Math.max(10,Math.min(180,m||45));
+      save(); render(); toast("اتحفظ"); break; }
+    case "mergeok": { if(MERGE_TEXT){ try{ mergeInto(MERGE_TEXT); $("#overlay").innerHTML=""; MERGE_TEXT=null;
+        render(); toast("اتدمجت النسخة"); }catch(e){ toast("الدمج فشل"); } } break; }
+    case "closemodal": $("#overlay").innerHTML=""; break;
+    case "savenote": {
+      const t=$("#ntitle").value.trim()||"بدون عنوان";
+      const b=$("#nbody").value.trim();
+      const tags=$("#ntags").value.split(",").map(s=>s.trim()).filter(Boolean);
+      addNote(t,b,tags); $("#overlay").innerHTML=""; render(); toast("اتحفظت الملاحظة"); break;
+    }
+  }
+});
+document.addEventListener("change",e=>{
+  if(e.target.id!=="filein") return;
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ openMergePreview(r.result); };
+  r.readAsText(f);
+});
+document.addEventListener("input",e=>{
+  if(e.target.dataset && e.target.dataset.k){ const c=calcById(params.get("id")); if(c) calcRun(c); return; }
+  if(e.target.id==="calcq"){ const v=e.target.value;
+    clearTimeout(window.__qT);
+    window.__qT=setTimeout(()=>{
+      const p=new URLSearchParams(params); if(v) p.set("q",v); else p.delete("q");
+      history.replaceState(null,"","#/calc"+(p.toString()?"?"+p:""));
+      render(); const el=document.getElementById("calcq");
+      if(el){ el.value=v; el.focus(); el.setSelectionRange(v.length,v.length); }
+    },220); }
+});
+window.addEventListener("hashchange",render);
+refreshContent();
+render();
+if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
+</script>
+</body>
+</html>
