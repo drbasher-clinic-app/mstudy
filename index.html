@@ -1347,7 +1347,7 @@ function examFinish(){
       due:Date.now()+SRS[step]*day,reason:correct?null:"knowledge",src:"exam"}); });
   save(); E.done=true; if(route==="/exam") render();
 }
-function startSession(){
+function startSession(n){
   const s = stats();
   const weak = Object.entries(s.byTopic).sort((a,b)=> (a[1].ok/a[1].all) - (b[1].ok/b[1].all)).map(([t])=>t);
   const rank=t=>{ const i=weak.indexOf(t); return i<0?99:i; };
@@ -1355,7 +1355,8 @@ function startSession(){
   const dueQs = bank().filter(q=>dueOf(q)<=Date.now()).sort((a,b)=>dueOf(a)-dueOf(b));
   const rest = bank().filter(q=>dueQs.indexOf(q)<0).sort((a,b)=>rank(a.topic)-rank(b.topic));
   const ordered = [...dueQs, ...rest];
-  const pick = ordered.filter((q,i)=>ordered.indexOf(q)===i).slice(0,10);
+  const want=Math.max(1,Math.min(+(n||10),ordered.length));
+  const pick = ordered.filter((q,i)=>ordered.indexOf(q)===i).slice(0,want);
   Q.session = {ids:pick.map(q=>q.id), i:0, chosen:null, done:false, conf:null, reason:null, gap:null};
 }
 
@@ -1520,8 +1521,11 @@ const views = {
         <h3>جلسة سريعة · 10 أسئلة</h3>
         <p>الموضوعات اللي ضعيف فيها الأول · 4 دقايق</p>
         <button class="cta" data-act="start">ابدأ الجلسة ←</button>
+        <div style="display:grid;gap:8px;margin-top:10px">
+          <button class="addbtn" data-act="start5">كويز سريع · 5 أسئلة · دقيقتين ←</button>
+          <button class="addbtn" data-act="examgo">امتحان محاكي · ${DB.user.examCount||30} سؤال في ${DB.user.examMinutes||45} دقيقة ←</button>
+        </div>
       </div>
-      <button class="addbtn" data-act="examgo">امتحان محاكي · ${DB.user.examCount||30} سؤال في ${DB.user.examMinutes||45} دقيقة ←</button>
       <div class="kpis">
         <div class="kpi"><b>${bank().length}</b><span>سؤال في البنك</span></div>
         <div class="kpi"><b class="gold">${s.due}</b><span>مستحق للمراجعة</span></div>
@@ -2827,7 +2831,8 @@ document.addEventListener("click",e=>{
       if(q){ E.ans[q.id]=+el.dataset.examopt; render(); } }
     return; }
   switch(el.dataset.act){
-    case "start": startSession(); location.hash="#/quiz"; break;
+    case "start": startSession(10); location.hash="#/quiz"; break;
+    case "start5": startSession(5); location.hash="#/quiz"; break;
     case "submit": if(Q.session && !Q.session.done && Q.session.chosen!==null && Q.session.conf){
         const q=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
         Q.session.done=true;
@@ -2932,4 +2937,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+                      </html>
