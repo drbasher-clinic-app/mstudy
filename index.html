@@ -244,7 +244,7 @@ const CONTENT = {
      stem:"A 64-year-old man with septic shock from pneumonia is still at 85/50 mmHg with lactate 4.2 mmol/L after 30 mL/kg of crystalloid. What is the next step?",
      opts:["A second 30 mL/kg crystalloid bolus","Start noradrenaline to keep MAP at 65 mmHg or above","Start dopamine as a first-line vasopressor","Give hydrocortisone before any vasopressor","Give fresh frozen plasma for volume expansion"],
      ans:1,src:"Surviving Sepsis Campaign 2021",
-     why:"بعد ما تعطي سوائل كفاية، الـ noradrenaline هو الـ vasopressor الأول، والهدف MAP ≥ 65. الـ dopamine مش مفضّل لأنه بيزود خطر الـ arrhythmia. والـ steroids بتتضاف لو الضغط New مش مستقر على الـ vasopressor."},
+     why:"بعد ما تعطي سوائل كفاية، الـ noradrenaline هو الـ vasopressor الأول، والهدف MAP ≥ 65. الـ dopamine مش مفضّل لأنه بيزود خطر الـ arrhythmia. والـ steroids بتتضاف لو الضغط لسه مش مستقر على الـ vasopressor."},
     {id:"q2",domain:"Internal medicine",topic:"Endocrine",exam:"Internal medicine",
      stem:"A 22-year-old woman with DKA: glucose 480 mg/dL, pH 7.10, bicarbonate 8 mmol/L, potassium 3.1 mmol/L. What is the correct order?",
      opts:["Insulin infusion now, then replace potassium when it falls","Fluids and potassium replacement before starting insulin","Bicarbonate to correct the pH","Insulin bolus 10 units then infusion","Fluids only until potassium reaches 5.0"],
@@ -357,12 +357,12 @@ const COMP = {
        d:"تعمل الـ extubation بخطة واضحة، وتراقب أول ساعة، وتجهّز خطة إعادة التنبيب."}
     ]},
     {id:"vent", name:"Mechanical ventilation", ref:"CoBaTrICE 3.8", items:[
-      {id:"vt1", t:"Settings الأولى للـ mechanical ventilation",
+      {id:"vt1", t:"الإعدادات الأولية للـ mechanical ventilation",
        k:"الفرق بين الـ volume control والـ pressure control، ووظيفة الـ PEEP والـ driving pressure.",
        d:"تظبيط إعدادات البداية حسب الوزن المتوقع (predicted body weight) وحالة المريض، وتسجيلها في الملف."},
       {id:"vt2", t:"الـ lung-protective ventilation في ARDS",
        k:"هدف 6 مل/كجم من الوزن المتوقع (predicted body weight)، وحدود الـ plateau pressure، ودور الـ recruitment.",
-       d:"تطبيق إعدادات الحماية، وقياس الـ plateau كل شيفت، وEdit الـ PEEP على النتيجة."},
+       d:"تطبيق إعدادات الحماية، وقياس الـ plateau كل شيفت، وتعديل الـ PEEP على النتيجة."},
       {id:"vt3", t:"الـ prone position",
        k:"دواعي الـ prone ومدته وموانعه ومخاطره.",
        d:"تنفيذ جلسة prone كاملة بأمان مع الفريق، والوقاية من قُرح الضغط (pressure injuries)."},
@@ -416,7 +416,7 @@ const COMP = {
        d:"تشغيل جلسة CRRT تحت إشراف، ومتابعة الضغط والـ filters."},
       {id:"rn4", t:"مضاعفات الـ CRRT وEdit الـ prescription",
        k:"اختلال الـ electrolytes والـ acid-base، وتجلط الـ filter، والـ hypophosphataemia.",
-       d:"Edit الـ prescription والـ fluids حسب النتائج اليومية."}
+       d:"تعديل الـ prescription والـ fluids حسب النتائج اليومية."}
     ]},
     {id:"neuro", name:"Neuro-critical care", ref:"CoBaTrICE 5", items:[
       {id:"nr1", t:"تقييم الـ conscious level",
@@ -588,7 +588,7 @@ function bi(s){
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const $ = s => document.querySelector(s);
 let params = new URLSearchParams((location.hash.split("?")[1]||""));
-let route = (location.hash.replace(/^#/,"").split("?")[0] || "/سؤال");
+let route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
 const day = 86400000;
 const fmtDate = t => { const d=new Date(t); const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}`; };
 const ar = n => String(n);
@@ -646,7 +646,7 @@ const icons = {
   s:'<path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/>'
 };
 function nav(){
-  const items=[["/سؤال","أسئلة","q"],["/guidelines","جايدلاينز","g"],["/maps","خرائط","m"],["/competency","المهارات","c"],["/notes","ملاحظاتي","n"]];
+  const items=[["/questions","أسئلة","q"],["/guidelines","جايدلاينز","g"],["/maps","خرائط","m"],["/competency","المهارات","c"],["/notes","ملاحظاتي","n"]];
   $("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${route===h?"on":""}">
     <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
 }
@@ -739,9 +739,9 @@ function courseBlock(f){
       <div class="xs muted" style="margin:-4px 0 7px">${esc(c.full)}</div>
       <div class="lbl"><s>بتضيف</s><span>${bi(c.adds)}</span></div>
       <div class="lbl"><s>معتمدة من</s><span>${bi(c.who)}</span></div>
-      <a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">الاللينك ↗</a>
+      <a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">اللينك ↗</a>
       <div class="st">
-        <button data-comp="${c.id}:new" class="${st==="new"?"on s0":""}">New</button>
+        <button data-comp="${c.id}:new" class="${st==="new"?"on s0":""}">جديد</button>
         <button data-comp="${c.id}:study" class="${st==="study"?"on s2":""}">بجهزها</button>
         <button data-comp="${c.id}:done" class="${st==="done"?"on":""}">خلصتها</button>
       </div>
@@ -773,7 +773,7 @@ function openCase(){
     <button class="btn gold" data-act="savecase">حفظ وفتح الموضوع</button>
   </div></div>`;
 }
-function openادمجPreview(text){
+function openMergePreview(text){
   let sum;
   try{ sum=mergeSummary(text); }catch(e){ toast("الملف مش صالح"); return; }
   $("#overlay").innerHTML = `<div class="modal"><div class="box">
@@ -823,7 +823,7 @@ function mergeInto(text){
   const mergeList=(key,src)=>{ const cur=U[key]||(U[key]=[]); const ids=new Set(cur.map(x=>x.id));
     (src||[]).forEach(x=>{ if(!ids.has(x.id)) cur.push(x); }); };
   mergeList("notes",inc.notes); mergeList("cases",inc.cases); mergeList("sources",inc.sources);
-  mergeList("exams",inc.exams); mergeList("سؤال",inc.سؤال);
+  mergeList("exams",inc.exams); mergeList("questions",inc.questions);
   U.comp=U.comp||{}; Object.keys(inc.comp||{}).forEach(k=>{ if(!(k in U.comp)) U.comp[k]=inc.comp[k]; });
   U.compBy=U.compBy||{}; Object.keys(inc.compBy||{}).forEach(k=>{ if(!(k in U.compBy)) U.compBy[k]=inc.compBy[k]; });
   if(inc.lastBackup && (!U.lastBackup||inc.lastBackup>U.lastBackup)) U.lastBackup=inc.lastBackup;
@@ -837,7 +837,7 @@ function quizBody(){
     const good = done && chosen===q.ans && conf!=="guess";
     return `
       <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${esc(q.exam)}</span>
-        <span class="pill">${"Question "+(Q.session.i+1)+" of "+Q.session.ids.length}</span>${dm()}</div>
+        <span class="pill">${"سؤال "+(Q.session.i+1)+" من "+Q.session.ids.length}</span>${dm()}</div>
       <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
       ${done?"":`<div class="conf">
         <div class="xs muted">قبل ما تجاوب: إنت واثق قد إيه؟</div>
@@ -859,10 +859,10 @@ function quizBody(){
           <div style="margin-top:3px">${bi(q.why)}</div>
           <div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src)}</span></div>
           ${chosen===q.ans?"":`<div class="xs muted" style="margin-top:4px">الإجابة الصح: <span class="en">${"ABCDE"[q.ans]}</span></div>`}
-          ${q.newer?`<div class="newer"><b>Newer note · <span class="ltr">${esc(q.newer.date)}</span></b><div>${bi(q.newer.text)}</div></div>`:""}
+          ${q.newer?`<div class="newer"><b>ملاحظة أحدث · <span class="ltr">${esc(q.newer.date)}</span></b><div>${bi(q.newer.text)}</div></div>`:""}
           ${good?"":`<div class="xs muted" style="margin-top:11px">إيه سبب الغلط؟</div>
             <div class="reasons">${REASONS.map(([k,t])=>`<button data-reason="${k}" class="${reason===k?"on":""}">${t}</button>`).join("")}</div>`}
-          <div class="xs gold" style="margin-top:10px">${gap?"Comes back in "+gap+" days":""}</div>
+          <div class="xs gold" style="margin-top:10px">${gap?"ترجع تاني بعد "+gap+" يوم":""}</div>
           <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 اسمع الشرح</button>
           <div class="xs muted" id="audiostat" style="margin-top:6px;line-height:1.7"></div>
         </div>
@@ -871,7 +871,7 @@ function quizBody(){
 }
 
 const views = {
-  "/سؤال": ()=>{
+  "/questions": ()=>{
     const s=stats();
     const rows=Object.entries(s.byTopic).map(([t,v])=>{
       const v100=Math.round(v.ok*100/v.all);
@@ -900,7 +900,7 @@ const views = {
       <div class="sec"><h2>موضوعاتك</h2><a href="#/stats">التفاصيل</a></div>
       <div class="list">${rows}</div>
       <div class="sec"><h2>مراجعة قادمة</h2><a href="#" data-act="start">الكل</a></div>
-      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek===1?"1 question":s.dueWeek+" سؤال"} جاي خلال الأسبوع</b>
+      <button class="item" data-act="start"><div class="t"><b>${s.dueWeek===1?"سؤال واحد":s.dueWeek+" أسئلة"} جاية الأسبوع ده</b>
         <span>السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم</span></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
           <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
@@ -959,7 +959,7 @@ const views = {
       <div class="sec"><h2>أسئلة</h2><span class="xs muted">${qs.length}</span></div>
       <div class="list">${qs.map(q=>`<div class="item"><div class="t"><b>${esc(q.domain)}</b>
         <span dir="ltr" style="display:block;text-align:left">${esc(q.stem.slice(0,110))}…</span></div></div>`).join("")||`<p class="sub">مفيش أسئلة.</p>`}</div>
-      <div class="sec"><h2>جايدلاينs</h2><span class="xs muted">${gs.length}</span></div>
+      <div class="sec"><h2>جايدلاينز</h2><span class="xs muted">${gs.length}</span></div>
       <div class="list">${gs.map(g=>`<div class="item"><div class="t"><b>${bi(g.title)}</b><span>${esc(g.date)}</span></div></div>`).join("")||`<p class="sub">مفيش ملخصات.</p>`}</div>
       <div class="sec"><h2>ملاحظاتك</h2><span class="xs muted">${ns.length}</span></div>
       <div class="list">${ns.map(n=>`<div class="item"><div class="t"><b>${bi(n.title)}</b></div></div>`).join("")||`<p class="sub">مفيش ملاحظات.</p>`}</div>
@@ -1017,18 +1017,18 @@ const views = {
     const subtabs = `<div class="chips" style="margin-bottom:14px">
       <button class="chip ${sub==="sum"?"on":""}" data-act="gsum">الملخصات</button>
       <button class="chip ${sub==="src"?"on":""}" data-act="gsrc">المصادر</button></div>`;
-    if(sub==="src") return header()+`<h1 class="h1">جايدلاينs</h1>`+subtabs+views["/sources"]();
+    if(sub==="src") return header()+`<h1 class="h1">جايدلاينز</h1>`+subtabs+views["/sources"]();
     const tag = params.get("tag")||"All";
     const qq = (params.get("q")||"").trim();
     const tags=["All",...new Set(DB.content.guidelines.map(g=>g.tag))];
     const list = DB.content.guidelines.filter(g=>
       (tag==="All"||g.tag===tag) && (!qq || (g.title+g.chg+g.org).toLowerCase().includes(qq.toLowerCase())));
     return header() + `
-      <h1 class="h1">جايدلاينs</h1>
+      <h1 class="h1">جايدلاينز</h1>
       ${subtabs}
-      <p class="sub">الملخصات from approved sources · ${DB.content.guidelines.length} summaries</p>
+      <p class="sub">ملخصات من مصادر معتمدة · ${DB.content.guidelines.length} ملخص</p>
       ${searchBox("ابحث في الملخصات…","gsearch")}
-      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-tag="${esc(t)}">${t==="All"?"الكل":esc(t)}</button>`).join("")}</div>
       <div class="list">
         ${list.map(g=>`<div class="item" style="align-items:stretch;flex-direction:column;gap:7px">
           <div class="row between" style="width:100%">
@@ -1048,7 +1048,7 @@ const views = {
     const list=DB.content.maps.filter(m=>!qq || (m.title+m.sub).toLowerCase().includes(qq));
     return header() + `
       <h1 class="h1">الخرائط الذهنية</h1>
-      <p class="sub">Lesson posters and visual summaries · ${DB.content.maps.length} maps</p>
+      <p class="sub">بوسترات المحاضرات والملخصات البصرية · ${DB.content.maps.length} خريطة</p>
       ${searchBox("ابحث بعنوان الخريطة…","msearch")}
       <div class="grid">
         ${list.map(m=>`<div class="map">
@@ -1077,9 +1077,9 @@ const views = {
     const noSrc=bank().filter(q=>!q.src).length;
     const list=srcs.filter(x=>!qq || (x.title+x.meta+x.kind).toLowerCase().includes(qq));
     return (embed?"":header()+`<h1 class="h1">المصادر</h1>`)+`
-      <p class="sub">Every question counts against its source, and no answer comes without one</p>
+      <p class="sub">كل سؤال متسجل على مصدره، ومفيش إجابة من غير مصدر</p>
       <div class="warn"><b>القاعدة</b><span>السؤال بيتحسب على مصدره الأساسي، وأي مصدر تاني بيدعم نفس النقطة بيتحط جنبه كدعم. أسئلة بدون مصدر: ${noSrc} من ${bank().length}.</span></div>
-      ${searchBox("ابحث في Sources…","ssearch")}
+      ${searchBox("ابحث في المصادر…","ssearch")}
       <button class="addbtn" data-act="newsource">+ مصدر جديد</button>
       <div class="list">
         ${list.map(x=>{
@@ -1099,7 +1099,7 @@ const views = {
       <p class="sub">المفتاح بيتخزن على جهازك بس، ومش بيطلع في نسخة التصدير</p>
       <div class="sheet" style="margin-bottom:12px">
         <div class="row between" style="margin-bottom:9px"><b class="sm">مفتاح Gemini</b>
-          <span class="pill ${k?"g":"a"}">${k?"Saved":"Not set"}</span></div>
+          <span class="pill ${k?"g":"a"}">${k?"محفوظ":"مش متسجل"}</span></div>
         <input id="ttskey" type="password" placeholder="الصق المفتاح هنا" value="${esc(k)}">
         <div class="row" style="gap:8px;margin-top:10px">
           <button class="btn gold" data-act="savetts" style="flex:1">حفظ</button>
@@ -1120,7 +1120,7 @@ const views = {
         <div class="row between" style="margin-bottom:9px"><b class="sm">الصوت</b>
           <span class="xs muted ltr">${TTS_MODEL}</span></div>
         <input id="ttsvoice" placeholder="Voice name" value="${esc(DB.user.ttsVoice||"Kore")}">
-        <p class="ref" style="margin:9px 0 0">Voice الافتراضي Kore. الأصوات الإقليمية العربية بتتجاب من مكتبة الأصوات على نفس المفتاح.</p>
+        <p class="ref" style="margin:9px 0 0">الـ Voice الافتراضي Kore. الأصوات الإقليمية العربية بتتجاب من مكتبة الأصوات على نفس المفتاح.</p>
       </div>
       <div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
   },
@@ -1133,9 +1133,9 @@ const views = {
       (!qq || (n.title+n.body+n.tags.join(" ")).toLowerCase().includes(qq)));
     return header() + `
       <h1 class="h1">ملاحظات</h1>
-      <p class="sub">ملاحظاتك with search and tags · ${DB.user.notes.length} notes</p>
+      <p class="sub">ملاحظاتك بالبحث والتاجات · ${DB.user.notes.length} ملاحظة</p>
       ${searchBox("ابحث في ملاحظاتك…","nsearch")}
-      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-ntag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <div class="chips">${tags.map(t=>`<button class="chip ${t===tag?"on":""}" data-ntag="${esc(t)}">${t==="All"?"الكل":esc(t)}</button>`).join("")}</div>
       <div class="list">
         ${list.map(n=>`<button class="note" data-note="${esc(n.id)}" style="border:1px solid var(--line)"><b dir="auto">${bi(n.title)}</b><p dir="auto">${bi(n.body)}</p>
           <div class="tags">${(Array.isArray(n.tags)?n.tags:String(n.tags||"").split(",")).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}${dm()}</div></button>`).join("") ||
@@ -1152,7 +1152,7 @@ const views = {
     const done=COMP.domains.reduce((a,d)=>a+d.items.filter(it=>S[it.id]==="done").length,0);
     const study=COMP.domains.reduce((a,d)=>a+d.items.filter(it=>S[it.id]==="study").length,0);
     const pct=Math.round(done*100/tot);
-    const fchips=[["all","All"],["new","New"],["study","Studying"],["done","Mastered"]];
+    const fchips=[["all","الكل"],["new","جديد"],["study","بذاكره"],["done","متقن"]];
     const doms=COMP.domains.map(d=>{
       const its=d.items.filter(it=>{
         const st=S[it.id]||"new";
@@ -1171,7 +1171,7 @@ const views = {
           <div class="lbl"><s>تعرفه</s><span>${bi(it.k)}</span></div>
           <div class="lbl"><s>Do</s><span>${bi(it.d)}</span></div>
           <div class="st">
-            <button data-comp="${it.id}:new" class="${st==="new"?"on s0":""}">New</button>
+            <button data-comp="${it.id}:new" class="${st==="new"?"on s0":""}">جديد</button>
             <button data-comp="${it.id}:study" class="${st==="study"?"on s2":""}">بذاكر</button>
             <button data-comp="${it.id}:done" class="${st==="done"?"on":""}">متقن</button>
           </div>
@@ -1192,7 +1192,7 @@ const views = {
       <div class="card" style="margin:12px 0">
         <div class="row between"><b class="sm">تقدّمك في الخريطة</b><span class="pill ${pct>=50?"g":"a"}">${pct}%</span></div>
         <div class="pbar"><i style="width:${done*100/tot}%;background:#2F7D61"></i><i style="width:${study*100/tot}%;background:#C9A24A"></i></div>
-        <div class="row between xs muted"><span>${done} Mastered</span><span>${study} Studying</span><span>${tot-done-study} New</span></div>
+        <div class="row between xs muted"><span>${done} متقن</span><span>${study} بذاكره</span><span>${tot-done-study} جديد</span></div>
       </div>
       ${searchBox("ابحث في الكفايات…","csearch")}
       <div class="chips">${fchips.map(([k,t])=>`<button class="chip ${k===f?"on":""}" data-cf="${k}">${t}</button>`).join("")}</div>
@@ -1211,7 +1211,7 @@ const views = {
       <h1 class="h1">الإحصائيات</h1>
       <p class="sub">آخر 30 يوم · ${s.total} سؤال محلول</p>
       ${needBackup?`<div class="banner"><div>
-        <b>${s.backupAge===null?"مفيش نسخة احتياطية New":"آخر نسخة احتياطية من "+s.backupAge+" يوم"}</b>
+        <b>${s.backupAge===null?"مفيش نسخة احتياطية لسه":"آخر نسخة احتياطية من "+s.backupAge+" يوم"}</b>
         <p>بياناتك على الجهاز بس. صدّر نسخة كاملة قبل ما يحصل حاجة.</p>
         <button class="go" data-act="export">صدّر نسخة الآن</button></div></div>`:""}
       <div class="big"><b>${s.acc}%</b><span>الدقة الإجمالية · ${s.ok} صح من ${s.total}</span></div>
@@ -1221,12 +1221,12 @@ const views = {
         <div class="kpi"><b>${s.due}</b><span>مستحق للمراجعة</span></div>
       </div>
       <div class="sec"><h2>أخطاء واثق</h2><span class="xs muted">${s.confidentWrong.length}</span></div>
-      <p class="ref" style="margin-top:0">أسئلة جاوبتها غلط وإنت Sure. دي أخطر حاجة في المذاكرة، عشان كده ليها قايمة لوحدها.</p>
+      <p class="ref" style="margin-top:0">أسئلة جاوبتها غلط وإنت متأكد. دي أخطر حاجة في المذاكرة، عشان كده ليها قايمة لوحدها.</p>
       <div class="list">${cw.map(r=>{
         const q=bank().find(x=>x.id===r.qid);
         return `<div class="cw"><b>${esc(r.topic)}</b>
           ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem)}</div>`:""}
-          <div class="m">${bi("جاوبتها غلط وإنت Sure · "+fmtDate(r.ts))}${r.reason?" · "+esc(RLABEL(r.reason)):""}</div>
+          <div class="m">${bi("جاوبتها غلط وإنت متأكد · "+fmtDate(r.ts))}${r.reason?" · "+esc(RLABEL(r.reason)):""}</div>
         </div>`;}).join("") || `<p class="sub">مفيش أخطاء واثق لحد دلوقتي.</p>`}</div>
       <div class="card" style="margin:14px 0">
         <div class="row between"><b class="sm">النشاط اليومي</b><span class="xs muted">5 أسابيع</span></div>
@@ -1237,7 +1237,7 @@ const views = {
         <div class="bar ${v100<65?"warn":"mid"}"><i style="width:${v100}%"></i></div></div>
         <div class="pill ${v100<65?"r":"a"}">${v100}%</div></div>`).join("")}</div>
       <div class="sec"><h2>جدول المراجعة</h2><a href="#" data-act="start">ابدأ المراجعة</a></div>
-      <p class="ref" style="margin-top:0">Ladder: 1 · 3 · 7 · 21 · 45 days. Any wrong answer sends the question back to the start.</p>
+      <p class="ref" style="margin-top:0">السلم: 1 · 3 · 7 · 21 · 45 يوم. أي إجابة غلط ترجّع السؤال لأول السلم.</p>
       <div class="sheet">
         <div class="krow"><span>مستحق دلوقتي</span><b class="gold">${s.dueNow}</b></div>
         <div class="krow"><span>بكرة وبعده</span><b>${s.dueTomorrow}</b></div>
@@ -1247,7 +1247,7 @@ const views = {
       <div class="sheet">
         <button class="krow" data-act="export"><span>تصدير نسخة كاملة (JSON)</span><span class="gold">↓</span></button>
         <button class="krow" data-act="import"><span>استيراد نسخة</span><span class="gold">↑</span></button>
-        <div class="krow"><span>آخر نسخة</span><span class="xs muted">${bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب")}</span></div>
+        <div class="krow"><span>آخر نسخة</span><span class="xs muted">${DB.user.lastBackup?bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب"):"مفيش نسخة لسه"}</span></div>
       </div>
       <div class="sec"><h2>مراجعة صوتية</h2></div>
       <div class="sheet">
@@ -1278,7 +1278,7 @@ async function runSelftest(){
   const t=async(name,fn)=>{ try{ const r=await fn(); out.push([r?"PASS":"FAIL",name]); }
     catch(e){ out.push(["ERR",name+"، "+e.message]); } paint(); };
   await t("التاب على الإجابة بيختار", async()=>{
-    location.hash="#/سؤال"; await tick();
+    location.hash="#/questions"; await tick();
     document.querySelector('[data-act="start"]').click(); await tick();
     document.querySelector('[data-conf="unsure"]').click(); await tick();
     document.querySelector('[data-opt="2"]').click(); await tick();
@@ -1326,29 +1326,30 @@ async function runSelftest(){
     const snap=exportJSON(); const before=DB.user.history.length;
     DB.user.history=[]; mergeInto(snap); const okk=DB.user.history.length===before; save(); return okk;
   });
-  await t("الNotes بتتSave", async()=>{
+  await t("الملاحظات بتتحفظ", async()=>{
     const n=DB.user.notes.length; addNote("اختبار","محتوى الاختبار",["اختبار"]);
     return DB.user.notes.length===n+1 && DB.user.notes[0].title==="اختبار";
   });
-  await t("البحث في جايدلاينs بيصفّي", async()=>{
+  await t("البحث في الجايدلاينز بيصفّي", async()=>{
     location.hash="#/guidelines?q=GOLD"; await tick();
     return document.querySelectorAll(".list .item").length===1;
   });
-  await t("البحث في الNotes بيصفّي", async()=>{
+  await t("البحث في الملاحظات بيصفّي", async()=>{
+    addNote("ABG interpretation","خطوات قراءة ABG",["ABG"]);
     location.hash="#/notes?q=ABG"; await tick();
     return document.querySelectorAll(".list .note").length===1;
   });
   await t("البيانات بتتخزن على الجهاز", async()=>{
     try{ return !!localStorage.getItem(KEY); }catch(e){ return false; }
   });
-  await t("كفايات: التقييم بيتSave وبيتصدّر", async()=>{
+  await t("المهارات: التقييم بيتحفظ وبيتصدّر", async()=>{
     const S=compState(); const id=COMP.domains[0].items[0].id;
     S[id]="done"; save();
     const raw=JSON.parse(localStorage.getItem(KEY));
     const okk = raw.user.comp && raw.user.comp[id]==="done" && JSON.parse(exportJSON()).user.comp[id]==="done";
     delete S[id]; save(); return okk;
   });
-  await t("New source بيتSave وبيتصدّر", async()=>{
+  await t("مصدر جديد بيتحفظ وبيتصدّر", async()=>{
     const n=(DB.user.sources||[]).length; addSource("كتاب أو فصل","مصدر اختبار","","");
     const okk=(DB.user.sources||[]).length===n+1 && !!JSON.parse(exportJSON()).user.sources;
     DB.user.sources.shift(); save(); return okk;
@@ -1358,11 +1359,11 @@ async function runSelftest(){
     const okk = o.indexOf("TEST-KEY-123")===-1 && JSON.parse(o).user.history.length>0;
     delete DB.user.ttsKey; save(); return okk;
   });
-  await t("اسم اللي أكّد البند بيتSave", async()=>{
+  await t("اسم اللي أكّد البند بيتحفظ", async()=>{
     DB.user.compBy=DB.user.compBy||{}; DB.user.compBy.aw1={by:"د. تجربة",date:"14-12-2026"}; save();
     const okk = !!JSON.parse(exportJSON()).user.compBy.aw1; delete DB.user.compBy.aw1; save(); return okk;
   });
-  await t("حالة جديدة بتتSave وبتظهر على الموضوع", async()=>{
+  await t("حالة جديدة بتتحفظ وبتظهر على الموضوع", async()=>{
     const tp=bank()[0].topic;
     addCase(tp, "14-12-2026", "درس Demo من الاختبار");
     const c=(DB.user.cases||[]).find(x=>x.point==="درس Demo من الاختبار");
@@ -1390,7 +1391,7 @@ async function runSelftest(){
     return okk;
   });
   await t("كارت الموضوع بيفتح صفحة الموضوع", async()=>{
-    location.hash="#/سؤال"; await tick();
+    location.hash="#/questions"; await tick();
     const card=document.querySelector("[data-topic]");
     if(!card) return false;
     const tp=card.dataset.topic;
@@ -1463,7 +1464,7 @@ function openSource(){
       <option>كتاب أو فصل</option><option>جايدلاين</option><option>ملف أسئلة</option>
       <option>لينك</option><option>ملاحظات</option>
     </select>
-    <input id="stitle" placeholder="Source name">
+    <input id="stitle" placeholder="اسم المصدر">
     <input id="smeta" placeholder="المؤلف أو الإصدار">
     <input id="slink" placeholder="Link (اختياري)">
     <button class="btn gold" data-act="savesource">حفظ المصدر</button>
@@ -1507,7 +1508,7 @@ const CALCS=[
     ...yesno("prev","Previous PE or DVT"),...yesno("hemo","Haemoptysis"),...yesno("ca","Active cancer")],
  run:v=>{ const sc=3*v.dvt+3*v.alt+1.5*v.hr+1.5*v.immob+1.5*v.prev+v.hemo+v.ca;
    return {val:sc,unit:"",label:sc>6?"High probability":sc>=2?"Intermediate probability":"Low probability",cls:sc>6?"r":sc>=2?"a":"g",
-   note:"مع الاحتمالية العالية ابدأ imaging مباشرة. الLow معناها D-dimer الأول."};}},
+   note:"مع الاحتمالية العالية ابدأ imaging مباشرة. لو الـ score واطي يبقى D-dimer الأول."};}},
 {g:"Respiratory",id:"geneva",name:"Geneva score",ar:"احتمالية الجلطة الرئوية (Geneva)",src:"Revised Geneva score",
  f:[{k:"age",l:"Age",u:"years",min:1,max:110},...yesno("prev","DVT أو PE قبل كده"),...yesno("surg","Surgery or fracture in a month"),...yesno("ca","Active cancer"),
     ...yesno("pain","Pain in one leg"),...yesno("hemo","Haemoptysis"),{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},...yesno("tender","Tenderness with unilateral swelling")],
@@ -1592,7 +1593,7 @@ const CALCS=[
     {k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900},{k:"bun",l:"Urea (BUN)",u:"mg/dL",min:2,max:200}],
  run:v=>{ const g=v.osm-(2*v.na+v.glu/18+v.bun/2.8);
    return {val:Math.round(g),unit:"mOsm/kg",label:g<10?"طبيعي":g<20?"Slightly raised":"High · فكر في سُمّية",cls:g<10?"g":g<20?"a":"r",
-   note:"الHigh معناه في مادة مش داخلة في الحساب زي alcohol أو ethylene glycol أو mannitol."};}},
+   note:"لو الـ score عالي يبقى في مادة مش داخلة في الحساب زي alcohol أو ethylene glycol أو mannitol."};}},
 {g:"Renal & electrolytes",id:"corrna",name:"Corrected sodium",ar:"الصوديوم المصحح للسكر",src:"Standard electrolyte correction",
  f:[{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},{k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900}],
  run:v=>{ const c=v.na+1.6*(v.glu-100)/100;
@@ -1614,7 +1615,7 @@ const CALCS=[
     {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
  run:v=>{ let c=((140-v.age)*v.wt)/(72*v.cr); if(v.sex===1) c*=0.85;
    return {val:Math.round(c),unit:"mL/min",label:c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure",cls:c>=60?"g":c>=30?"a":"r",
-   note:"ده اللي بيستخدم في Edit جرعات الأدوية، مش الـ eGFR."};}},
+   note:"ده اللي بيستخدم في تعديل جرعات الأدوية، مش الـ eGFR."};}},
 {g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول",src:"KDIGO AKI",
  f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:5000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},{k:"hrs",l:"Over hours",u:"hours",min:1,max:48}],
  run:v=>{ const r=v.vol/(v.wt*v.hrs);
@@ -1850,7 +1851,7 @@ function pickAudio(o){
   walk(o); return out;
 }
 async function synth(text){
-  const key=ttsKey(); if(!key) throw new Error("مفيش مفتاح Gemini محفوظ. ضيفه من Settings.");
+  const key=ttsKey(); if(!key) throw new Error("مفيش مفتاح Gemini محفوظ. ضيفه من الإعدادات.");
   const voice=(DB.user.ttsVoice||"Kore").trim();
   const h={"content-type":"application/json","x-goog-api-key":key};
   const body={model:TTS_MODEL,
@@ -1888,7 +1889,7 @@ function doExport(){
 /* ============================ render + events ============================ */
 let lastRoute=null;
 function render(){
-  route = (location.hash.replace(/^#/,"").split("?")[0] || "/سؤال");
+  route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
   params = new URLSearchParams((location.hash.split("?")[1]||""));
   if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
     if(!Q.session) startSession();
@@ -1896,8 +1897,8 @@ function render(){
     if(params.has("sel")) Q.session.chosen=+params.get("sel");
     if(params.get("done")==="1") Q.session.done=true;
   }
-  const v = views[route] || views["/سؤال"];
-  $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>Browser storage is full or blocked, so your changes are not saved. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
+  const v = views[route] || views["/questions"];
+  $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>مساحة المتصفح مليانة أو مقفولة، فتغييراتك مش بتتحفظ. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
   nav();
   if(route==="/calc" && params.get("id")){ const c=calcById(params.get("id")); if(c) calcRun(c); }
   const sameRoute = route===lastRoute;
@@ -1971,7 +1972,7 @@ document.addEventListener("click",e=>{
     case "next":
       if(Q.session.i+1 < Q.session.ids.length){ Q.session.i++; Q.session.chosen=null; Q.session.done=false;
         Q.session.conf=null; Q.session.reason=null; Q.session.gap=null; render(); }
-      else { Q.session=null; location.hash="#/سؤال"; toast("خلصت الجلسة · النتايج اتسجلت"); }
+      else { Q.session=null; location.hash="#/questions"; toast("خلصت الجلسة · النتايج اتسجلت"); }
       break;
     case "ctoggle": {
       const p=new URLSearchParams(params);
@@ -2038,7 +2039,7 @@ document.addEventListener("change",e=>{
   if(e.target.id!=="filein") return;
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ openادمجPreview(r.result); };
+  r.onload=()=>{ openMergePreview(r.result); };
   r.readAsText(f);
 });
 document.addEventListener("input",e=>{
@@ -2058,4 +2059,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+       </html>
