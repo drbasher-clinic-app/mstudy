@@ -341,186 +341,814 @@ const CONTENT = {
   ]
 };
 
-/* ============================ competency map (CoBaTrICE / FICM) ============================ */
+/* ============================ competency map (منهج الزمالة المصرية + اللوجبوك) ============================ */
 const COMP = {
-  note:"دي مرجع دولي مؤقت مش المنهج المصري: القائمة مبنية على CoBaTrICE، ولما توصل نسخة منهج الزمالة المصرية نستبدلها ببنوده.",
-  domains:[
-    {id:"airway", name:"Airway", ref:"CoBaTrICE 1.6 · 5.1 · 5.4", items:[
-      {id:"aw1", t:"تقييم الـ difficult airway قبل الـ intubation",
-       k:"علامات الـ difficult airway: التشريح والمرض، وعوامل الخطر في مريض الـ ICU، ومتى تختار مسار غير الـ intubation.",
-       d:"تقييم موثّق في الملف قبل كل تنبيب (intubation)، وخطة بديلة مكتوبة مع الفريق."},
-      {id:"aw2", t:"تأمين الـ definitive airway",
-       k:"دواعي الـ intubation، واختيار الدواء والجرعة، وتأكيد الموضع بالـ capnography، ومضاعفات الـ intubation.",
-       d:"تنبيب رغامي (intubation) مع تأكيد مزدوج للموضع، وتثبيت الأنبوب ومراجعة عمقه."},
-      {id:"aw3", t:"التعامل مع الـ difficult أو الـ failed airway",
-       k:"خطوات خطة الـ failed airway، وأدوات الإنقاذ، ومتى تلجأ للـ front-of-neck access.",
-       d:"تشغيل خطة الفشل بصوت مسموع مع الفريق، وتوزيع الأدوار قبل ما تحتاجها."},
-      {id:"aw4", t:"الـ extubation الآمن",
-       k:"معايير الجاهزية للـ extubation، وتقييم الـ cuff leak، وخطر الـ reintubation.",
-       d:"تعمل الـ extubation بخطة واضحة، وتراقب أول ساعة، وتجهّز خطة إعادة التنبيب."}
-    ]},
-    {id:"vent", name:"Mechanical ventilation", ref:"CoBaTrICE 3.8", items:[
-      {id:"vt1", t:"الإعدادات الأولية للـ mechanical ventilation",
-       k:"الفرق بين الـ volume control والـ pressure control، ووظيفة الـ PEEP والـ driving pressure.",
-       d:"تظبيط إعدادات البداية حسب الوزن المتوقع (predicted body weight) وحالة المريض، وتسجيلها في الملف."},
-      {id:"vt2", t:"الـ lung-protective ventilation في ARDS",
-       k:"هدف 6 مل/كجم من الوزن المتوقع (predicted body weight)، وحدود الـ plateau pressure، ودور الـ recruitment.",
-       d:"تطبيق إعدادات الحماية، وقياس الـ plateau كل شيفت، وتعديل الـ PEEP على النتيجة."},
-      {id:"vt3", t:"الـ prone position",
-       k:"دواعي الـ prone ومدته وموانعه ومخاطره.",
-       d:"تنفيذ جلسة prone كاملة بأمان مع الفريق، والوقاية من قُرح الضغط (pressure injuries)."},
-      {id:"vt4", t:"الـ weaning من الـ ventilator",
-       k:"معايير الـ spontaneous breathing trial، ومؤشرات فشل الـ weaning.",
-       d:"تشغيل SBT، وقرار الـ extubation أو استكمال الدعم."},
-      {id:"vt5", t:"الـ NIV والـ HFNO",
-       k:"دواعي وموانع الـ NIV، ومكان الـ high flow nasal oxygen.",
-       d:"تظبيط NIV أو HFNO، وتقييم الاستجابة في أول ساعة، وقرار التصعيد."},
-      {id:"vt6", t:"مضاعفات الـ ventilation والـ VAP",
-       k:"الـ barotrauma والـ volutrauma، ومكونات حزمة الوقاية من الـ VAP.",
-       d:"تنفيذ VAP bundle يوميًا، ورفع رأس السرير، وتقييم الحاجة للدعم كل يوم."}
-    ]},
-    {id:"haemo", name:"Haemodynamics", ref:"CoBaTrICE 3.3 · 4.4 · 2.9", items:[
-      {id:"hm1", t:"تصنيف الـ shock",
-       k:"الأنواع الأربعة وعلاماتها: distributive و hypovolaemic و cardiogenic و obstructive.",
-       d:"تصنيف حالة الـ shock سريريًا ومع الـ echo قبل ما تبدأ العلاج."},
-      {id:"hm2", t:"الـ invasive monitoring",
-       k:"قراءة الـ arterial line، وحدود الـ CVP، ودور الـ pulse contour والـ PA catheter.",
-       d:"تركيب خط شرياني (arterial line) وقراءة الاتجاهات بدل الرقم الواحد."},
-      {id:"hm3", t:"السوائل والـ fluid responsiveness",
-       k:"أنواع الـ fluids، ومتى تكون ضارة، واختبار الـ fluid responsiveness.",
-       d:"تحدي سوائل (fluid challenge) بمقدار محدد وقياس الاستجابة قبل التكرار."},
-      {id:"hm4", t:"الـ vasopressors والـ inotropes",
-       k:"الـ noradrenaline كخط أول، والجرعات، ومتى تضيف vasopressin أو dobutamine.",
-       d:"تشغيل مضخة الـ vasopressor وEditها حسب الهدف، مع متابعة الـ perfusion في الأطراف."}
-    ]},
-    {id:"sepsis", name:"Sepsis", ref:"CoBaTrICE 3.9 · 2.5", items:[
-      {id:"sp1", t:"التعرف المبكر على الـ sepsis",
-       k:"علامات الـ sepsis، وقيمة الـ lactate، وأدوات الـ early warning.",
-       d:"تشغيل حزمة الإنتان (sepsis bundle) في أول ساعة، وتسجيل أوقات كل خطوة."},
-      {id:"sp2", t:"الـ antibiotics والـ cultures",
-       k:"مبدأ الـ antibiotic stewardship، ومتى تأخذ الـ cultures قبل الجرعة.",
-       d:"سحب المزارع (cultures) واختيار المضاد التجريبي (empirical antibiotic) حسب المصدر المحتمل."},
-      {id:"sp3", t:"الـ source control",
-       k:"الحالات اللي محتاجة تدخل جراحي أو drainage فوري.",
-       d:"تنسيق مع الجراحة أو الـ interventional radiology وتوثيق الوقت."},
-      {id:"sp4", t:"الـ septic shock المستمر",
-       k:"التصعيد بعد السوائل، ودور الـ steroids، ومراقبة الـ perfusion.",
-       d:"تصعيد الدعم بشكل منظم مع إعادة تقييم كل ساعة."}
-    ]},
-    {id:"renal", name:"AKI / CRRT", ref:"CoBaTrICE 3.4 · 4.7", items:[
-      {id:"rn1", t:"تشخيص الـ AKI ومرحلتها",
-       k:"معايير الـ KDIGO، وتقسيم السبب: pre-renal و renal و post-renal.",
-       d:"تقييم السبب ووقف الـ nephrotoxic drugs قبل أي قرار."},
-      {id:"rn2", t:"دواعي الـ RRT العاجلة",
-       k:"الدواعي العاجلة: الـ refractory acidosis، والـ hyperkalaemia، وحالات الـ poisoning، والـ fluid overload.",
-       d:"اتخاذ قرار البدء بالتنسيق مع الـ nephrology وتوثيق السبب."},
-      {id:"rn3", t:"تشغيل الـ CRRT",
-       k:"مبادئ الـ haemofiltration والـ haemodialysis، وبناء الـ prescription، والـ anticoagulation.",
-       d:"تشغيل جلسة CRRT تحت إشراف، ومتابعة الضغط والـ filters."},
-      {id:"rn4", t:"مضاعفات الـ CRRT وEdit الـ prescription",
-       k:"اختلال الـ electrolytes والـ acid-base، وتجلط الـ filter، والـ hypophosphataemia.",
-       d:"تعديل الـ prescription والـ fluids حسب النتائج اليومية."}
-    ]},
-    {id:"neuro", name:"Neuro-critical care", ref:"CoBaTrICE 5", items:[
-      {id:"nr1", t:"تقييم الـ conscious level",
-       k:"الـ GCS، وفحص الـ pupils، وردود الـ brainstem.",
-       d:"تقييم موثّق كل ساعة مع مقارنة بالتقييم اللي قبله."},
-      {id:"nr2", t:"الـ neuroprotection",
-       k:"أهداف الـ CPP والـ ICP، ودور الـ sedation والـ PaCO2 والـ temperature والـ sodium.",
-       d:"تطبيق حزمة الـ neuroprotection وتفادي الـ hypotension."},
-      {id:"nr3", t:"الـ ICP monitoring",
-       k:"دواعي المراقبة، وأساسيات إدارة الـ EVD، وخطر الـ infection.",
-       d:"مشاركة في إدارة EVD أو drain تحت إشراف."},
-      {id:"nr4", t:"الـ status epilepticus",
-       k:"خطوات العلاج المتتابعة، ومتى تحتاج الـ sedation والـ intubation.",
-       d:"إدارة الحالة بالخطوات الصحيحة وتوقيت كل خطوة."},
-      {id:"nr5", t:"تشخيص موت الدماغ بمعايير عصبية (brain death)",
-       k:"الشروط المسبقة (prerequisites) والاختبارات واختبار انقطاع النفس.",
-       d:"مشاركة في إجراء التشخيص وتوثيقه حسب البروتوكول."}
-    ]},
-    {id:"trauma", name:"Trauma", ref:"CoBaTrICE 1.5 · 1.6", items:[
-      {id:"tr1", t:"الـ primary survey",
-       k:"تسلسل الـ ABCDE وأولويات كل خطوة.",
-       d:"قيادة أو مشاركة التقييم الأولي (primary survey) كامل في دقايق."},
-      {id:"tr2", t:"الـ E-FAST",
-       k:"النوافذ الأربعة (windows)، والنتائج اللي بتغيّر القرار.",
-       d:"تنفيذ E-FAST وقراءة النتيجة في سياق المريض."},
-      {id:"tr3", t:"الـ major haemorrhage",
-       k:"بروتوكول الـ massive transfusion، والـ tranexamic acid، ومبدأ الـ damage control.",
-       d:"تشغيل بروتوكول نقل الدم الكبير (MTP) مع بنك الدم والفريق."},
-      {id:"tr4", t:"الـ burns",
-       k:"إصابة المجرى الهوائي (airway) والتسمم بالـ carbon monoxide، وحساب السوائل.",
-       d:"تقييم الـ burn وحساب السوائل ومراقبة الـ airway."}
-    ]},
-    {id:"tox", name:"Toxicology", ref:"CoBaTrICE 3.10", items:[
-      {id:"tx1", t:"تقييم الـ poisoned patient",
-       k:"الـ toxidromes وتوقيت ظهور الأعراض.",
-       d:"تاريخ دقيق للمادة والكمية والوقت مع فحص كامل."},
-      {id:"tx2", t:"الـ toxic alcohols",
-       k:"الـ methanol والـ ethylene glycol، والـ osmolar gap، وخطة العلاج.",
-       d:"إعطاء الـ antidote المناسب والتنسيق للـ dialysis."},
-      {id:"tx3", t:"الـ common antidotes",
-       k:"paracetamol و opioids و benzodiazepines و organophosphates.",
-       d:"إعطاء الـ antidote الصح بالجرعة والتوقيت."},
-      {id:"tx4", t:"الـ dialysis-able toxins",
-       k:"أي السموم تستفيد من الـ RRT ومتى.",
-       d:"قرار الـ dialysis بالتنسيق مع الـ nephrology والـ toxicology."}
-    ]},
-    {id:"proc", name:"Procedures", ref:"CoBaTrICE 5", items:[
-      {id:"pc1", t:"الـ central venous access",
-       k:"المواضع والمخاطر، والـ coagulopathy اللي تمنع.",
-       d:"تركيب CVC بالـ ultrasound وتأكيد الموضع."},
-      {id:"pc2", t:"الـ arterial line",
-       k:"الدواعي والمضاعفات واختبار Allen.",
-       d:"تركيب خط شرياني (arterial line) وقراءة الـ waveform."},
-      {id:"pc3", t:"الـ chest drain والـ thoracocentesis",
-       k:"الدواعي والموانع وخطر حدوث الـ pneumothorax.",
-       d:"تنفيذ thoracocentesis أو مساعدة في تركيب chest drain."},
-      {id:"pc4", t:"الـ lumbar puncture والـ EVD",
-       k:"الدواعي والموانع وخطر الـ herniation.",
-       d:"تنفيذ lumbar puncture أو المشاركة في EVD."},
-      {id:"pc5", t:"الـ NG tube والـ enteral feeding",
-       k:"تركيب الـ NG tube، وموانع الـ enteral feeding، وخطر الـ aspiration.",
-       d:"تركيب NG وتأكيد الموضع وبدء التغذية بأمان."},
-      {id:"pc6", t:"الـ tracheostomy",
-       k:"الدواعي والتوقيت، والفرق بين الـ surgical والـ percutaneous.",
-       d:"المشاركة في الإجراء والرعاية بعد الـ stoma."}
-    ]},
-    {id:"pocus", name:"POCUS / echo", ref:"CoBaTrICE 2.3", items:[
-      {id:"pu1", t:"الـ transthoracic echo",
-       k:"النوافذ الأساسية (windows)، وتقييم وظيفة البطينين، والـ tamponade.",
-       d:"الحصول على الـ windows الأساسية وتقييم الوظيفة والانصباب."},
-      {id:"pu2", t:"الـ lung ultrasound",
-       k:"الـ A lines والـ B lines، والـ effusion، والـ consolidation، والـ pneumothorax.",
-       d:"فحص الرئة وقراءة النتيجة في مريض الـ hypoxaemia."},
-      {id:"pu3", t:"الـ abdominal ultrasound",
-       k:"السائل الحر (free fluid)، والـ hydronephrosis، وحجم المثانة.",
-       d:"تقييم السائل الحر والكلى والمثانة قبل القرار."},
-      {id:"pu4", t:"الـ vascular ultrasound",
-       k:"تشخيص الـ DVT والمساعدة في الـ vascular access.",
-       d:"استخدام الـ ultrasound لتوجيه القسطرة وتقييم الأوعية."},
-      {id:"pu5", t:"تجميع الصورة في الـ shock",
-       k:"ربط نتائج القلب والرئة والأوعية بنوع الـ shock.",
-       d:"قرار علاجي مبني على الـ POCUS مع الفحص السريري."}
-    ]},
-    {id:"human", name:"End of life / family communication", ref:"CoBaTrICE 8 · 12.1-12.3", items:[
-      {id:"hu1", t:"الـ family meeting",
-       k:"بنية الـ family meeting، والتحضير، واللغة اللي تتفهم.",
-       d:"قيادة محادثة صعبة مع أسرة مريض حرج وتوثيقها."},
-      {id:"hu2", t:"الـ withholding والـ withdrawal of life-sustaining treatment",
-       k:"الفرق بين القرارين، والأساس الأخلاقي والقانوني، واحترام الدين.",
-       d:"المشاركة في قرار موثّق مع الفريق والأسرة."},
-      {id:"hu3", t:"الـ palliative care في الـ ICU",
-       k:"التحكم في الـ pain والـ dyspnoea والأعراض في آخر الحياة.",
-       d:"خطة أعراض واضحة ومتابعتها."},
-      {id:"hu4", t:"الـ organ donation",
-       k:"تشخيص الوفاة، ومتى ينبّه فريق الـ donation، والـ physiological support.",
-       d:"تنبيه الفريق في الوقت الصح وتوثيق المحادثة."},
-      {id:"hu5", t:"الـ handover والـ documentation",
-       k:"بنية تسليم منظمة، وأهم المعلومات اللي بتتوه.",
-       d:"تسليم شيفت منظم وموثّق بدون فقدان معلومة."}
-    ]}
-  ]
+ "note": "البنود دي منقولة بنصها من منهج الزمالة المصرية للعناية المركزة (2020-2021) ومن اللوجبوك. مفيش بنود مكتوبة من عندنا.",
+ "domains": [
+  {
+   "id": "icm-d1",
+   "name": "Resuscitation and initial management of the acutely ill patient",
+   "ar": "الإنعاش والتعامل مع المريض الحرج",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-1_1",
+     "code": "1.1",
+     "t": "Adopts a structured and timely approach to the recognition, assessment and stabilization of the acutely ill patient with disordered physiology"
+    },
+    {
+     "id": "icm-1_2",
+     "code": "1.2",
+     "t": "Manages cardiopulmonary resuscitation"
+    },
+    {
+     "id": "icm-1_3",
+     "code": "1.3",
+     "t": "Manages the patient post resuscitation"
+    },
+    {
+     "id": "icm-1_4",
+     "code": "1.4",
+     "t": "Triages and prioritizes patients appropriately, including timely admission to ICU"
+    },
+    {
+     "id": "icm-1_5",
+     "code": "1.5",
+     "t": "Assesses and provides initial management of the trauma patient"
+    },
+    {
+     "id": "icm-1_6",
+     "code": "1.6",
+     "t": "Assesses and provides initial management of the patient with burns"
+    },
+    {
+     "id": "icm-1_7",
+     "code": "1.7",
+     "t": "Describes the management of mass casualties"
+    }
+   ]
+  },
+  {
+   "id": "icm-d2",
+   "name": "Diagnosis, Assessment, Investigation, Monitoring and Data Interpretation",
+   "ar": "التشخيص والفحوصات والمتابعة",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-2_1",
+     "code": "2.1",
+     "t": "Obtains a history and performs and accurate clinical examination"
+    },
+    {
+     "id": "icm-2_2",
+     "code": "2.2",
+     "t": "Undertakes timely and appropriate investigations"
+    },
+    {
+     "id": "icm-2_3",
+     "code": "2.3",
+     "t": "Performs electrocardiography (ECG / EKG) and interprets the results"
+    },
+    {
+     "id": "icm-2_4",
+     "code": "2.4",
+     "t": "Obtains appropriate microbiological samples and interprets results"
+    },
+    {
+     "id": "icm-2_5",
+     "code": "2.5",
+     "t": "Obtains and interprets the results from blood gas samples"
+    },
+    {
+     "id": "icm-2_6",
+     "code": "2.6",
+     "t": "Interprets imaging studies"
+    },
+    {
+     "id": "icm-2_7",
+     "code": "2.7",
+     "t": "Monitors and responds to trends in physiological variables"
+    },
+    {
+     "id": "icm-2_8",
+     "code": "2.8",
+     "t": "Integrates clinical findings with laboratory investigations to form a differential diagnosis"
+    }
+   ]
+  },
+  {
+   "id": "icm-d3",
+   "name": "Disease Management",
+   "ar": "إدارة الأمراض",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-3_1",
+     "code": "3.1",
+     "t": "Manages the care of the critically ill patient with specific acute mental conditions"
+    },
+    {
+     "id": "icm-3_2",
+     "code": "3.2",
+     "t": "Identifies the implications of chronic and co-morbid disease in the acutely ill patient"
+    },
+    {
+     "id": "icm-3_3",
+     "code": "3.3",
+     "t": "Recognizes and manages the patient with circulatory failure"
+    },
+    {
+     "id": "icm-3_4",
+     "code": "3.4",
+     "t": "Recognizes and manages the patient with, or at risk of, acute kidney injury"
+    },
+    {
+     "id": "icm-3_5",
+     "code": "3.5",
+     "t": "Recognizes and manages the patient with, or at risk of, acute liver failure"
+    },
+    {
+     "id": "icm-3_6",
+     "code": "3.6",
+     "t": "Recognizes and manages the patient with neurological impairment"
+    },
+    {
+     "id": "icm-3_7",
+     "code": "3.7",
+     "t": "Recognizes and manages the patient with acute gastrointestinal failure"
+    },
+    {
+     "id": "icm-3_8",
+     "code": "3.8",
+     "t": "Recognizes and manages the patient with acute lung injury syndromes (ALI / ARDS)"
+    },
+    {
+     "id": "icm-3_9",
+     "code": "3.9",
+     "t": "Recognizes and manages the septic patient"
+    },
+    {
+     "id": "icm-3_10",
+     "code": "3.10",
+     "t": "Recognizes and manages the patient following intoxication with drugs or environmental toxins"
+    },
+    {
+     "id": "icm-3_11",
+     "code": "3.11",
+     "t": "Recognizes life- threatening maternal peripartum complications and manages care under"
+    }
+   ]
+  },
+  {
+   "id": "icm-d4",
+   "name": "Therapeutic interventions / Organ support in single or multiple organ failure",
+   "ar": "العلاج ودعم الأعضاء",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-4_1",
+     "code": "4.1",
+     "t": "Prescribes drugs and therapies safely"
+    },
+    {
+     "id": "icm-4_2",
+     "code": "4.2",
+     "t": "Manages antimicrobial drug therapy"
+    },
+    {
+     "id": "icm-4_3",
+     "code": "4.3",
+     "t": "Administers blood and blood products safely"
+    },
+    {
+     "id": "icm-4_4",
+     "code": "4.4",
+     "t": "Uses fluids and vasoactive / inotropic drugs to support the circulation"
+    },
+    {
+     "id": "icm-4_5",
+     "code": "4.5",
+     "t": "Describes the uses of mechanical assist devices to support the circulation"
+    },
+    {
+     "id": "icm-4_6",
+     "code": "4.6",
+     "t": "Initiates, manages, and weans patients from invasive and non-invasive ventilatory support"
+    },
+    {
+     "id": "icm-4_7",
+     "code": "4.7",
+     "t": "Initiates, manages and weans patients from renal replacement therapy"
+    },
+    {
+     "id": "icm-4_8",
+     "code": "4.8",
+     "t": "Recognizes and manages electrolyte, glucose and acid- base disturbances"
+    },
+    {
+     "id": "icm-4_9",
+     "code": "4.9",
+     "t": "Co-ordinates and provides nutritional assessment and support"
+    }
+   ]
+  },
+  {
+   "id": "icm-d5",
+   "name": "Procedures",
+   "ar": "الإجراءات العملية",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-5_1",
+     "code": "5.1",
+     "t": "Administers oxygen using a variety of administration devices"
+    },
+    {
+     "id": "icm-5_2",
+     "code": "5.2",
+     "t": "Performs emergency airway management"
+    },
+    {
+     "id": "icm-5_3",
+     "code": "5.3",
+     "t": "Performs difficult and failed airway management according to local protocols"
+    },
+    {
+     "id": "icm-5_4",
+     "code": "5.4",
+     "t": "Performs endotracheal suction"
+    },
+    {
+     "id": "icm-5_5",
+     "code": "5.5",
+     "t": "Performs fibreoptic Bronchoscopy and BAL in the intubated patient under supervision"
+    },
+    {
+     "id": "icm-5_6",
+     "code": "5.6",
+     "t": "Performs percutaneous tracheostomy"
+    },
+    {
+     "id": "icm-5_7",
+     "code": "5.7",
+     "t": "Performs chest drain insertion"
+    },
+    {
+     "id": "icm-5_8",
+     "code": "5.8",
+     "t": "Performs arterial catheterization"
+    },
+    {
+     "id": "icm-5_9",
+     "code": "5.9",
+     "t": "Performs ultrasound techniques for vascular localization"
+    },
+    {
+     "id": "icm-5_10",
+     "code": "5.10",
+     "t": "Performs central venous catheterization"
+    },
+    {
+     "id": "icm-5_11",
+     "code": "5.11",
+     "t": "Performs defibrillation and cardio version"
+    },
+    {
+     "id": "icm-5_12",
+     "code": "5.12",
+     "t": "Performs Transthoracic cardiac pacing describes transvenous"
+    },
+    {
+     "id": "icm-5_13",
+     "code": "5.13",
+     "t": "Describes how to perform pericardiocenthesis"
+    },
+    {
+     "id": "icm-5_14",
+     "code": "5.14",
+     "t": "Demonstrates a method for measuring cardiac output and derived hemodynamic variables"
+    },
+    {
+     "id": "icm-5_15",
+     "code": "5.15",
+     "t": "Performs lumbar puncture (intradural / 'spinal') under supervision"
+    },
+    {
+     "id": "icm-5_16",
+     "code": "5.16",
+     "t": "Manages the administration of analgesia via an epidural catheter"
+    },
+    {
+     "id": "icm-5_17",
+     "code": "5.17",
+     "t": "Performs abdominal paracentesis"
+    },
+    {
+     "id": "icm-5_18",
+     "code": "5.18",
+     "t": "Describes Sengstaken tube (or equivalent) placement"
+    },
+    {
+     "id": "icm-5_19",
+     "code": "5.19",
+     "t": "Performs Nasogastric tube placement in the intubated patient"
+    },
+    {
+     "id": "icm-5_20",
+     "code": "5.20",
+     "t": "Performs urinary catheterization"
+    }
+   ]
+  },
+  {
+   "id": "icm-d6",
+   "name": "Perioperative Care",
+   "ar": "الرعاية حول الجراحة",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-6_1",
+     "code": "6.1",
+     "t": "Manages the pre- and post-operative care of the high risk surgical patient"
+    },
+    {
+     "id": "icm-6_2",
+     "code": "6.2",
+     "t": "Manages the care of the patient following cardiac surgery under supervision"
+    },
+    {
+     "id": "icm-6_3",
+     "code": "6.3",
+     "t": "Manages the care of the patient following craniotomy under supervision"
+    },
+    {
+     "id": "icm-6_4",
+     "code": "6.4",
+     "t": "Manages the care of the patient following solid organ transplantation under supervision"
+    },
+    {
+     "id": "icm-6_5",
+     "code": "6.5",
+     "t": "Manages the pre- and post-operative care of the trauma patient under supervision"
+    }
+   ]
+  },
+  {
+   "id": "icm-d7",
+   "name": "Core anesthesia",
+   "ar": "أساسيات التخدير",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-7_1",
+     "code": "7.1",
+     "t": "Preoperative Assessment"
+    },
+    {
+     "id": "icm-7_2",
+     "code": "7.2",
+     "t": "Premedication"
+    },
+    {
+     "id": "icm-7_3",
+     "code": "7.3",
+     "t": "Induction of general anesthesia"
+    },
+    {
+     "id": "icm-7_4",
+     "code": "7.4",
+     "t": "Intra-operative care"
+    },
+    {
+     "id": "icm-7_5",
+     "code": "7.5",
+     "t": "Introduction to anesthesia for emergency surgery"
+    }
+   ]
+  },
+  {
+   "id": "icm-d8",
+   "name": "Comfort and Recovery",
+   "ar": "الراحة والتعافي",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-7_1",
+     "code": "7.1",
+     "t": "Identifies and attempts to minimise the physical and psychosocial consequences of critical illness for patients and families"
+    },
+    {
+     "id": "icm-7_2",
+     "code": "7.2",
+     "t": "Manages the assessment, prevention and treatment of pain and delirium"
+    },
+    {
+     "id": "icm-7_3",
+     "code": "7.3",
+     "t": "Manages sedation and neuromuscular blockade"
+    },
+    {
+     "id": "icm-7_4",
+     "code": "7.4",
+     "t": "Communicates the continuing care requirements, including rehabilitation, of patients at ICU discharge to health care professionals, patients and relatives"
+    },
+    {
+     "id": "icm-7_5",
+     "code": "7.5",
+     "t": "Manages the safe and timely discharge of patients from the ICU"
+    }
+   ]
+  },
+  {
+   "id": "icm-d9",
+   "name": "End of life care",
+   "ar": "رعاية نهاية الحياة",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-8_1",
+     "code": "8.1",
+     "t": "Manages the process of withholding or withdrawing treatment with the multidisciplinary team"
+    },
+    {
+     "id": "icm-8_2",
+     "code": "8.2",
+     "t": "Discusses end of life care with patients and their families / surrogates"
+    },
+    {
+     "id": "icm-8_3",
+     "code": "8.3",
+     "t": "Manages palliative care of the critically ill patient"
+    },
+    {
+     "id": "icm-8_4",
+     "code": "8.4",
+     "t": "Performs brain-stem death testing"
+    },
+    {
+     "id": "icm-8_5",
+     "code": "8.5",
+     "t": "Manages the physiological support of the organ donor"
+    },
+    {
+     "id": "icm-8_6",
+     "code": "8.6",
+     "t": "Manages donation following cardiac death"
+    }
+   ]
+  },
+  {
+   "id": "icm-d10",
+   "name": "Transport",
+   "ar": "النقل",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-9_1",
+     "code": "9.1",
+     "t": "Undertakes transport of the mechanically ventilated critically ill patient outside the ICU"
+    }
+   ]
+  },
+  {
+   "id": "icm-d11",
+   "name": "Patient safety and health systems management",
+   "ar": "أمان المريض وإدارة النظم",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-10_1",
+     "code": "10.1",
+     "t": "Leads a daily multidisciplinary ward round"
+    },
+    {
+     "id": "icm-10_2",
+     "code": "10.2",
+     "t": "Complies with local infection control measures"
+    },
+    {
+     "id": "icm-10_3",
+     "code": "10.3",
+     "t": "Identifies environmental hazards and promotes safety for patients and staff"
+    },
+    {
+     "id": "icm-10_4",
+     "code": "10.4",
+     "t": "Identifies and minimizes risk of critical incidents and adverse events, including complications of critical illness"
+    },
+    {
+     "id": "icm-10_5",
+     "code": "10.5",
+     "t": "Organizes a case conference"
+    },
+    {
+     "id": "icm-10_6",
+     "code": "10.6",
+     "t": "Critically appraises and applies guidelines, protocols and care bundles"
+    },
+    {
+     "id": "icm-10_7",
+     "code": "10.7",
+     "t": "Describes commonly used scoring systems for assessment of severity of illness, case mix and workload"
+    },
+    {
+     "id": "icm-10_8",
+     "code": "10.8",
+     "t": "Demonstrates an understanding of the managerial and administrative responsibilities of the ICM specialist"
+    }
+   ]
+  },
+  {
+   "id": "icm-d12",
+   "name": "Professionalism",
+   "ar": "المهنية",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · Blueprint ص 146-153",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-11_1",
+     "code": "11.1",
+     "t": "Communicates effectively with patients and relatives"
+    },
+    {
+     "id": "icm-11_2",
+     "code": "11.2",
+     "t": "Communicates effectively with members of the health care team"
+    },
+    {
+     "id": "icm-11_3",
+     "code": "11.3",
+     "t": "Maintains accurate and legible records / documentation"
+    },
+    {
+     "id": "icm-11_4",
+     "code": "11.4",
+     "t": "Involves patients (or their surrogates if applicable) in decisions about care and treatment"
+    },
+    {
+     "id": "icm-11_5",
+     "code": "11.5",
+     "t": "Demonstrates respect of cultural and religious beliefs and an awareness of their impact on decision making"
+    },
+    {
+     "id": "icm-11_6",
+     "code": "11.6",
+     "t": "Respects privacy, dignity, confidentiality and legal constraints on the use of patient data"
+    },
+    {
+     "id": "icm-11_7",
+     "code": "11.7",
+     "t": "Collaborates and consults; promotes team-working"
+    },
+    {
+     "id": "icm-11_8",
+     "code": "11.8",
+     "t": "Ensures continuity of care through effective hand-over of clinical information"
+    },
+    {
+     "id": "icm-11_9",
+     "code": "11.9",
+     "t": "Supports clinical staff outside the ICU to enable the delivery of effective care"
+    },
+    {
+     "id": "icm-11_10",
+     "code": "11.10",
+     "t": "Appropriately supervises"
+    },
+    {
+     "id": "icm-11_11",
+     "code": "11.11",
+     "t": "Takes responsibility for safe patient care"
+    },
+    {
+     "id": "icm-11_12",
+     "code": "11.12",
+     "t": "Formulates clinical decisions with respect for ethical and legal principles"
+    },
+    {
+     "id": "icm-11_13",
+     "code": "11.13",
+     "t": "Seeks learning opportunities and integrates new knowledge into clinical practice"
+    },
+    {
+     "id": "icm-11_14",
+     "code": "11.14",
+     "t": "Participates in multidisciplinary teaching"
+    },
+    {
+     "id": "icm-11_5",
+     "code": "11.5",
+     "t": "Participates in quality improvement under supervision"
+    }
+   ]
+  },
+  {
+   "id": "icm-y12",
+   "name": "Y1 & Y2 procedures and skills",
+   "ar": "إجراءات السنتين الأولى والتانية",
+   "ref": "منهج الزمالة المصرية للعناية المركزة 2020-2021 · ص 33",
+   "src": "منهج الزمالة 2020-2021",
+   "items": [
+    {
+     "id": "icm-y12-1",
+     "code": "Y1-2.1",
+     "t": "Arterial puncture for ABG"
+    },
+    {
+     "id": "icm-y12-2",
+     "code": "Y1-2.2",
+     "t": "Thoracocentesis"
+    },
+    {
+     "id": "icm-y12-3",
+     "code": "Y1-2.3",
+     "t": "Abdominocentesis"
+    },
+    {
+     "id": "icm-y12-4",
+     "code": "Y1-2.4",
+     "t": "Pericardiocentesis"
+    },
+    {
+     "id": "icm-y12-5",
+     "code": "Y1-2.5",
+     "t": "NGT settlement"
+    },
+    {
+     "id": "icm-y12-6",
+     "code": "Y1-2.6",
+     "t": "Urethral catheter settlement"
+    }
+   ]
+  },
+  {
+   "id": "log-proc",
+   "name": "Logbook · Clinical skills and technical procedures",
+   "ar": "اللوجبوك · المهارات والإجراءات",
+   "ref": "لوجبوك العناية المركزة · Y3 (قسم 9) و Y4-Y5 (قسم 9)",
+   "src": "اللوجبوك",
+   "items": [
+    {
+     "id": "log-proc-A",
+     "code": "A",
+     "t": "Central venous line placement",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-B",
+     "code": "B",
+     "t": "Endotracheal Intubation",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-C",
+     "code": "C",
+     "t": "Arterial line placement",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-D",
+     "code": "D",
+     "t": "Mechanical ventilation",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-E",
+     "code": "E",
+     "t": "Intercostal tube Insertion",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-F",
+     "code": "F",
+     "t": "Abdominocentesis",
+     "src": "Y4-Y5"
+    },
+    {
+     "id": "log-proc-G",
+     "code": "G",
+     "t": "Thoracocentesis and Pericardiocentesis",
+     "src": "Y4-Y5"
+    },
+    {
+     "id": "log-proc-H",
+     "code": "H",
+     "t": "Tracheotomy",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-I",
+     "code": "I",
+     "t": "Cardiac pacing",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-J",
+     "code": "J",
+     "t": "Venous cut down",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-K",
+     "code": "K",
+     "t": "Pulmonary artery catheter",
+     "src": "Y3 · Y4-Y5"
+    },
+    {
+     "id": "log-proc-L",
+     "code": "L",
+     "t": "Abdominal lavage",
+     "src": "Y4-Y5"
+    },
+    {
+     "id": "log-proc-M",
+     "code": "M",
+     "t": "FAST",
+     "src": "Y4-Y5"
+    }
+   ]
+  },
+  {
+   "id": "log-assess",
+   "name": "Logbook · Final assessment by the trainer",
+   "ar": "اللوجبوك · التقييم النهائي مع المدرب",
+   "ref": "لوجبوك العناية المركزة · Y3 (قسم 12) و Y4-Y5 (قسم 11)",
+   "src": "اللوجبوك",
+   "items": [
+    {
+     "id": "log-assess-1",
+     "code": "1",
+     "t": "Physician patient relationship"
+    },
+    {
+     "id": "log-assess-2",
+     "code": "2",
+     "t": "Team relationship"
+    },
+    {
+     "id": "log-assess-3",
+     "code": "3",
+     "t": "Sense of responsibility"
+    },
+    {
+     "id": "log-assess-4",
+     "code": "4",
+     "t": "Discipline, punctuality & reliability"
+    },
+    {
+     "id": "log-assess-5",
+     "code": "5",
+     "t": "Attendance"
+    },
+    {
+     "id": "log-assess-6",
+     "code": "6",
+     "t": "Supervisory skill & self assessment"
+    },
+    {
+     "id": "log-assess-7",
+     "code": "7",
+     "t": "Performance"
+    },
+    {
+     "id": "log-assess-8",
+     "code": "8",
+     "t": "General assessment"
+    },
+    {
+     "id": "log-assess-9",
+     "code": "9",
+     "t": "Theoretical course attendance"
+    },
+    {
+     "id": "log-assess-10",
+     "code": "10",
+     "t": "Scientific meetings"
+    },
+    {
+     "id": "log-assess-11",
+     "code": "11",
+     "t": "Clinical presentations"
+    },
+    {
+     "id": "log-assess-12",
+     "code": "12",
+     "t": "Clinical skills"
+    }
+   ]
+  }
+ ]
 };
 
 /* ============================ courses (grounded, with accrediting body) ============================ */
@@ -751,7 +1379,7 @@ function courseBlock(f){
   if(!rows) return "";
   const done=COURSES.filter(c=>S[c.id]==="done").length;
   return `<div class="cd" style="margin-top:14px">
-    <div class="nm" style="padding:12px 13px"><b>الدورات والشهادات</b><span>${COURSES.length} دورات · خلصت ${done}</span></div>
+    <div class="nm" style="padding:12px 13px"><b>دورات وشهادات إضافية (اختيارية)</b><span>${COURSES.length} دورات · خلصت ${done}</span></div>
     ${rows}
   </div>`;
 }
@@ -1106,6 +1734,7 @@ const views = {
         <div class="row" style="gap:8px;margin-top:10px">
           <button class="btn gold" data-act="savetts" style="flex:1">حفظ</button>
           <button class="btn ghost" data-act="testtts" style="flex:1">اختبر الصوت</button>
+          <button class="btn ghost" data-act="ttsdiag" style="flex:1">تشخيص Gemini</button>
         </div>
         <div class="xs muted" id="ttsout" style="margin-top:9px;line-height:1.7"></div>
       </div>
@@ -1172,9 +1801,9 @@ const views = {
         const st=S[it.id]||"new";
         const cb=(DB.user.compBy||{})[it.id];
         return `<div class="ci">
-          <div class="ttl">${bi(it.t)}</div>
-          <div class="lbl"><s>تعرفه</s><span>${bi(it.k)}</span></div>
-          <div class="lbl"><s>Do</s><span>${bi(it.d)}</span></div>
+          <div class="ttl">${it.code?`<span class="ltr" style="color:var(--gold);font-size:12px;margin-inline-end:6px">${esc(it.code)}</span>`:""}<span dir="ltr" style="display:inline">${esc(it.t)}</span></div>
+          ${it.k?`<div class="lbl"><s>تعرفه</s><span>${bi(it.k)}</span></div>`:""}
+          ${it.d?`<div class="lbl"><s>Do</s><span>${bi(it.d)}</span></div>`:""}
           <div class="st">
             <button data-comp="${it.id}:new" class="${st==="new"?"on s0":""}">جديد</button>
             <button data-comp="${it.id}:study" class="${st==="study"?"on s2":""}">بذاكر</button>
@@ -1184,24 +1813,26 @@ const views = {
         </div>`;}).join("");
       return `<div class="cd">
         <button data-act="ctoggle" data-id="${d.id}">
-          <div class="nm"><b>${bi(d.name)}</b><span>${d.items.length} بنود</span></div>
+          <div class="nm"><b style="display:block">${esc(d.ar||d.name)}</b>
+            <span dir="ltr" style="display:block;font-size:11.5px;opacity:.75;margin-top:2px;text-align:start">${esc(d.name)}</span>
+            <span style="display:block;margin-top:4px">${d.items.length} بنود</span></div>
           <div class="pg"><i><b style="width:${Math.round(dd*100/d.items.length)}%"></b></i><em>${dd}/${d.items.length}</em></div>
         </button>
-        ${op?body+`<div class="src" style="margin:0;padding:8px 13px 11px;background:#0C1926">المصدر: <span class="ltr">${esc(d.ref)}</span></div>`:""}
+        ${op?body+`<div class="src" style="margin:0;padding:8px 13px 11px;background:#0C1926">المصدر: ${esc(d.ref)}</div>`:""}
       </div>`;
     }).join("");
     return header()+`
-      <h1 class="h1">المهارات المطلوبة في العناية المركزة</h1>
+      <h1 class="h1">مهارات الزمالة المصرية</h1>
       <a class="addbtn" href="#/calc" style="text-decoration:none">حاسبات ومعادلات · ${CALCS.length} حاسبة ←</a>
-      <p class="sub">كل بند فيه اللي تعرفه واللي تعمله بإيدك</p>
+      <p class="sub">بنود المنهج الرسمي واللوجبوك زي ما هي، مقسّمة على الـ domains</p>
       <div class="card" style="margin:12px 0">
         <div class="row between"><b class="sm">تقدّمك في الخريطة</b><span class="pill ${pct>=50?"g":"a"}">${pct}%</span></div>
         <div class="pbar"><i style="width:${done*100/tot}%;background:#2F7D61"></i><i style="width:${study*100/tot}%;background:#C9A24A"></i></div>
         <div class="row between xs muted"><span>${done} متقن</span><span>${study} بذاكره</span><span>${tot-done-study} جديد</span></div>
       </div>
-      ${searchBox("ابحث في الكفايات…","csearch")}
+      ${searchBox("ابحث في بنود المنهج…","csearch")}
       <div class="chips">${fchips.map(([k,t])=>`<button class="chip ${k===f?"on":""}" data-cf="${k}">${t}</button>`).join("")}</div>
-      <p class="ref">مرجع دولي مؤقت: <span class="ltr">CoBaTrICE (ESICM) 2021</span>. ${bi(COMP.note)}</p>
+      <p class="ref">${bi(COMP.note)}</p>
       ${doms || `<p class="sub">مفيش بنود مطابقة.</p>`}
       ${courseBlock(f)}`;
   },
@@ -1905,11 +2536,14 @@ async function keepAwake(on){
 }
 function playAudio(url){
   return new Promise((resolve,reject)=>{
+    let done=false;
+    const fin=ok=>{ if(done) return; done=true; clearTimeout(guard); ok?resolve():reject(new Error("ملف الصوت مشتغلش")); };
+    const guard=setTimeout(()=>fin(true),120000);   // أمان: ما نعلّقش لو الـ ended ماجاش
     try{ if("mediaSession" in navigator && typeof MediaMetadata!=="undefined"){
       navigator.mediaSession.metadata=new MediaMetadata({title:"M Study",artist:"شرح السؤال",album:"M Study"}); } }catch(e){}
     const a=new Audio(url); AUDIO_EL=a;
-    a.onended=()=>resolve(); a.onerror=()=>reject(new Error("ملف الصوت مشتغلش"));
-    const pr=a.play(); if(pr&&pr.catch) pr.catch(reject);
+    a.onended=()=>fin(true); a.onerror=()=>fin(false);
+    const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>fin(false));
   });
 }
 function stopSpeech(){
@@ -1930,44 +2564,77 @@ function pickAudio(o){
   };
   walk(o); return out;
 }
+let TTS_LAST_ERR="", GEMINI_TTS_BROKEN=false;
+function ttsErrText(r,j){
+  const e=(j&&j.error)||{};
+  let det="";
+  if(Array.isArray(e.details)) det=e.details.map(d=>d.reason||d["@type"]||JSON.stringify(d)).join(" | ");
+  return "HTTP "+r.status+(e.status?" · "+e.status:"")+(e.message?" · "+e.message:"")+(det?" · "+det:"");
+}
 async function synth(text){
   const key=ttsKey(); if(!key) throw new Error("مفيش مفتاح Gemini محفوظ. ضيفه من الإعدادات.");
   const voice=(DB.user.ttsVoice||"Kore").trim();
+  const model=(DB.user.ttsModel||TTS_MODEL).trim();
   const h={"content-type":"application/json","x-goog-api-key":key};
-  const body={model:TTS_MODEL,
-    input:[{type:"user_input",content:[{type:"text",text,
-      annotations:[{type:"speech_metadata",style:"calm, clear, teaching tone"}]}]}],
-    response_format:{type:"audio"},
-    generation_config:{speech_config:[{voice}]}};
-  let r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:h,body:JSON.stringify(body)});
-  let j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok && r.status===404){
-    const b2={contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],
-      speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
-    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+TTS_MODEL+":generateContent",{method:"POST",headers:h,body:JSON.stringify(b2)});
-    j=null; try{ j=await r.json(); }catch(e){}
+  const base="https://generativelanguage.googleapis.com/v1beta";
+  const tries=[
+    {n:"interactions", url:base+"/interactions", body:{model:model,
+      input:[{type:"user_input",content:[{type:"text",text:text,
+        annotations:[{type:"speech_metadata",style:"calm, clear, teaching tone"}]}]}],
+      response_format:{type:"audio"}, generation_config:{speech_config:[{voice:voice}]}}},
+    {n:"generateContent · voiceConfig.voice", url:base+"/models/"+model+":generateContent",
+      body:{contents:[{parts:[{text:text}]}],
+        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice:voice}}}}},
+    {n:"generateContent · prebuiltVoiceConfig", url:base+"/models/"+model+":generateContent",
+      body:{contents:[{parts:[{text:text}]}],
+        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}}
+  ];
+  const errs=[];
+  for(const t of tries){
+    let r=null, j=null;
+    try{ r=await fetch(t.url,{method:"POST",headers:h,body:JSON.stringify(t.body)}); try{ j=await r.json(); }catch(e){} }
+    catch(e){ errs.push(t.n+": فشل الاتصال ("+e.message+")"); continue; }
+    if(r.ok){
+      const b64=pickAudio(j);
+      if(b64){ TTS_LAST_ERR=""; return "data:audio/wav;base64,"+b64; }
+      errs.push(t.n+": رد "+r.status+" بس مفيش صوت في الرد"); continue;
+    }
+    errs.push(t.n+": "+ttsErrText(r,j));
   }
-  if(!r.ok) throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));
-  const b64=pickAudio(j); if(!b64) throw new Error("الرد وصل بس مفيش صوت جواه.");
-  return "data:audio/wav;base64,"+b64;
+  TTS_LAST_ERR=errs.join("\n");
+  throw new Error(errs[0]||"مش عارف أوصل لجوجل");
 }
 async function speakNow(text){
-  const clean=String(text||"").trim(); if(!clean) return;
+  const clean=String(text||"").trim(); if(!clean) return {engine:"none"};
   stopSpeech();
   await keepAwake(true);
+  let gerr=null;
   try{
-    if(ttsKey()){                       // لو فيه مفتاح، Gemini الأول
-      try{ const url=await synth(clean); await playAudio(url); return; }catch(e){ /* نكمل بصوت الموبايل */ }
+    if(ttsKey() && !GEMINI_TTS_BROKEN){
+      try{ const url=await synth(clean); await playAudio(url); return {engine:"gemini"}; }
+      catch(e){ gerr=e.message; GEMINI_TTS_BROKEN=true; }
     }
     await DevTTS.speak(clean);
+    return {engine:"device", err:gerr};
   } finally { await keepAwake(false); }
 }
 async function speak(text,statusId){
   const set=m=>{ const el=statusId?document.getElementById(statusId):null; if(el) el.textContent=m; };
   const clean=String(text||"").trim(); if(!clean){ set(""); return; }
-  set(ttsKey()?"بجهّز Voice…":"بنطق بصوت الموبايل…");
-  try{ await speakNow(clean); set(""); }
-  catch(e){ set(e.message); }
+  set(ttsKey()?"بجرّب Gemini…":"بنطق بصوت الموبايل…");
+  try{
+    const r=await speakNow(clean);
+    if(r.err) set("اشتغلت بصوت الموبايل. Gemini رجّع: "+r.err);
+    else set("");
+  }catch(e){ set(e.message); }
+}
+async function ttsDiagnose(){
+  const out=document.getElementById("ttsout");
+  if(!ttsKey()){ if(out) out.textContent="مفيش مفتاح محفوظ. الصوت شغال من الموبايل من غيره."; return; }
+  GEMINI_TTS_BROKEN=false;
+  if(out) out.textContent="بجرّب جوجل…";
+  try{ await synth("اختبار قصير للصوت."); if(out) out.textContent="تمام: Gemini رجّع صوت."; }
+  catch(e){ if(out) out.textContent=e.message+(TTS_LAST_ERR?"\n\nكل المحاولات:\n"+TTS_LAST_ERR:""); }
 }
 function doExport(){
   const blob=new Blob([exportJSON()],{type:"application/json"});
@@ -2084,6 +2751,7 @@ document.addEventListener("click",e=>{
       DB.user.ttsKey=(kk?kk.value:"").trim(); DB.user.ttsVoice=(vv&&vv.value.trim())||"Kore";
       save(); render(); toast("اتحفظ"); break; }
     case "testtts": speak("أهلاً يا دكتور. ده اختبار للصوت العربي في تطبيق المذاكرة.", "ttsout"); break;
+    case "ttsdiag": ttsDiagnose(); break;
     case "read": {
       const qq=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
       if(qq) speak(qq.why,"audiostat"); break; }
@@ -2151,4 +2819,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+</html>
