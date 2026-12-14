@@ -1753,11 +1753,25 @@ const views = {
         <div class="row between" style="margin-bottom:9px"><b class="sm">الصوت</b>
           <span class="pill ${ttsKey()?"g":"a"}">${ttsKey()?"Gemini":"محتاج مفتاح Gemini"}</span></div>
         <p class="ref" style="margin:0 0 10px">الصوت من Gemini TTS. بيجرّب <span class="ltr">gemini-3.8-flash-tts</span> وبعده <span class="ltr">gemini-3.8-flash-lite-tts</span> لوحده لو الأول رجّع خطأ. لو جوجل رجّعت خطأ في كل المحاولات، التطبيق بيقرا بصوت الجهاز مؤقتًا لحد ما المشكلة تتصلح.</p>
-        <div class="xs muted" style="margin-bottom:6px">الـ Voice</div>
-        <input id="ttsvoice" placeholder="اسم الـ Voice" value="${esc(DB.user.ttsVoice||"Kore")}">
+        <div class="row between" style="margin:2px 0 8px"><span class="xs muted">الصوت الحالي</span>
+          <b class="sm ltr">${esc(DB.user.ttsVoice||TTS_DEFAULT_VOICE)}</b></div>
+        <div class="xs muted" style="margin-bottom:6px">أصوات عربية رجالية من مكتبة جوجل — اسمع واختار</div>
+        ${TTS_LIB?`<div class="list" style="margin-bottom:10px">${TTS_LIB.map(v=>`
+          <div class="krow" style="align-items:center;gap:8px;padding:9px 0">
+            <span style="min-width:0;flex:1">
+              <b style="display:block;font-size:14px">${esc(v.name)}</b>
+              <span class="xs muted ltr">${esc(v.id)}${v.lang?" · "+esc(v.lang):""}${v.accent?" · "+esc(v.accent):""}</span>
+            </span>
+            ${voiceBad(v.id)?`<span class="pill a" style="font-size:11px">مش شغال</span>`:""}
+            <button class="chip" data-act="testvoice" data-v="${esc(v.id)}">اسمع</button>
+            <button class="chip ${(DB.user.ttsVoice===v.id)?"on":""}" data-act="pickvoice" data-v="${esc(v.id)}">${DB.user.ttsVoice===v.id?"مختار":"اختار"}</button>
+          </div>`).join("")}</div>`
+        :`<button class="btn ghost" data-act="loadvoices" style="width:100%;margin-bottom:10px">هات الأصوات العربية الرجالية من Google</button>`}
+        <div class="xs muted" id="voiceout" style="margin-bottom:8px;line-height:1.7">${esc(TTS_MSG||TTS_LIB_ERR||"")}</div>
+        <div class="xs muted" style="margin:11px 0 6px">أو اكتب اسم الـ Voice بنفسك</div>
+        <input id="ttsvoice" placeholder="${TTS_DEFAULT_VOICE}" value="${esc(DB.user.ttsVoice||"")}" dir="ltr">
         <div class="xs muted" style="margin:11px 0 6px">الموديل (سيبه فاضي للترتيب الافتراضي)</div>
         <input id="ttsmodel" placeholder="gemini-3.8-flash-tts" value="${esc(DB.user.ttsModel||"")}" dir="ltr">
-        <p class="ref" style="margin:9px 0 0">أصوات زي Kore و Puck و Zephyr و Sulafat. لو عايز صوت عربي مخصص، اختاره من مكتبة الأصوات على نفس المفتاح.</p>
       </div>
       <div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
   },
@@ -2114,6 +2128,9 @@ function addSource(kind,title,meta,link){
   DB.user.sources.unshift({id:"s"+Date.now(),kind,title,meta,link,added:Date.now()}); save();
 }
 const TTS_MODEL="gemini-3.8-flash-tts";
+const TTS_DEFAULT_VOICE="Puck";     // صوت راجالي افتراضي (قبل ما يختار من المكتبة)
+const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، ابدأ سوائل.";
+let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 
 /* ============================ calculators ============================ */
@@ -2606,9 +2623,9 @@ async function postJSON(url,key,body,ms){
     return {r:r,j:j};
   } finally { clearTimeout(to); }
 }
-async function synth(text){
+async function synth(text,voiceOverride){
   const key=ttsKey(); if(!key) throw new Error("مفيش مفتاح Gemini محفوظ. ضيفه من الإعدادات.");
-  const voice=(DB.user.ttsVoice||"Kore").trim();
+  const voice=(voiceOverride||DB.user.ttsVoice||TTS_DEFAULT_VOICE).trim();
   const preferred=(DB.user.ttsModel||"").trim();
   const models=preferred?[preferred].concat(TTS_MODELS.filter(m=>m!==preferred)):TTS_MODELS.slice();
   const tries=[];
@@ -2634,6 +2651,56 @@ async function synth(text){
   }
   TTS_LAST_ERR=errs.join("\n");
   throw new Error(errs[0]||"مش عارف أوصل لجوجل");
+}
+async function fetchArabicMaleVoices(){
+  const key=ttsKey(); if(!key){ TTS_LIB_ERR="محتاج مفتاح Gemini الأول."; return []; }
+  const base="https://generativelanguage.googleapis.com/v1beta/voices";
+  const qs=["?language_code=ar&gender=male&type=prebuilt&page_size=100",
+            "?language_code=ar-EG&gender=male&page_size=100",
+            "?language_code=ar-SA&gender=male&page_size=100"];
+  const seen=new Set(), out=[]; const errs=[];
+  for(const q of qs){
+    let r=null,j=null;
+    try{ r=await fetch(base+q,{headers:{"x-goog-api-key":key}}); try{ j=await r.json(); }catch(e){} }
+    catch(e){ errs.push("فشل الاتصال"); continue; }
+    if(!r.ok){ errs.push(ttsErrText(r,j)); continue; }
+    (j&&j.voices||[]).forEach(v=>{
+      const id=v.id||v.name||"";
+      if(!id||seen.has(id)) return;
+      if((v.gender||"").toLowerCase()==="female") return;
+      seen.add(id);
+      out.push({id:id, name:v.display_name||v.displayName||id, lang:v.language_code||v.languageCode||"ar",
+                accent:v.accent||"", pitch:v.pitch||"", desc:v.description||""});
+    });
+  }
+  if(!out.length){ TTS_LIB_ERR=errs.length?errs[0]:"جوجل رجّعت قايمة فاضية."; return []; }
+  TTS_LIB_ERR="";
+  TTS_LIB=out;
+  if(!(DB.user.ttsVoice||"").trim()){ DB.user.ttsVoice=out[0].id; save(); }
+  return out;
+}
+function voiceBad(id){ return !!(DB.user.ttsBad&&DB.user.ttsBad[id]); }
+function markVoiceBad(id,bad){
+  DB.user.ttsBad=DB.user.ttsBad||{};
+  if(bad) DB.user.ttsBad[id]=1; else delete DB.user.ttsBad[id];
+  save();
+}
+async function testVoice(id){
+  TTS_MSG="بجرّب الصوت…";
+  const out=document.getElementById("voiceout");
+  if(out) out.textContent=TTS_MSG;
+  stopSpeech(); await keepAwake(true);
+  try{
+    const url=await synth(TTS_SAMPLE,id);
+    await playAudio(url);
+    markVoiceBad(id,false);
+    TTS_MSG="الصوت شغال ✓";
+    if(out) out.textContent=TTS_MSG;
+  }catch(e){
+    if(!e.keyInvalid) markVoiceBad(id,true);
+    TTS_MSG=e.message;
+    if(out) out.textContent=TTS_MSG;
+  } finally { await keepAwake(false); render(); }
 }
 async function speakNow(text){
   const clean=String(text||"").trim(); if(!clean) return {engine:"none"};
@@ -2687,6 +2754,11 @@ function render(){
     if(params.has("i")) Q.session.i=+params.get("i");
     if(params.has("sel")) Q.session.chosen=+params.get("sel");
     if(params.get("done")==="1") Q.session.done=true;
+  }
+  if(route==="/settings" && ttsKey() && !TTS_LIB && !TTS_LOADING && !TTS_LIB_ERR){
+    TTS_LOADING=true;
+    fetchArabicMaleVoices().then(()=>{ TTS_LOADING=false; if(route==="/settings") render(); })
+      .catch(()=>{ TTS_LOADING=false; });
   }
   const v = views[route] || views["/questions"];
   $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>مساحة المتصفح مليانة أو مقفولة، فتغييراتك مش بتتحفظ. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
@@ -2781,11 +2853,18 @@ document.addEventListener("click",e=>{
     case "savetts": {
       const kk=document.getElementById("ttskey"), vv=document.getElementById("ttsvoice");
       const mm=document.getElementById("ttsmodel");
-      DB.user.ttsKey=(kk?kk.value:"").replace(/\s+/g,""); DB.user.ttsVoice=(vv&&vv.value.trim())||"Kore";
+      DB.user.ttsKey=(kk?kk.value:"").replace(/\s+/g,""); DB.user.ttsVoice=(vv&&vv.value.trim())||DB.user.ttsVoice||TTS_DEFAULT_VOICE;
       DB.user.ttsModel=(mm&&mm.value.trim())||"";
       save(); render(); toast("اتحفظ"); break; }
     case "testtts": speak("أهلاً يا دكتور. ده اختبار للصوت العربي في تطبيق المذاكرة.", "ttsout"); break;
     case "ttsdiag": ttsDiagnose(); break;
+    case "loadvoices": {
+      TTS_MSG="";
+      const out=document.getElementById("voiceout"); if(out) out.textContent="بجيب القايمة من جوجل…";
+      fetchArabicMaleVoices().then(list=>{ render(); if(!list.length){ const o2=document.getElementById("voiceout"); if(o2) o2.textContent=TTS_LIB_ERR||"مفيش أصوات."; } });
+      break; }
+    case "testvoice": testVoice(el.dataset.v); break;
+    case "pickvoice": TTS_MSG=""; DB.user.ttsVoice=el.dataset.v; save(); render(); toast("الصوت اتغير"); break;
     case "read": {
       const qq=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
       if(qq) speak(qq.why,"audiostat"); break; }
