@@ -487,12 +487,27 @@ ${res.length?`<div class="list">${res.map(r=>`<div class="item" style="display:b
 :`<p class="sub">${loadedN<IRWIN_SECS.length?"لسه بننزّل باقي النص — جرّب تاني بعد شوية":"مفيش نتايج · جرّب كلمة تانية"}</p>`}`:""}`;
 }
 /* ============================ تلخيص المحاضرات ============================ */
-const LECTURES=[
+let LECTURES=[
 {id:"lecture-01", n:1, title:"Introduction to Hematology", ar:"الهيماتولوجي · الأساسيات",
-by:"د حسام مختار", topic:"هيماتولوجي", pages:5, ext:"webp", audio:"lecture-01.ogg"}
+by:"د حسام مختار", topic:"هيماتولوجي", pages:["01","02","03","04","05"], ext:"webp", audio:"lecture-01.ogg"}
 ];
+const LEC_MANIFEST="lectures/manifest.json";
+let LEC_LOADED=false;
+async function lecLoadManifest(){
+try{
+const r=await fetch(LEC_MANIFEST,{cache:"no-cache"});
+if(!r.ok) throw new Error("HTTP "+r.status);
+const m=await r.json();
+if(Array.isArray(m)&&m.length){
+LECTURES=m.map(x=>({id:x.id,n:x.n,title:x.title,ar:x.ar||"",by:x.by||"د حسام مختار",
+topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null}));
+}
+}catch(e){}
+LEC_LOADED=true;
+if(route==="/lectures") render();
+}
 const LEC={open:null, i:0, audio:null, urls:{}};
-function lecPages(l){ return Array.from({length:l.pages},(_,i)=>String(i+1).padStart(2,"0")); }
+function lecPages(l){ return (l.pages&&l.pages.length)?l.pages:["01"]; }
 function lecPageRels(l,p){ const a=l.id+"/"+p+".webp", b=l.id+"/"+p+".png"; return l.ext==="png"?[b,a]:[a,b]; }
 function lecAudioRel(l){ return l.id+".ogg"; }
 async function lecAsset(rel){
@@ -540,16 +555,16 @@ return `<div class="lecview">
 <div class="row between" style="padding:10px 14px;align-items:center">
 <button class="chip" data-act="lecclose">✕ قفل</button>
 <b class="sm" dir="ltr">${LEC.i+1} / ${pages.length}</b>
-<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</button>
+${l.audio?`<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</button>`:`<span class="chip" style="opacity:.4">مفيش فويس</span>`}
 </div>
 <div id="lecimg" style="overflow:hidden;touch-action:pan-y;min-height:200px">
 <img id="lecimgel" alt="تلخيص ${LEC.i+1}" style="width:100%;display:block;border-radius:14px;background:#0d1724" draggable="false">
 </div>
 <div class="row" style="gap:10px;padding:10px 14px 0">
-<button class="btn ghost" data-act="lecprev" style="flex:1" ${LEC.i===0?"disabled style=opacity:.45":""}>السابق ›</button>
-<button class="btn ghost" data-act="lecnext" style="flex:1" ${LEC.i===pages.length-1?"disabled style=opacity:.45":""}>‹ التالي</button>
+<button class="btn ghost" data-act="lecprev" style="flex:1" ${LEC.i===0?"disabled style=opacity:.45":""}>→ السابق</button>
+<button class="btn ghost" data-act="lecnext" style="flex:1" ${LEC.i===pages.length-1?"disabled style=opacity:.45":""}>التالي ←</button>
 </div>
-<div class="xs muted" style="text-align:center;padding:8px">اسحب يمين وشمال للتقليب · ${esc(l.title)}</div>
+<div class="xs muted" style="text-align:center;padding:8px">${esc(l.title)}</div>
 <div class="xs muted" id="lecastat" style="text-align:center;padding-bottom:14px"></div>
 </div>`;
 }
@@ -560,17 +575,17 @@ ${LECTURES.length?`<div class="list">${LECTURES.map(l=>`
 <div class="item" style="display:block;padding:14px">
 <div class="row between" style="align-items:center;margin-bottom:9px">
 <div><b style="display:block;font-size:15px">محاضرة ${l.n} · ${esc(l.title)}</b>
-<span class="xs muted">${esc(l.by)} · ${esc(l.topic)} · ${l.pages} صفحات + فويس</span></div>
+<span class="xs muted">${esc(l.by)}${l.topic?" · "+esc(l.topic):""} · ${lecPages(l).length} صفحات${l.audio?" + فويس":""}</span></div>
 <span class="pill gold">${l.n}</span>
 </div>
 <div class="row" style="gap:10px;align-items:flex-start;margin-bottom:10px">
 <button data-lecopen="${esc(l.id)}" data-lecpage="0" style="border:0;background:none;padding:0;flex:none">
 <img data-lecimg="${esc(l.id)}" alt="" style="width:72px;height:128px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block;background:#0d1724"></button>
-<div class="xs muted" style="line-height:1.9">${l.pages} صفحات تلخيص<br>+ فويس ${esc(l.audio)}<br>اضغط الصورة تفتح كبيرة</div>
+<div class="xs muted" style="line-height:1.9">${lecPages(l).length} صفحات تلخيص${l.audio?"<br>+ فويس":""}<br>اضغط الصورة تفتح كبيرة</div>
 </div>
 <div class="row" style="gap:8px">
 <button class="btn gold" data-lecopen="${esc(l.id)}" data-lecpage="0" style="flex:1">افتح التلخيص</button>
-<button class="btn ghost" data-lecaud="${esc(l.id)}" style="flex:1">▶ الفويس</button>
+${l.audio?`<button class="btn ghost" data-lecaud="${esc(l.id)}" style="flex:1">▶ الفويس</button>`:""}
 </div>
 </div>`).join("")}</div>`
 :`<div class="warn"><b>المحاضرات هتنزل هنا</b><span>أول ما تنزل محاضرات د حسام هتلاقيها هنا كروت: صور التلخيص والفويس.</span></div>`}
@@ -2175,7 +2190,7 @@ function render(){
 route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
 params = new URLSearchParams((location.hash.split("?")[1]||""));
 if(LEC.audio && route!=="/lectures"){ try{ LEC.audio.pause(); }catch(e){} LEC.audio=null; LEC.open=null; }
-if(route==="/lectures"){ setTimeout(()=>{ if(LEC.open) lecHydrate(); else lecHydrateThumbs(); },0); }
+if(route==="/lectures"){ if(!LEC_LOADED) lecLoadManifest(); setTimeout(()=>{ if(LEC.open) lecHydrate(); else lecHydrateThumbs(); },0); }
 if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
 if(!Q.session) startSession();
 if(params.has("i")) Q.session.i=+params.get("i");
