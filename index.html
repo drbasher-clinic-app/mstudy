@@ -683,7 +683,7 @@ ${searchBox("ابحث في المصادر…","ssearch")}
 ${list.map(x=>{
 const n=bank().filter(q=>q.src===x.title).length;
 return `<div class="srow">
-<div class="s1"><b>${bi(x.title)}</b><span>${bi((x.kind||"مصدر")+(x.meta?" · "+x.meta:"")+" · مبني عليه "+n+" سؤال")}</span></div>
+<div class="s1"><b class="en" dir="ltr" style="display:block;text-align:right;unicode-bidi:isolate">${esc(x.title)}</b><span>${bi((x.kind||"مصدر")+(x.meta?" · "+x.meta:"")+" · مبني عليه "+n+" سؤال")}</span></div>
 ${x.link?`<a class="xs gold" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>`:""}
 <div class="pill ${n?"g":"a"}">${n}</div>
 </div>`;}).join("") || `<p class="sub">مفيش مصادر مطابقة.</p>`}
@@ -2006,4 +2006,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+</html>
