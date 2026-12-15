@@ -835,9 +835,9 @@ return header()+`
 <div class="sheet" style="margin-bottom:12px">
 ${c.f.map(f=>f.type==="choice"
 ? `<div class="krow"><span>${esc(f.l)}</span>
-<select data-k="${f.k}" style="max-width:180px;font-family:inherit;font-size:14px">${f.opts.map(o=>`<option value="${o[1]}">${esc(o[0])}</option>`).join("")}</select></div>`
+<select data-k="${f.k}" style="max-width:180px;font-family:inherit;font-size:14px"><option value="" selected>—</option>${f.opts.map(o=>`<option value="${o[1]}">${esc(o[0])}</option>`).join("")}</select></div>`
 : `<div class="krow"><span>${esc(f.l)}${f.u?` <span class="xs muted ltr">${esc(f.u)}</span>`:""}</span>
-<input data-k="${f.k}" type="number" inputmode="decimal" step="${f.step||1}" value="${f.def!==undefined?f.def:""}"
+<input data-k="${f.k}" type="number" inputmode="decimal" step="${f.step||1}" value=""
 placeholder="—" style="max-width:120px;text-align:center"></div>`).join("")}
 </div>
 <div class="sheet" id="calcres"><p class="sub" style="margin:0">كمّل الحقول وتظهر النتيجة هنا.</p></div>
@@ -1477,7 +1477,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="abgfix-2026-12-15-c";
+const BUILD_TAG="calcfix-2026-12-15-d";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -1487,7 +1487,7 @@ f:[{k:"ph",l:"pH",u:"6.8 – 7.8",min:6.8,max:7.8,step:0.01},
 {k:"hco3",l:"HCO3",u:"mmol/L",min:2,max:50},
 {k:"na",l:"Na",u:"mmol/L",min:90,max:190},
 {k:"cl",l:"Cl",u:"mmol/L",min:60,max:140},
-{k:"alb",l:"Albumin",u:"g/dL (اختياري)",min:1,max:6,step:0.1,def:4,opt:1},
+{k:"alb",l:"Albumin",u:"g/dL (اختياري)",min:1,max:6,step:0.1,opt:1},
 {k:"lac",l:"Lactate",u:"mmol/L (اختياري)",min:0,max:30,step:0.1,opt:1}],
 run:v=>{
 const ph=v.ph,pco2=v.paco2,hco3=v.hco3,na=v.na,cl=v.cl;
@@ -1555,8 +1555,8 @@ if(respAlk && hco3>fitAc+2) lines.push({k:"مصاحب",v:"metabolic alkalosis م
 if(respAcid && hco3>fitCh+2) lines.push({k:"مصاحب",v:"metabolic alkalosis مصاحب (HCO3 أعلى من المتوقع للـchronic بـ"+R(hco3-fitCh)+")",cls:"a"});
 if(respAlk && hco3<fitCh-2) lines.push({k:"مصاحب",v:"metabolic acidosis مصاحب (HCO3 أقل من المتوقع للـchronic)",cls:"a"});
 }
-lines.push({k:"Anion gap",v:R(AG)+" mmol/L"+(albGiven?" · المصحح "+R(AGcorr)+" · "+agTxt+" (التصنيف على المصحح)":" · "+agTxt+" · المدى 8–12"),cls:agHigh?"a":"g"});
-lines.push({k:"AG المصحح للألبومين",v:R(AGcorr)+" mmol/L"+(albGiven?" · على ألبومين "+alb+" جم/دل":" · اتحسب على ألبومين 4 لأن مش متسجل"),cls:AGcorr>12?"a":"g"});
+lines.push({k:"Anion gap",v:R(AG)+" mmol/L"+(albGiven?" · المصحح "+R(AGcorr)+" · "+agTxt+" (التصنيف على المصحح)":" · "+agTxt+" · المدى 8–12 (مفيش ألبومين · التصنيف على الخام)"),cls:agHigh?"a":"g"});
+lines.push({k:"AG المصحح للألبومين",v:albGiven?(R(AGcorr)+" mmol/L · على ألبومين "+alb+" جم/دل"):"مش محسوب · محتاج الألبومين",cls:albGiven&&AGcorr>12?"a":"g"});
 let delta=null;
 if(agHigh && metAcid && hco3<24){
 delta=(agUse-12)/(24-hco3);
@@ -1585,7 +1585,7 @@ extra=" الفعلي "+v.paco2+" مقابل المتوقع "+R(exp)+".";
 return {val:R(exp),unit:"mmHg (expected PaCO2)",label:label,cls:cls,
 note:"المعادلة: expected PaCO2 = 1.5 × HCO3 + 8، والمدى ± 2. الحاسبة دي لوحدها مش عارفة الـPaCO2 الفعلي، فلو سجلته هتقارن وتقولك التعويض كافي ولا لأ."+extra};}},
 {g:"ABG / acid–base",id:"oi",name:"Oxygenation index",ar:"مؤشر الأكسجة",src:"PALICC / PARDS",
-f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},
 {k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},
 {k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600}],
 run:v=>{ const oi=(v.map*v.fio2*100)/v.pao2; const R=x=>Math.round(x*10)/10;
@@ -1594,18 +1594,18 @@ const cls = oi<5?"g":(oi<8?"a":"r");
 return {val:R(oi),unit:"OI",label:label,cls:cls,
 note:"OI = (mean airway pressure × FiO2 × 100) ÷ PaO2. التصنيف: أقل من 5 مش PARDS · 5 لأقل من 8 mild · 8 إلى 16 moderate · أعلى من 16 severe · أعلى من 40 فكر في ECMO."};}},
 {g:"Respiratory",id:"aagrad",name:"A-a gradient",ar:"فرق الأكسجين بين الحويصلات والشرايين",src:"Standard gas equations",
-f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (optional)",min:18,max:110,opt:1}],
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (optional)",min:18,max:110,opt:1}],
 run:v=>{ const g=(v.fio2*(760-47)-v.paco2/0.8)-v.pao2;
 const exp=isNaN(v.age)?20:Math.round(v.age/4+4);
 return {val:Math.round(g),unit:"mmHg",label:g<=20?"Normal or near normal":g<=35?"High":"Clearly raised",cls:g<=20?"g":g<=35?"a":"r",
 note:(isNaN(v.age)?"المتوقع تقديريًا حوالي 20 ملم زئبق لأن العمر مش مسجل. ":"المتوقع حسب العمر حوالي "+exp+" ملم زئبق (age/4 + 4). ")+"الزيادة معناها مشكلة في تبادل الغازات أو shunt، مش نقص أكسجين في الهوا المستنشق."};}},
 {g:"Respiratory",id:"pf",name:"P/F ratio",ar:"نسبة PaO2 على FiO2",src:"ARDS Berlin definition",
-f:[{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21}],
+f:[{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01}],
 run:v=>{ const r=v.pao2/v.fio2;
 return {val:Math.round(r),unit:"",label:r>400?"طبيعي":r>300?"Mild impairment":r>200?"Mild ARDS":r>100?"Moderate ARDS":"Severe ARDS",cls:r>400?"g":r>300?"a":r>200?"a":"r",
 note:"لو المريض على PEEP 5 أو أكتر وفيه infiltrates على الأشعة، التصنيف ده هو تصنيف ARDS."};}},
 {g:"Respiratory",id:"osi",name:"OSI",ar:"مؤشر تشبع الأكسجين",src:"PALICC / PARDS",
-f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},{k:"spo2",l:"SpO2",u:"%",min:50,max:100}],
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},{k:"spo2",l:"SpO2",u:"%",min:50,max:100}],
 run:v=>{ const o=(v.fio2*100*v.map)/v.spo2;
 return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"PMild ARDS":o<12.3?"PModerate ARDS":"PSevere ARDS",cls:o<5?"g":o<7.5?"a":"r",
 note:"بيستخدم في الأطفال لما الـ SpO2 كفاية، وبيغني عن الـ P/F."};}},
@@ -1657,18 +1657,28 @@ f:[{k:"k",l:"Examination",type:"choice",opts:[["No failure قلبي",1],["rales 
 run:v=>{ const k=v.k;
 return {val:"Class "+["","I","II","III","IV"][k],unit:"",label:k===1?"No failure":k===2?"Mild failure":k===3?"Severe failure":"Cardiogenic shock · high mortality",cls:k===1?"g":k===2?"a":"r",
 note:"الـ Killip من الفحص بس، وبيتغير بسرعة لو المريض اتدهور."};}},
-{g:"Cardiovascular",id:"grace",name:"GRACE score",ar:"خطورة ACS",src:"GRACE 2.0",
+{g:"Cardiovascular",id:"grace",name:"GRACE score",ar:"خطورة ACS داخل المستشفى",src:"Granger 2003 · in-hospital nomogram (Arch Intern Med) · ACC/AHA 2025 cut-offs",
 f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"hr",l:"Heart rate",u:"/min",min:20,max:220},{k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:250},
-{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},{k:"killip",l:"Killip class",u:"1 – 4",min:1,max:4},
-...yesno("arrest","Cardiac arrest at admission"),...yesno("st","ST deviation"),...yesno("enz","إنزيمات القلب Highة")],
-run:v=>{ const pA=v.age<40?0:v.age<50?18:v.age<60?36:v.age<70?55:v.age<80?73:91;
-const pH=v.hr<70?0:v.hr<90?7:v.hr<110?13:v.hr<150?23:v.hr<200?36:46;
-const pS=v.sbp<80?24:v.sbp<100?22:v.sbp<120?18:v.sbp<140?14:v.sbp<160?10:v.sbp<200?4:0;
-const pC=v.cr<0.4?1:v.cr<0.8?3:v.cr<1.2?5:v.cr<1.6?7:v.cr<2?9:v.cr<4?15:20;
-const sc=pA+pH+pS+pC+([0,0,15,29,44][v.killip]||0)+30*v.arrest+28*v.st+14*v.enz;
-const risk=sc<=108?"أقل من 1%":sc<=140?"1 – 3%":sc<=200?"3 – 8%":"أكتر من 8%";
-return {val:sc,unit:"",label:"In-hospital mortality about "+risk,cls:sc<=140?"g":sc<=200?"a":"r",
-note:"الـ GRACE بيحدد مين محتاج early invasive strategy."};}},
+{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
+{k:"killip",l:"Killip class",type:"choice",opts:[["I · مفيش heart failure",1],["II · rales و/أو JVD",2],["III · pulmonary edema",3],["IV · cardiogenic shock",4]]},
+...yesno("arrest","Cardiac arrest at admission"),...yesno("st","ST-segment deviation"),...yesno("enz","Elevated cardiac enzymes")],
+run:v=>{
+const pA=v.age<=30?0:v.age<=39?8:v.age<=49?25:v.age<=59?41:v.age<=69?58:v.age<=79?75:v.age<=89?91:100;
+const pH=v.hr<=50?0:v.hr<=69?3:v.hr<=89?9:v.hr<=109?15:v.hr<=149?24:v.hr<=199?38:46;
+const pS=v.sbp<=80?58:v.sbp<=99?53:v.sbp<=119?43:v.sbp<=139?34:v.sbp<=159?24:v.sbp<=199?10:0;
+const pC=v.cr<0.4?1:v.cr<0.8?4:v.cr<1.2?7:v.cr<1.6?10:v.cr<2.0?13:v.cr<4.0?21:28;
+const pK=[0,0,20,39,59][v.killip]||0;
+const pX=39*v.arrest+28*v.st+14*v.enz;
+const sc=pA+pH+pS+pC+pK+pX;
+const cat=sc<109?"Low · أقل من 109":sc<=140?"Intermediate · 109–140":"High · أعلى من 140";
+return {val:sc,unit:"نقطة",label:"In-hospital risk · "+cat,cls:sc<109?"g":sc<=140?"a":"r",
+lines:[{k:"Age",v:v.age+" سنة · +"+pA,cls:"g"},
+{k:"Heart rate",v:v.hr+" · +"+pH,cls:"g"},
+{k:"Systolic BP",v:v.sbp+" · +"+pS,cls:"g"},
+{k:"Creatinine",v:v.cr+" mg/dL · +"+pC,cls:"g"},
+{k:"Killip",v:"Class "+v.killip+" · +"+pK,cls:"g"},
+{k:"Arrest / ST deviation / enzymes",v:"+"+39*v.arrest+" · +"+28*v.st+" · +"+14*v.enz,cls:"g"}],
+note:"ده nomogram الوفيات داخل المستشفى من Granger 2003 (Arch Intern Med 163:2345، الشكل 4) — مش GRACE 2.0 ولا موديل الـ6 شهور، وأرقامهم مش بتتبادل. الفئات على حدود ACC/AHA 2025 للـNSTE-ACS: أقل من 109 منخفضة، 109–140 متوسطة، أعلى من 140 عالية. القيم على حد الشريحة (عمر 30، نبض 50، ضغط 80) بتتحسب في الشريحة الأقل زي ما الجدول مطبوع، والكرياتينين 4.0 بالظبط = 28."};}},
 {g:"Cardiovascular",id:"timi",name:"TIMI risk score",ar:"خطورة ACS بدون ST elevation",src:"TIMI UA/NSTEMI",
 f:[{k:"age",l:"Age",u:"years",min:18,max:110},...yesno("risk","Three or more CAD risk factors"),...yesno("cad","Known CAD, stenosis over 50%"),
 ...yesno("asa","Aspirin in the last 7 days"),...yesno("st","ST deviation over 0.5 mm"),...yesno("ang","Severe angina in the last 24 hours"),...yesno("marker","troponin أو إنزيمات Highة")],
@@ -1740,15 +1750,16 @@ f:[{k:"eye",l:"Eye opening",type:"choice",opts:[["4 · spontaneous",4],["3 · to
 run:v=>{ const g=v.eye+v.verbal+v.motor;
 return {val:g,unit:"of 15",label:g>=13?"Mild":g>=9?"Moderate":"Severe",cls:g>=13?"g":g>=9?"a":"r",
 note:"8 أو أقل معناها الـ airway محتاج حماية. الـ motor لوحده أقوى مؤشر على النتيجة، فسجّله دايمًا. لو المريض متنفس صناعي سجّل V=1T بدل 1، لأن التصنيف بيتغير."};}}
-,{g:"Neuro",id:"four",name:"FOUR score",ar:"مقياس FOUR",src:"Wijdicks 2011",
-f:[{k:"e",l:"Eye response",type:"choice",opts:[["4 · tracks",4],["3 · opens",3],["2 · opens to pain",2],["1 · pain only",1],["0 · none",0]]},
-{k:"m",l:"Motor response",type:"choice",opts:[["4 · thumbs up",4],["3 · flexes",3],["2 · extends",2],["1 · none",1],["0 · status",0]]},
-{k:"b",l:"Brainstem reflexes",type:"choice",opts:[["4 · present",4],["3 · one pupil fixed",3],["2 · pupils or cornea absent",2],["1 · both absent",1],["0 · with apnoea",0]]},
-{k:"r",l:"Respiration",type:"choice",opts:[["4 · not intubated",4],["3 · above vent rate",3],["2 · at vent rate",2],["1 · below vent rate",1],["0 · apnoea",0]]}],
+,{g:"Neuro",id:"four",name:"FOUR score",ar:"مقياس FOUR",src:"Wijdicks 2005 (Ann Neurol)",
+f:[{k:"e",l:"Eye response",type:"choice",opts:[["4 · فاتح أو بيفتح · بيتابع أو بيرمش للأمر",4],["3 · فاتح بس مش بيتابع",3],["2 · مقفول · بيفتح على الصوت العالي",2],["1 · مقفول · بيفتح على الألم",1],["0 · مقفول · مش بيفتح على الألم",0]]},
+{k:"m",l:"Motor response",type:"choice",opts:[["4 · thumbs up أو قبضة أو علامة النصر",4],["3 · localizing للألم",3],["2 · flexion للألم",2],["1 · extension للألم",1],["0 · مفيش استجابة أو myoclonus عام",0]]},
+{k:"b",l:"Brainstem reflexes",type:"choice",opts:[["4 · pupil وcorneal موجودين",4],["3 · بؤبؤ واحد واسع وثابت",3],["2 · pupil أو corneal غايب",2],["1 · pupil وcorneal الاتنين غايبين",1],["0 · pupil وcorneal وcough كلهم غايبين",0]]},
+{k:"r",l:"Respiration",type:"choice",opts:[["4 · مش متنفس صناعي · تنفس منتظم",4],["3 · مش متنفس · Cheyne-Stokes",3],["2 · مش متنفس · تنفس غير منتظم",2],["1 · بيطلق الجهاز أو بيتنفس فوق معدل الجهاز",1],["0 · apnoea أو بيتنفس على معدل الجهاز",0]]}],
 run:v=>{ const f=v.e+v.m+v.b+v.r;
-return {val:f,unit:"of 16",label:f<=4?"Very low":f<=7?"Low":f<=12?"Intermediate":"Reassuring",cls:f<=7?"r":f<=12?"a":"g",
-note:"الـ FOUR بيقيس الـ brainstem والتنفس، وده اللي بيفرق عن GCS في المريض المتنفس صناعيًا."};}}
-,{g:"Neuro",id:"rass",name:"RASS",ar:"مقياس الإثارة والهدوء",src:"Sessler 2002",
+const lbl=f===16?"وعي كامل (16)":f>=13?"ضعف بسيط":f>=9?"ضعف متوسط":f>=5?"ضعف شديد":"ضعف شديد جدًا (0–4)";
+return {val:f,unit:"of 16",label:lbl,cls:f>=13?"g":f>=9?"a":"r",
+lines:[{k:"Eye",v:v.e+" / 4",cls:"g"},{k:"Motor",v:v.m+" / 4",cls:"g"},{k:"Brainstem",v:v.b+" / 4",cls:"g"},{k:"Respiration",v:v.r+" / 4",cls:"g"}],
+note:"الـFOUR من 0 لـ16 والأعلى أحسن. بيفرق عن GCS إنه بيقيس الـbrainstem reflexes والتنفس بنفسه، فبيشتغل مع المريض المتنفس صناعيًا؛ R1 معناها بيطلق الجهاز أو بيتنفس فوق معدل الجهاز، وR0 معناها apnoea أو بيتنفس على معدل الجهاز بالظبط."};}},{g:"Neuro",id:"rass",name:"RASS",ar:"مقياس الإثارة والهدوء",src:"Sessler 2002",
 f:[{k:"r",l:"Level",type:"choice",opts:[["+4 · combative",4],["+3 · very agitated",3],["+2 · agitated",2],["+1 · restless",1],["0 · alert and calm",0],["-1 · drowsy",-1],["-2 · light sedation",-2],["-3 · moderate sedation",-3],["-4 · deep sedation",-4],["-5 · unarousable",-5]]}],
 run:v=>{ const r=v.r;
 return {val:r,unit:"",label:r===0?"On target":r>0?"Agitated":r>=-2?"Light sedation":r>=-3?"Moderate sedation":"Deep sedation",cls:(r>=-2&&r<=0)?"g":(r>=-3&&r<=1)?"a":"r",
@@ -1895,39 +1906,49 @@ f:[{k:"w",l:"Weight",u:"kg",min:20,max:300,step:0.1},{k:"h",l:"Height",u:"cm",mi
 run:v=>{ const b=v.sex===0?(88.362+13.397*v.w+4.799*v.h-5.677*v.age):(447.593+9.247*v.w+3.098*v.h-4.330*v.age);
 return {val:Math.round(b),unit:"kcal/day",label:"Resting energy expenditure",cls:"g",
 note:"ده الـ BMR مش احتياج المريض الكلي. في العناية المركزة ابدأ بحوالي 25 سعرة/كجم وبعض الحالات أقل، ومتابعة الـ indirect calorimetry أدق."};}}
-,{g:"General severity",id:"saps2",name:"SAPS II",ar:"خطورة المرض الحرجة (SAPS II)",src:"Le Gall 1993",
-f:[{k:"age",l:"Age",u:"years",min:16,max:110},
+,{g:"General severity",id:"saps2",name:"SAPS II",ar:"خطورة المرض الحرجة (SAPS II)",src:"Le Gall 1993 (JAMA) · 15-variable table + logit",
+f:[{k:"age",l:"Age",u:"years",min:18,max:110},
 {k:"hr",l:"Heart rate",u:"/min",min:10,max:250},
 {k:"sbp",l:"Systolic BP",u:"mmHg",min:20,max:260},
 {k:"temp",l:"Temperature",u:"°C",min:30,max:43,step:0.1},
-{k:"vent",l:"Ventilated",type:"choice",opts:[["No",0],["Yes",1]]},
-{k:"oxy",l:"PaO2/FiO2 if ventilated, otherwise PaO2",u:"",min:20,max:600},
+{k:"vent",l:"Ventilated / CPAP",type:"choice",opts:[["No",0],["Yes",1]]},
+{k:"oxy",l:"PaO2/FiO2 (لو متنفس · سيبه فاضي لو مش متنفس)",u:"mmHg",min:20,max:700,opt:1},
 {k:"urine",l:"Urine output",u:"L/24h",min:0,max:12,step:0.1},
 {k:"bun",l:"BUN",u:"mg/dL",min:2,max:250},
+{k:"wbc",l:"WBC",u:"×10³/µL",min:0,max:200,step:0.1},
 {k:"na",l:"Sodium",u:"mmol/L",min:100,max:180},
-{k:"k",l:"Potassium",u:"mmol/L",min:1.5,max:8,step:0.1},
+{k:"k",l:"Potassium",u:"mmol/L",min:1.5,max:9,step:0.1},
 {k:"hco3",l:"Bicarbonate",u:"mmol/L",min:2,max:45},
 {k:"bili",l:"Bilirubin",u:"mg/dL",min:0.1,max:30,step:0.1},
 {k:"gcs",l:"GCS",u:"3 – 15",min:3,max:15},
-{k:"adm",l:"Admission type",type:"choice",opts:[["Elective surgical",0],["Medical",6],["Emergency surgical",8]]},
+{k:"adm",l:"Type of admission",type:"choice",opts:[["Scheduled surgery",0],["Medical",6],["Emergency surgery",8]]},
 {k:"chronic",l:"Chronic disease",type:"choice",opts:[["None",0],["Metastatic cancer",9],["Haematological malignancy",10],["AIDS",17]]}],
-run:v=>{ const p=v.age<40?0:v.age<60?7:v.age<70?12:v.age<75?15:18;
-const hr=v.hr<40?11:v.hr<70?2:v.hr<120?0:v.hr<160?4:7;
-const sb=v.sbp<70?13:v.sbp<100?5:v.sbp<200?0:2;
-const tp=v.temp<39?0:3;
-const ox=v.vent?(v.oxy<100?11:6):(v.oxy<100?5:0);
-const ur=v.urine>=1?0:v.urine>=0.5?4:11;
-const bu=v.bun<28?0:v.bun<84?6:10;
-const na=v.na<125?5:v.na<145?0:1;
-const kk=v.k<3?3:v.k<5?0:1;
-const hc=v.hco3<15?6:v.hco3<20?3:0;
-const bi=v.bili<4?0:v.bili<6?4:9;
-const gc=v.gcs>=14?0:v.gcs>=11?5:v.gcs>=6?7:10;
-const sc=p+hr+sb+tp+ox+ur+bu+na+kk+hc+bi+gc+v.adm+v.chronic;
-const risk=sc<30?"around 10%":sc<40?"around 20%":sc<50?"around 30-40%":sc<60?"around 50-60%":sc<70?"around 70-80%":"> 80%";
-return {val:sc,unit:"of 163",label:"Hospital mortality "+risk,cls:sc<40?"g":sc<60?"a":"r",
-note:"الـ SAPS II بياخد أسوأ قيمة في أول 24 ساعة. لو المريض مش متنفس صناعي، خانة الأكسجين تبقى PaO2 بدل النسبة. الرقم تقديري للمجموعة، مش قرار فردي."};}}
-];
+run:v=>{
+const noOxy = (v.oxy===undefined||v.oxy===null||isNaN(v.oxy));
+if(v.vent===1 && noOxy) return {val:"—",unit:"",label:"مدخلات ناقصة · PaO2/FiO2 مطلوب لو المريض على ventilator أو CPAP",cls:"a",lines:[],
+note:"لو مش متنفس سيب خانة PaO2/FiO2 فاضية — الـSAPS II بيديها صفر."};
+const pAge=v.age<40?0:v.age<=59?7:v.age<=69?12:v.age<=74?15:v.age<=79?16:18;
+const pHr=v.hr<40?11:v.hr<=69?2:v.hr<=119?0:v.hr<=159?4:7;
+const pSbp=v.sbp<70?13:v.sbp<=99?5:v.sbp<=199?0:2;
+const pT=v.temp<39?0:3;
+const pOxy=v.vent===1?(v.oxy<100?11:v.oxy<=199?9:6):0;
+const pUr=v.urine<0.5?11:v.urine<1?4:0;
+const pBun=v.bun<28?0:v.bun<=83?6:10;
+const pWbc=v.wbc<1?12:v.wbc<20?0:3;
+const pNa=v.na<125?5:v.na<=144?0:1;
+const pK=v.k<3?3:v.k<5?0:3;
+const pHco=v.hco3<15?6:v.hco3<=19?3:0;
+const pBili=v.bili<4?0:v.bili<6?4:9;
+const pGcs=v.gcs>=14?0:v.gcs>=11?5:v.gcs>=9?7:v.gcs>=6?13:26;
+const sc=pAge+pHr+pSbp+pT+pOxy+pUr+pBun+pWbc+pNa+pK+pHco+pBili+pGcs+v.adm+v.chronic;
+const logit=-7.7631+0.0737*sc+0.9971*Math.log(sc+1);
+const pct=Math.min(99.9,Math.round((Math.exp(logit)/(1+Math.exp(logit)))*1000)/10);
+const rows=[["Age",pAge],["Heart rate",pHr],["Systolic BP",pSbp],["Temperature",pT],["PaO2/FiO2",pOxy],
+["Urine output",pUr],["BUN",pBun],["WBC",pWbc],["Sodium",pNa],["Potassium",pK],["Bicarbonate",pHco],
+["Bilirubin",pBili],["GCS",pGcs],["Admission type",v.adm],["Chronic disease",v.chronic]];
+return {val:sc,unit:"نقطة",label:"Predicted hospital mortality "+pct+"%",cls:pct<20?"g":pct<50?"a":"r",
+lines:rows.map(r=>({k:r[0],v:"+"+r[1]+" نقطة",cls:r[1]?"a":"g"})),
+note:"الـSAPS II = مجموع 15 متغير بأسوأ قيمة في أول 24 ساعة، والنسبة من الـlogit: −7.7631 + 0.0737×النقاط + 0.9971×ln(النقاط+1). الجدول من Le Gall 1993 (JAMA 270:2957) ومطابق لجدول MDCalc. PaO2/FiO2 بيتحسب بس لو على ventilator أو CPAP، وغير كده صفر."};}}];
 /* حماية المدخلات: أي مسار بيندي run() لازم يوقف بدل ما يطلع نتيجة واثقة من NaN */
 CALCS.forEach(c=>{
 const raw=c.run;
@@ -1953,7 +1974,7 @@ function calcById(id){ return CALCS.find(c=>c.id===id); }
 function calcInputs(c){
 const out={};
 c.f.forEach(f=>{ const el=document.querySelector('[data-k="'+f.k+'"]'); if(!el) return;
-if(f.type==="choice"){ out[f.k]=Number(el.value); return; }
+if(f.type==="choice"){ const cv=(el.value||"").trim(); out[f.k]= cv===""?NaN:Number(cv); return; }
 const raw=(el.value||"").trim(); out[f.k]= raw===""?NaN:Number(raw); });
 return out;
 }
@@ -2240,7 +2261,6 @@ fetchArabicMaleVoices().then(()=>{ TTS_LOADING=false; if(route==="/settings") re
 const v = views[route] || views["/questions"];
 $("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>مساحة المتصفح مليانة أو مقفولة، فتغييراتك مش بتتحفظ. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
 nav();
-if(route==="/calc" && params.get("id")){ const c=calcById(params.get("id")); if(c) calcRun(c); }
 const sameRoute = route===lastRoute;
 lastRoute = route;
 const y=params.get("y");
@@ -2411,6 +2431,7 @@ addNote(t,b,tags); $("#overlay").innerHTML=""; render(); toast("اتحفظت ا�
 }
 });
 document.addEventListener("change",e=>{
+if(e.target.dataset && e.target.dataset.k){ const c=calcById(params.get("id")); if(c) calcRun(c); return; }
 if(e.target.id!=="filein") return;
 const f=e.target.files[0]; if(!f) return;
 const r=new FileReader();
