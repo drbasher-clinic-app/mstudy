@@ -15,5 +15,21 @@
   ],
   "ext": "webp",
   "audio": "lecture-01.ogg"
+ },
+ {
+  "id": "lecture-02",
+  "n": 2,
+  "title": "الحديد مش hemoglobin بس — نقص الحديد وأنيميا نقص الحديد",
+  "ar": "Iron & iron deficiency anemia",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ],
+  "ext": "png",
+  "audio": "lecture-02.ogg"
  }
 ]
