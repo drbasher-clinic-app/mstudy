@@ -536,6 +536,7 @@ by:"د حسام مختار", topic:"هيماتولوجي", pages:["01","02","03"
 const LEC_MANIFEST="lectures/manifest.json";
 let LEC_LOADED=false;
 async function lecLoadManifest(){
+let ok=false;
 try{
 const r=await fetch(LEC_MANIFEST+"?v="+encodeURIComponent(BUILD_TAG),{cache:"no-cache"});
 if(!r.ok) throw new Error("HTTP "+r.status);
@@ -543,8 +544,15 @@ const m=await r.json();
 if(Array.isArray(m)&&m.length){
 LECTURES=m.map(x=>({id:x.id,n:x.n,title:x.title,ar:x.ar||"",by:x.by||"د حسام مختار",
 topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null}));
+ok=true;
 }
 }catch(e){}
+if(!ok){
+/* من غير الـmanifest بنفضل على الفهرس المدمج، وبنعيد المحاولة بدل ما نثبت على نسخة قديمة */
+LEC_LOADED=false;
+if(route==="/lectures") setTimeout(()=>{ if(!LEC_LOADED) lecLoadManifest(); }, 1500);
+return;
+}
 LEC_LOADED=true;
 if(route==="/lectures") render();
 }
