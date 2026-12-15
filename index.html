@@ -877,6 +877,7 @@ ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem
 <div class="sheet">
 <button class="krow" data-act="export"><span>تصدير نسخة كاملة (JSON)</span><span class="gold">↓</span></button>
 <button class="krow" data-act="import"><span>استيراد نسخة</span><span class="gold">↑</span></button>
+<div class="krow"><span>بنك أسئلة الكتب</span><span class="xs muted">${packCount()} سؤال${packLastDate()?" · آخر تحديث "+fmtDate(packLastDate()):""}</span></div>
 <div class="krow"><span>آخر نسخة</span><span class="xs muted">${DB.user.lastBackup?bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب"):"مفيش نسخة لسه"}</span></div>
 </div>
 <div class="sec"><h2>مراجعة صوتية</h2></div>
@@ -1944,11 +1945,56 @@ toast(r&&r.outcome==="accepted"?"اتثبت":"التثبيت اتلغى"); rende
 if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
+/* ============================ book question packs ============================ */
+const PACK_BUILD = 1;
+const PACKS = [
+{k:"fficm", u:"pack-fficm.json", label:"FFICM SBA"},
+{k:"sce1",  u:"pack-sce1.json",  label:"Acute Medicine SCE ١"},
+{k:"sce2",  u:"pack-sce2.json",  label:"Acute Medicine SCE ٢"},
+{k:"self",  u:"pack-self.json",  label:"Self-Assessment Critical Care"}
+];
+function packState(){ if(!DB.user.packs) DB.user.packs={}; return DB.user.packs; }
+function packCount(){ const srcs=PACKS.map(p=>p.src).filter(Boolean);
+const books=["Single Best Answer Questions for the Final FFICM","Best of Five MCQs for the Acute Medicine SCE","Self-Assessment in Adult Multiprofessional Critical Care"];
+return (DB.user.سؤال||[]).filter(q=>books.indexOf(q.src)>=0).length; }
+function packLastDate(){ const st=packState(); const ts=Object.values(st).map(x=>x&&x.at).filter(Boolean);
+return ts.length? Math.max.apply(null,ts) : null; }
+function mergePack(rows, src){
+const cur=DB.user.سؤال||(DB.user.سؤال=[]);
+const ids=new Set(cur.map(q=>q.id));
+let added=0;
+rows.forEach(r=>{
+const [id,topic,stem,opts,ans,why]=r;
+if(ids.has(id)) return;
+cur.push({id:id, domain:"Critical care", topic:topic, exam:"Critical care", stem:stem, opts:opts, ans:ans, src:src, why:why});
+ids.add(id); added++;
+});
+return added;
+}
+async function syncPacks(){
+const st=packState();
+for(const p of PACKS){
+const done=st[p.k];
+if(done && done.build===PACK_BUILD) continue;
+try{
+const res=await fetch(p.u+"?b="+PACK_BUILD, {cache:"no-cache"});
+if(!res.ok) continue;
+const data=await res.json();
+if(!data || !data.questions) continue;
+p.src=data.src;
+const added=mergePack(data.questions, data.src);
+st[p.k]={build:PACK_BUILD, at:Date.now(), n:added};
+save();
+render();
+}catch(e){ /* offline: keep working with what we have, retry next open */ }
+}
+}
 window.addEventListener("hashchange",render);
 seedCoreSources();
 refreshContent();
 render();
+setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+</html>
