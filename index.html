@@ -1477,7 +1477,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="calcfix-2026-12-15-d";
+const BUILD_TAG="calc2-2026-12-15-e";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -1593,12 +1593,21 @@ const label = oi<5?"مش PARDS":(oi<8?"Mild PARDS":(oi<=16?"Moderate PARDS":(oi>
 const cls = oi<5?"g":(oi<8?"a":"r");
 return {val:R(oi),unit:"OI",label:label,cls:cls,
 note:"OI = (mean airway pressure × FiO2 × 100) ÷ PaO2. التصنيف: أقل من 5 مش PARDS · 5 لأقل من 8 mild · 8 إلى 16 moderate · أعلى من 16 severe · أعلى من 40 فكر في ECMO."};}},
-{g:"Respiratory",id:"aagrad",name:"A-a gradient",ar:"فرق الأكسجين بين الحويصلات والشرايين",src:"Standard gas equations",
-f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (optional)",min:18,max:110,opt:1}],
-run:v=>{ const g=(v.fio2*(760-47)-v.paco2/0.8)-v.pao2;
-const exp=isNaN(v.age)?20:Math.round(v.age/4+4);
-return {val:Math.round(g),unit:"mmHg",label:g<=20?"Normal or near normal":g<=35?"High":"Clearly raised",cls:g<=20?"g":g<=35?"a":"r",
-note:(isNaN(v.age)?"المتوقع تقديريًا حوالي 20 ملم زئبق لأن العمر مش مسجل. ":"المتوقع حسب العمر حوالي "+exp+" ملم زئبق (age/4 + 4). ")+"الزيادة معناها مشكلة في تبادل الغازات أو shunt، مش نقص أكسجين في الهوا المستنشق."};}},
+{g:"Respiratory",id:"aagrad",name:"A-a gradient",ar:"فرق الأكسجين بين الحويصلات والشرايين",src:"Alveolar gas equation · expected = age/4 + 4 على room air",
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},
+{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (اختياري)",min:18,max:110,opt:1}],
+run:v=>{
+const g=(v.fio2*(760-47)-v.paco2/0.8)-v.pao2;
+const age=isNaN(v.age)?40:v.age;
+const steps=Math.max(0,(v.fio2-0.21)/0.10);
+const baseLo=4+0.35*(age-20), baseHi=17+0.35*(age-20);
+const lo=baseLo+5*steps, hi=baseHi+7*steps;
+const lbl = g<=hi ? "في المدى الطبيعي للعمر والـFiO2" : "أعلى من المدى الطبيعي";
+return {val:Math.round(g),unit:"mmHg",label:lbl,cls:(g<=hi)?"g":"r",
+lines:[{k:"A-a المحسوب",v:Math.round(g)+" mmHg",cls:"g"},
+{k:"المدى الطبيعي على room air",v:Math.round(baseLo)+" – "+Math.round(baseHi)+" mmHg للعمر "+age+(isNaN(v.age)?" (العمر مش مسجل، استخدمنا 40)":""),cls:"g"},
+{k:"المدى بعد تعديل FiO2 "+v.fio2,v:Math.round(lo)+" – "+Math.round(hi)+" mmHg · +5 لـ7 لكل 10% زيادة في الـFiO2",cls:"g"}],
+note:"المدى الطبيعي حسب العمر على room air: 4–17 عند 20 سنة، 10–24 عند 40، 17–31 عند 60، 25–38 عند 80، وبيزيد 5–7 mmHg لكل 10% زيادة في الـFiO2. المقارنة هنا مع المدى المعدّل، مش عتبة ثابتة 20/35. الفرق الكبير معناه مشكلة تبادل غازات أو shunt."};}},
 {g:"Respiratory",id:"pf",name:"P/F ratio",ar:"نسبة PaO2 على FiO2",src:"ARDS Berlin definition",
 f:[{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01}],
 run:v=>{ const r=v.pao2/v.fio2;
@@ -1609,12 +1618,23 @@ f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"map",l:"Mean 
 run:v=>{ const o=(v.fio2*100*v.map)/v.spo2;
 return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"PMild ARDS":o<12.3?"PModerate ARDS":"PSevere ARDS",cls:o<5?"g":o<7.5?"a":"r",
 note:"بيستخدم في الأطفال لما الـ SpO2 كفاية، وبيغني عن الـ P/F."};}},
-{g:"Respiratory",id:"curb65",name:"CURB-65",ar:"شدة الالتهاب الرئوي",src:"BTS pneumonia guideline",
-f:[{k:"conf",l:"Confusion",type:"choice",opts:[["No",0],["Yes",1]]},{k:"urea",l:"Urea",u:"mmol/L",min:1,max:60},{k:"rr",l:"Respiratory rate",u:"/min",min:6,max:70},
-{k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:220},{k:"dbp",l:"Diastolic BP",u:"mmHg",min:20,max:140},{k:"age",l:"Age",u:"years",min:1,max:110}],
-run:v=>{ const sc=v.conf+(v.urea>7?1:0)+(v.rr>=30?1:0)+((v.sbp<90||v.dbp<=60)?1:0)+(v.age>=65?1:0);
-return {val:sc,unit:"من 5",label:sc<=1?"Low risk · home treatment possible":sc===2?"Moderate risk · admit":"High risk · admit and ICU review",cls:sc<=1?"g":sc===2?"a":"r",
-note:"الـ urea فوق 7، النَفَس 30 أو أكتر، الضغط نازل، والسن 65 أو أكتر: كل واحدة نقطة."};}},
+{g:"Respiratory",id:"curb65",name:"CURB-65",ar:"شدة الالتهاب الرئوي",src:"BTS · urea > 7 mmol/L",
+f:[{k:"conf",l:"Confusion",type:"choice",opts:[["No",0],["Yes",1]]},
+{k:"unit",l:"وحدة اليوريا",type:"choice",opts:[["Urea · mmol/L",0],["BUN · mg/dL",1]]},
+{k:"urea",l:"Urea / BUN",u:"بنفس وحدة الاختيار اللي فوق",min:1,max:250},
+{k:"rr",l:"Respiratory rate",u:"/min",min:6,max:70},
+{k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:220},{k:"dbp",l:"Diastolic BP",u:"mmHg",min:20,max:140},
+{k:"age",l:"Age",u:"years",min:1,max:110}],
+run:v=>{
+const ureaMmol = v.unit===1 ? v.urea/2.8 : v.urea;
+const pU=ureaMmol>7?1:0, pR=v.rr>=30?1:0, pB=(v.sbp<90||v.dbp<=60)?1:0, pA=v.age>=65?1:0;
+const sc=v.conf+pU+pR+pB+pA;
+return {val:sc,unit:"من 5",label:sc<=1?"Low risk · ممكن علاج في البيت":sc===2?"Moderate risk · admit":"High risk · admit ومراجعة ICU",cls:sc<=1?"g":sc===2?"a":"r",
+lines:[{k:"Urea",v:(v.unit===1?("BUN "+v.urea+" mg/dL = "+Math.round(ureaMmol*10)/10+" mmol/L"):("Urea "+v.urea+" mmol/L"))+" · العتبة 7 mmol/L · +"+pU,cls:pU?"a":"g"},
+{k:"Respiratory rate",v:v.rr+" · العتبة 30 · +"+pR,cls:pR?"a":"g"},
+{k:"Blood pressure",v:"SBP "+v.sbp+" · DBP "+v.dbp+" · +"+pB,cls:pB?"a":"g"},
+{k:"Age",v:v.age+" · العتبة 65 · +"+pA,cls:pA?"a":"g"}],
+note:"الـCURB-65 بيستخدم urea بـmmol/L والعتبة فوق 7. لو عندك BUN بـmg/dL اقسمه على 2.8 (BUN 40 = urea 14.3 mmol/L، وده فوق العتبة). Confusion + Urea + Respiratory rate + Blood pressure + Age."};}},
 {g:"Respiratory",id:"wellspe",name:"Wells PE",ar:"احتمالية الجلطة الرئوية",src:"Wells criteria",
 f:[...yesno("dvt","DVT signs"),...yesno("alt","PE is the most likely diagnosis"),...yesno("hr","Heart rate over 100"),...yesno("immob","Surgery or immobilisation in 4 weeks"),
 ...yesno("prev","Previous PE or DVT"),...yesno("hemo","Haemoptysis"),...yesno("ca","Active cancer")],
@@ -1686,12 +1706,17 @@ run:v=>{ const sc=(v.age>=65?1:0)+v.risk+v.cad+v.asa+v.st+v.ang+v.marker;
 const r=[4.7,4.7,8.3,13.2,19.9,26.2,40.9][Math.min(6,sc)]||40.9;
 return {val:sc,unit:"من 7",label:"14-day event risk about "+r+"%",cls:sc<=2?"g":sc<=4?"a":"r",
 note:"كل نقطة بتزود الخطر، و5 أو أكتر بيرجّح early invasive."};}},
-{g:"Cardiovascular",id:"chads",name:"CHA2DS2-VASc",ar:"خطورة الجلطة في AF",src:"ESC atrial fibrillation",
+{g:"Cardiovascular",id:"chads",name:"CHA2DS2-VA",ar:"خطورة الجلطة في AF",src:"ESC 2024 · CHA2DS2-VA (من غير نقطة الجنس)",
 f:[...yesno("chf","Heart failure or dysfunction"),...yesno("htn","ضغط High"),{k:"age",l:"Age",u:"years",min:18,max:110},
-...yesno("dm","Diabetes"),...yesno("cva","Stroke or TIA before"),...yesno("vasc","Vascular disease"),...yesno("female","Female")],
-run:v=>{ const sc=(v.chf?1:0)+(v.htn?1:0)+(v.age>=75?2:v.age>=65?1:0)+(v.dm?1:0)+2*v.cva+v.vasc+v.female;
-return {val:sc,unit:"من 9",label:sc===0?"No anticoagulation":sc===1?"Consider anticoagulation":"Anticoagulation indicated",cls:sc===0?"g":sc===1?"a":"r",
-note:"الأنثى لوحدها مش سبب للأدوية، بتحسب نقطة بس مع عوامل تانية."};}},
+...yesno("dm","Diabetes"),...yesno("cva","Stroke or TIA before"),...yesno("vasc","Vascular disease")],
+run:v=>{
+const pAge=v.age>=75?2:v.age>=65?1:0;
+const sc=(v.chf?1:0)+(v.htn?1:0)+pAge+(v.dm?1:0)+2*v.cva+(v.vasc?1:0);
+return {val:sc,unit:"من 8",label:sc===0?"مفيش مضاد تخثر":sc===1?"مضاد التخثر يُنظر فيه (درجة 1)":"مضاد التخثر مُوصى بيه (2 أو أكتر)",cls:sc===0?"g":sc===1?"a":"r",
+lines:[{k:"Heart failure",v:"+"+(v.chf?1:0),cls:"g"},{k:"Hypertension",v:"+"+(v.htn?1:0),cls:"g"},
+{k:"Age",v:v.age+" · +"+pAge,cls:"g"},{k:"Diabetes",v:"+"+(v.dm?1:0),cls:"g"},
+{k:"Stroke / TIA",v:"+"+(2*v.cva),cls:"g"},{k:"Vascular disease",v:"+"+(v.vasc?1:0),cls:"g"}],
+note:"ده CHA2DS2-VA حسب ESC 2024: نقطة الجنس اتشالت من الحساب، والأنثى بقت risk modifier مش نقطة. العتبات: 0 مفيش مضاد تخثر، 1 يُنظر فيه، 2 أو أكتر مُوصى بيه. الـVASc القديم كان بيضيف نقطة للأنثى لوحدها، وده اللي كان بيطلع توصية على الجنس فقط."};}},
 {g:"Cardiovascular",id:"hasbled",name:"HAS-BLED",ar:"خطورة النزيف مع مضاد التجلط",src:"ESC atrial fibrillation",
 f:[...yesno("htn","Uncontrolled hypertension"),...yesno("renal","Abnormal renal function"),...yesno("liver","Abnormal liver function"),...yesno("cva","Previous stroke"),
 ...yesno("bleed","Previous bleeding"),...yesno("inr","Labile INR"),{k:"age",l:"Age",u:"years",min:18,max:110},
@@ -1712,10 +1737,13 @@ return {val:Math.round(d*10)/10,unit:"",label:d<1?"Mixed with NAGMA":d<=2?"HAGMA
 note:"بيقولك لو فيه disorder تاني مخفي ورا الـ HAGMA."};}},
 {g:"Renal & electrolytes",id:"osmgap",name:"Osmolar gap",ar:"فجوة الأسمولية",src:"Standard toxicology",
 f:[{k:"osm",l:"Measured osmolality",u:"mOsm/kg",min:200,max:450},{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},
-{k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900},{k:"bun",l:"Urea (BUN)",u:"mg/dL",min:2,max:200}],
+{k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900},
+{k:"bun",l:"BUN",u:"mg/dL · مش urea mmol/L (urea mmol/L × 2.8 = BUN)",min:2,max:200}],
 run:v=>{ const g=v.osm-(2*v.na+v.glu/18+v.bun/2.8);
 return {val:Math.round(g),unit:"mOsm/kg",label:g<10?"طبيعي":g<20?"Slightly raised":"High · فكر في سُمّية",cls:g<10?"g":g<20?"a":"r",
-note:"لو الـ score عالي يبقى في مادة مش داخلة في الحساب زي alcohol أو ethylene glycol أو mannitol."};}},
+lines:[{k:"المحسوب",v:Math.round((2*v.na+v.glu/18+v.bun/2.8)*10)/10+" mOsm/kg",cls:"g"},
+{k:"BUN المدخل",v:v.bun+" mg/dL (÷2.8 = "+Math.round(v.bun/2.8*10)/10+" mmol/L urea)",cls:"g"}],
+note:"الحساب: measured osmolality − (2×Na + glucose/18 + BUN/2.8). خانة BUN بالـmg/dL بس — لو عندك urea بـmmol/L اضربها في 2.8 الأول. فجوة عالية معناها مادة مش داخلة في الحساب زي alcohol أو ethylene glycol أو mannitol."};}},
 {g:"Renal & electrolytes",id:"corrna",name:"Corrected sodium",ar:"الصوديوم المصحح للسكر",src:"Standard electrolyte correction",
 f:[{k:"na",l:"Sodium",u:"mmol/L",min:90,max:190},{k:"glu",l:"Glucose",u:"mg/dL",min:20,max:900}],
 run:v=>{ const c=v.na+1.6*(v.glu-100)/100;
@@ -1738,11 +1766,22 @@ f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight",u:"kg",min:20,m
 run:v=>{ let c=((140-v.age)*v.wt)/(72*v.cr); if(v.sex===1) c*=0.85;
 return {val:Math.round(c),unit:"mL/min",label:c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure",cls:c>=60?"g":c>=30?"a":"r",
 note:"ده اللي بيستخدم في تعديل جرعات الأدوية، مش الـ eGFR."};}},
-{g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول",src:"KDIGO AKI",
-f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:5000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},{k:"hrs",l:"Over hours",u:"hours",min:1,max:48}],
-run:v=>{ const r=v.vol/(v.wt*v.hrs);
-return {val:Math.round(r*100)/100,unit:"mL/kg/h",label:r<0.3?"KDIGO stage 2-3":r<0.5?"KDIGO stage 1":"كافي",cls:r<0.3?"r":r<0.5?"a":"g",
-note:"أقل من 0.5 لمدة 6 ساعات متصلة = AKI stage 1 حسب KDIGO."};}}
+{g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول وتصنيف KDIGO",src:"KDIGO 2012 · Table 2",
+f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:8000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},
+{k:"hrs",l:"Over hours",u:"ساعات · المدة اللي اتجمع فيها البول",min:1,max:48}],
+run:v=>{
+const r=v.vol/(v.wt*v.hrs);
+let stage="", cls="g";
+if(v.vol===0 && v.hrs>=12){ stage="KDIGO stage 3 · anuria 12 ساعة أو أكتر"; cls="r"; }
+else if(r<0.3 && v.hrs>=24){ stage="KDIGO stage 3 · أقل من 0.3 لمدة 24 ساعة"; cls="r"; }
+else if(r<0.5 && v.hrs>=12){ stage="KDIGO stage 2 · أقل من 0.5 لمدة 12 ساعة أو أكتر"; cls="r"; }
+else if(r<0.5 && v.hrs>=6){ stage="KDIGO stage 1 · أقل من 0.5 لمدة 6–12 ساعة"; cls="a"; }
+else if(r<0.5){ stage="المعدل واطي بس المدة أقل من 6 ساعات · مش كفاية لتصنيف KDIGO"; cls="a"; }
+else { stage="كافي"; }
+return {val:Math.round(r*100)/100,unit:"mL/kg/h",label:stage,cls:cls,
+lines:[{k:"المعدل",v:Math.round(r*100)/100+" mL/kg/h على "+v.hrs+" ساعة",cls:"g"},
+{k:"الكمية",v:v.vol+" mL على "+v.wt+" كجم",cls:"g"}],
+note:"تصنيف KDIGO بالبول محتاج المدة: stage 1 = أقل من 0.5 لمدة 6–12 ساعة، stage 2 = أقل من 0.5 لمدة 12 ساعة أو أكتر، stage 3 = أقل من 0.3 لمدة 24 ساعة أو anuria لمدة 12 ساعة. المعدل لوحده من غير مدة مش تصنيف."};}}
 ,{g:"Neuro",id:"gcs",name:"GCS",ar:"مقياس غلاسكو للوعي",src:"Teasdale & Jennett",
 f:[{k:"eye",l:"Eye opening",type:"choice",opts:[["4 · spontaneous",4],["3 · to speech",3],["2 · to pain",2],["1 · none",1]]},
 {k:"verbal",l:"Verbal",type:"choice",opts:[["5 · oriented",5],["4 · confused",4],["3 · inappropriate",3],["2 · sounds",2],["1T · intubated",1],["1 · none",1]]},
@@ -1803,31 +1842,52 @@ run:v=>{ const r=(v.pf>=400?0:v.pf>=300?1:v.pf>=200?2:v.pf>=100?3:4)
 +(v.cr<1.2?0:v.cr<2?1:v.cr<3.5?2:v.cr<5?3:4);
 return {val:r,unit:"of 24",label:r>=2?"Organ dysfunction present":r===1?"Borderline":"Normal",cls:r>=2?"r":r===1?"a":"g",
 note:"زيادة نقطتين أو أكتر = فشل عضو. الـ SOFA بيتابع التغير يوم بيوم، والفرق أهم من الرقم المطلق."};}}
-,{g:"General severity",id:"apache2",name:"APACHE II",ar:"خطورة المرض الحرجة",src:"Knaus 1985",
+,{g:"General severity",id:"apache2",name:"APACHE II",ar:"خطورة المرض الحرجة",src:"Knaus 1985 · جدول 12 متغير",
 f:[{k:"temp",l:"Temperature",u:"°C",min:25,max:44,step:0.1},{k:"map",l:"MAP",u:"mmHg",min:20,max:200},
 {k:"hr",l:"Heart rate",u:"/min",min:10,max:250},{k:"rr",l:"Respiratory rate",u:"/min",min:2,max:80},
-{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"ph",l:"Arterial pH",u:"",min:6.5,max:7.9,step:0.01},
+{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},
+{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},
+{k:"paco2",l:"PaCO2 (لو FiO2 ≥ 0.5 · اختياري)",u:"mmHg",min:10,max:120,opt:1},
+{k:"ph",l:"Arterial pH",u:"",min:6.5,max:7.9,step:0.01},
 {k:"na",l:"Sodium",u:"mmol/L",min:90,max:200},{k:"k",l:"Potassium",u:"mmol/L",min:1,max:9,step:0.1},
-{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:20,step:0.1},{k:"hct",l:"Haematocrit",u:"%",min:5,max:75},
+{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:20,step:0.1},
+{k:"arf",l:"Acute renal failure",type:"choice",opts:[["No",0],["Yes",1]]},
+{k:"hct",l:"Haematocrit",u:"%",min:5,max:75},
 {k:"wbc",l:"WBC",u:"×1000/µL",min:0.2,max:80,step:0.1},{k:"gcs",l:"GCS",u:"3 – 15",min:3,max:15},
 {k:"age",l:"Age",u:"years",min:16,max:110},
 {k:"chronic",l:"Chronic health",type:"choice",opts:[["none",0],["elective post-op",2],["non-operative or emergency post-op",5]]}],
-run:v=>{ const P=(x,rows)=>{ for(const [lim,pt] of rows) if(x<=lim) return pt; return rows[rows.length-1][1]; };
+run:v=>{
 const t=v.temp>=41?4:v.temp>=39?3:v.temp>=38.5?1:v.temp>=36?0:v.temp>=34?1:v.temp>=32?2:v.temp>=30?3:4;
 const mp=v.map>=160?4:v.map>=130?3:v.map>=110?2:v.map>=70?0:v.map>=50?2:4;
 const hr=v.hr>=180?4:v.hr>=140?3:v.hr>=110?2:v.hr>=70?0:v.hr>=55?2:v.hr>=40?3:4;
 const rr=v.rr>=50?4:v.rr>=35?3:v.rr>=25?1:v.rr>=12?0:v.rr>=10?1:v.rr>=6?2:4;
-const ox=v.pao2>70?0:v.pao2>=61?1:v.pao2>=55?3:4;
+const highFi = v.fio2>=0.5;
+let ox, oxTxt;
+if(highFi){
+if(v.paco2===undefined||isNaN(v.paco2)) return {val:"—",unit:"",label:"مدخلات ناقصة · PaCO2 مطلوب لو FiO2 0.5 أو أكتر",cls:"a",lines:[],
+note:"في APACHE II لما FiO2 0.5 أو أكتر بنستخدم A-a gradient، ولازم PaCO2 لحسابه."};
+const aa=v.fio2*(760-47)-v.paco2/0.8-v.pao2;
+ox = aa>=500?4:aa>=350?3:aa>=200?2:0;
+oxTxt="A-a "+Math.round(aa)+" mmHg · +"+ox;
+} else {
+ox = v.pao2>70?0:v.pao2>=61?1:v.pao2>=55?3:4;
+oxTxt="PaO2 "+v.pao2+" · +"+ox;
+}
 const ph=v.ph>=7.7?4:v.ph>=7.6?3:v.ph>=7.5?1:v.ph>=7.33?0:v.ph>=7.25?2:v.ph>=7.15?3:4;
 const na=v.na>=180?4:v.na>=160?3:v.na>=155?2:v.na>=150?1:v.na>=130?0:v.na>=120?2:v.na>=111?3:4;
 const k=v.k>=7?4:v.k>=6?3:v.k>=5.5?1:v.k>=3.5?0:v.k>=3?1:v.k>=2.5?2:4;
-const cr=v.cr>=3.5?4:v.cr>=2?3:v.cr>=1.5?2:v.cr>=0.6?0:2;
+let cr=v.cr>=3.5?4:v.cr>=2?3:v.cr>=1.5?2:v.cr>=0.6?0:2;
+const crBase=cr; if(v.arf===1) cr=cr*2;
 const hct=v.hct>=60?4:v.hct>=50?2:v.hct>=46?1:v.hct>=30?0:v.hct>=20?2:4;
 const wbc=v.wbc>=40?4:v.wbc>=20?2:v.wbc>=15?1:v.wbc>=3?0:v.wbc>=1?2:4;
-const sc=t+mp+hr+rr+ox+ph+na+k+cr+hct+wbc+(15-v.gcs)+ (v.age>=75?6:v.age>=65?5:v.age>=55?3:v.age>=45?2:0) + v.chronic;
+const gcsPts=15-v.gcs;
+const ageP=v.age>=75?6:v.age>=65?5:v.age>=55?3:v.age>=45?2:0;
+const sc=t+mp+hr+rr+ox+ph+na+k+cr+hct+wbc+gcsPts+ageP+v.chronic;
 const risk=sc<=4?"< 4%":sc<=9?"4 – 8%":sc<=14?"8 – 15%":sc<=19?"15 – 25%":sc<=24?"25 – 40%":sc<=29?"40 – 55%":sc<=34?"55 – 73%":"> 73%";
 return {val:sc,unit:"of 71",label:"Hospital mortality about "+risk,cls:sc<=9?"g":sc<=19?"a":"r",
-note:"الـ APACHE II بياخد أسوأ قيمة في أول 24 ساعة. لو المريض مش متنفس صناعي بند الأكسجين بيبقى PaO2، ولو على FiO2 عالية بتستخدم A-a gradient في النسخة الأصلية."};}}
+lines:[{k:"Oxygenation",v:oxTxt,cls:"g"},{k:"Creatinine",v:v.cr+" mg/dL · +"+crBase+(v.arf===1?" ×2 (ARF) = +"+cr:""),cls:"g"},
+{k:"GCS",v:v.gcs+" · 15−GCS = +"+gcsPts,cls:"g"},{k:"Age",v:v.age+" · +"+ageP,cls:"g"}],
+note:"الـAPACHE II بياخد أسوأ قيمة في أول 24 ساعة. الأكسجين: لو FiO2 0.5 أو أكتر بيتحسب A-a gradient (أقل من 200 = 0، 200–349 = 2، 350–499 = 3، 500 أو أكتر = 4)، ولو أقل من 0.5 بيتحسب PaO2. الكرياتينين بيتضاعف لو فيه acute renal failure. الـGCS بيتحسب 15 − GCS."};}}
 ,{g:"Hepatic/GI",id:"childpugh",name:"Child-Pugh",ar:"تصنيف شدة تليف الكبد",src:"Child-Turcotte-Pugh",
 f:[{k:"bili",l:"Bilirubin",u:"mg/dL",min:0.2,max:30,step:0.1},
 {k:"alb",l:"Albumin",u:"g/dL",min:1,max:5.5,step:0.1},
@@ -1840,20 +1900,25 @@ const i=v.inr<1.7?1:v.inr<=2.3?2:3;
 const t=b+a+i+v.asc+v.enc;
 return {val:t,unit:"of 15",label:t<=6?"Class A":t<=9?"Class B":"Class C",cls:t<=6?"g":t<=9?"a":"r",
 note:"Class A بيقعد سنين، Class C متوسط البقيا شهور. التصنيف بيستخدم في قرارات الزرع والجراحة."};}}
-,{g:"Hepatic/GI",id:"meldna",name:"MELD-Na",ar:"أولوية زرع الكبد",src:"UNOS / OPTN",
+,{g:"Hepatic/GI",id:"meldna",name:"MELD-Na",ar:"أولوية زرع الكبد",src:"OPTN Policy 9.1.D · تعديل الصوديوم بس لو MELD > 11",
 f:[{k:"bili",l:"Bilirubin",u:"mg/dL",min:0.2,max:40,step:0.1},
 {k:"inr",l:"INR",u:"",min:0.8,max:10,step:0.1},
 {k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
 {k:"na",l:"Sodium",u:"mmol/L",min:110,max:150}],
-run:v=>{ const b=Math.max(1,v.bili), i=Math.max(1,v.inr), c=Math.min(4,Math.max(1,v.cr));
+run:v=>{
+const b=Math.max(1,v.bili), i=Math.max(1,v.inr), c=Math.min(4,Math.max(1,v.cr));
 let m=3.78*Math.log(b)+11.2*Math.log(i)+9.57*Math.log(c)+6.43;
-m=Math.min(40,Math.max(6,m));
+m=Math.min(40,Math.max(6,Math.round(m)));
 const na=Math.min(137,Math.max(125,v.na));
-let s=m+1.32*(137-na)-0.033*m*(137-na);
-s=Math.min(40,Math.max(6,s));
-return {val:Math.round(s),unit:"of 40",label:s<10?"Low":" ".trim()+(s<20?"Moderate":s<30?"High":"> 30 · very high"),cls:s<10?"g":s<20?"a":"r",
-note:"كل ما الرقم زاد، أولوية الزرع زادت. الكرياتينين بيتحسب بحد أقصى 4، والصوديوم بين 125 و137."};}}
-,{g:"Hepatic/GI",id:"ranson",name:"Ranson",ar:"شدة التهاب البنكرياس",src:"Ranson 1974",
+const adjusted = m>11;
+let sc=m;
+if(adjusted){ sc=m+1.32*(137-na)-0.033*m*(137-na); sc=Math.min(40,Math.max(6,Math.round(sc))); }
+return {val:sc,unit:"of 40",label:sc<10?"Low":sc<20?"Moderate":sc<30?"High":"Very high · أعلى من 30",cls:sc<10?"g":sc<20?"a":"r",
+lines:[{k:"MELD الخام",v:m+" نقطة",cls:"g"},
+{k:"الصوديوم المستخدم",v:na+" mmol/L"+(v.na<125?" · اتحسب على 125":(v.na>137?" · اتحسب على 137":""))+" · المدخل "+v.na,cls:"g"},
+{k:"تعديل الصوديوم",v:adjusted?"اتطبق · MELD فوق 11":"مش بيتطبق · MELD 11 أو أقل",cls:adjusted?"a":"g"}],
+note:"MELD = 3.78×ln(bilirubin) + 11.2×ln(INR) + 9.57×ln(creatinine) + 6.43، وأي قيمة أقل من 1 بتتحسب 1، والكرياتينين بحد أقصى 4. تعديل الصوديوم = MELD + 1.32×(137−Na) − 0.033×MELD×(137−Na)، والصوديوم محصور بين 125 و137، وبيتطبق بس لما MELD فوق 11 حسب سياسة OPTN."};}}
+,{g:"Hepatic/GI",id:"ranson",name:"Ranson",ar:"شدة التهاب البنكرياس",src:"Ranson 1974 · 11 معيار",
 f:[{k:"age",l:"Age over 55",type:"choice",opts:[["No",0],["Yes",1]]},
 {k:"wbc",l:"WBC",u:"×1000/µL",min:1,max:60},
 {k:"glu",l:"Glucose",u:"mg/dL",min:40,max:800},
@@ -1863,11 +1928,17 @@ f:[{k:"age",l:"Age over 55",type:"choice",opts:[["No",0],["Yes",1]]},
 {k:"bunrise",l:"BUN rise over 48h",u:"mg/dL",min:0,max:80},
 {k:"ca",l:"Calcium",u:"mg/dL",min:4,max:12,step:0.1},
 {k:"pao2",l:"PaO2",u:"mmHg",min:30,max:500},
+{k:"bd",l:"Base deficit",u:"mEq/L",min:0,max:30,step:0.1},
 {k:"fluid",l:"Fluid sequestration",u:"L",min:0,max:15,step:0.1}],
-run:v=>{ const a=v.age+(v.wbc>16?1:0)+(v.glu>200?1:0)+(v.ldh>350?1:0)+(v.ast>250?1:0)
-+(v.hctdrop>10?1:0)+(v.bunrise>5?1:0)+(v.ca<8?1:0)+(v.pao2<60?1:0)+(v.fluid>6?1:0);
-return {val:a,unit:"of 10",label:a<=2?"Mild":a<=4?"Moderate":a<=6?"Severe":"Very severe",cls:a<=2?"g":a<=4?"a":"r",
-note:"الـ Ranson بياخد قيم الدخول وقيم بعد 48 ساعة. 3 أو أكتر معناها محتاج مراقبة قريبة وسوائل مكثفة."};}}
+run:v=>{
+const parts=[["Age > 55",v.age],["WBC > 16",v.wbc>16?1:0],["Glucose > 200",v.glu>200?1:0],
+["LDH > 350",v.ldh>350?1:0],["AST > 250",v.ast>250?1:0],["Hct fall > 10%",v.hctdrop>10?1:0],
+["BUN rise ≥ 5",v.bunrise>=5?1:0],["Calcium < 8",v.ca<8?1:0],["PaO2 < 60",v.pao2<60?1:0],
+["Base deficit > 4",v.bd>4?1:0],["Fluid > 6 L",v.fluid>6?1:0]];
+const sc=parts.reduce((a,x)=>a+x[1],0);
+return {val:sc,unit:"of 11",label:sc<=2?"Mild":sc<=4?"Moderate":sc<=6?"Severe":"Very severe",cls:sc<=2?"g":sc<=4?"a":"r",
+lines:parts.map(x=>({k:x[0],v:x[1]?"+1":"0",cls:x[1]?"a":"g"})),
+note:"الـRanson الأصلي 11 معيار: 5 عند الدخول (سن > 55، WBC > 16، جلوكوز > 200، AST > 250، LDH > 350) و6 بعد 48 ساعة (كالسيوم < 8، هبوط الهيماتوكريت > 10%، PaO2 < 60، ارتفاع BUN ≥ 5، base deficit > 4، تسرب سوائل > 6 لتر). الـmodified Ranson للحصوة 10 معايير وعتباته مختلفة."};}}
 ,{g:"Hepatic/GI",id:"bisap",name:"BISAP",ar:"شدة التهاب البنكرياس (BISAP)",src:"Wu 2008",
 f:[{k:"bun",l:"BUN",u:"mg/dL",min:2,max:150},
 ...yesno("mental","Impaired mental status"),
