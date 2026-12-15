@@ -500,11 +500,14 @@ by:"د حسام مختار", topic:"هيماتولوجي", pages:5, ext:"webp", 
 ];
 const LEC={open:null, i:0, audio:null, urls:{}};
 function lecPages(l){ return Array.from({length:l.pages},(_,i)=>String(i+1).padStart(2,"0")); }
-function lecPageRel(l,p){ return l.id+"/"+p+"."+l.ext; }
+function lecPageRels(l,p){ const a=l.id+"/"+p+".webp", b=l.id+"/"+p+".png"; return l.ext==="png"?[b,a]:[a,b]; }
 function lecAudioRel(l){ return l.id+".ogg"; }
 async function lecAsset(rel){
 if(LEC.urls[rel]) return LEC.urls[rel];
-try{ const h=await fetch("lectures/"+rel,{method:"HEAD"}); if(h.ok){ LEC.urls[rel]="lectures/"+rel; return LEC.urls[rel]; } }catch(e){}
+const cands=[rel].concat(rel.endsWith(".webp")?[rel.replace(/\.webp$/,".png")]:[rel.replace(/\.png$/,".webp")]);
+for(const c of cands){
+try{ const h=await fetch("lectures/"+c,{method:"HEAD"}); if(h.ok){ LEC.urls[rel]="lectures/"+c; return LEC.urls[rel]; } }catch(e){}
+}
 const n=LEC_CHUNKS[rel]; if(!n) return "lectures/"+rel;
 let b64="";
 for(let i=0;i<n;i++){ const r=await fetch("lectures/"+rel.replace(/\//g,"__")+"."+i+".b64",{cache:"force-cache"});
@@ -518,13 +521,13 @@ function lecOpen(id,i){ const l=LECTURES.find(x=>x.id===id); if(!l) return; LEC.
 async function lecHydrate(){
 const l=LECTURES.find(x=>x.id===LEC.open); if(!l) return;
 const img=document.getElementById("lecimgel");
-if(img){ try{ const u=await lecAsset(lecPageRel(l,lecPages(l)[LEC.i])); if(document.getElementById("lecimgel")) document.getElementById("lecimgel").src=u; }
+if(img){ try{ const u=await lecAsset(lecPageRels(l,lecPages(l)[LEC.i])[0]); if(document.getElementById("lecimgel")) document.getElementById("lecimgel").src=u; }
 catch(e){ const st=document.getElementById("lecastat"); if(st) st.textContent="الصورة مش راضية تتحمّل — جرّب تاني"; } }
 }
 async function lecHydrateThumbs(){
 for(const l of LECTURES){
 const el=document.querySelector('[data-lecimg="'+l.id+'"]'); if(!el) continue;
-try{ el.src=await lecAsset(lecPageRel(l,"01")); }catch(e){}
+try{ el.src=await lecAsset(lecPageRels(l,"01")[0]); }catch(e){}
 }
 }
 function lecToggleAudio(l){
