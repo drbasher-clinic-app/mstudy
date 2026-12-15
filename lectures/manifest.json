@@ -46,7 +46,7 @@
    "04"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-03.ogg"
  },
  {
   "id": "lecture-04",
@@ -78,7 +78,7 @@
    "05"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-05.ogg"
  },
  {
   "id": "lecture-06",
@@ -95,7 +95,7 @@
    "05"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-06.ogg"
  },
  {
   "id": "lecture-07",
@@ -112,7 +112,7 @@
    "05"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-07.ogg"
  },
  {
   "id": "lecture-08",
@@ -128,7 +128,7 @@
    "04"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-08.ogg"
  },
  {
   "id": "lecture-09",
@@ -144,7 +144,7 @@
    "04"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-09.ogg"
  },
  {
   "id": "lecture-10",
@@ -160,7 +160,7 @@
    "04"
   ],
   "ext": "png",
-  "audio": null
+  "audio": "lecture-10.ogg"
  },
  {
   "id": "rhem-01",
