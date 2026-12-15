@@ -2229,7 +2229,7 @@ document.addEventListener("touchend",e=>{ if(LEC_X===null) return; const t=e.tar
 const dx=(e.changedTouches[0].clientX-LEC_X); LEC_X=null;
 if(Math.abs(dx)<40) return;
 const l=LECTURES.find(x=>x.id===LEC.open); if(!l) return;
-if(dx<0) LEC.i=Math.min(l.pages-1,LEC.i+1); else LEC.i=Math.max(0,LEC.i-1);
+if(dx<0) LEC.i=Math.min(lecPages(l).length-1,LEC.i+1); else LEC.i=Math.max(0,LEC.i-1);
 render(); },{passive:true});
 document.addEventListener("click",e=>{
 const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic],[data-wrongopen],[data-wrongone],[data-lecopen],[data-lecaud]");
@@ -2348,7 +2348,7 @@ case "examstart": examStart(); render(); break;
 case "irwindl": irwinLoadAll(); render(); break;
 case "lecclose": lecStop(); render(); break;
 case "lecprev": if(LEC.open){ LEC.i=Math.max(0,LEC.i-1); render(); } break;
-case "lecnext": { if(LEC.open){ const l=LECTURES.find(x=>x.id===LEC.open); if(l) LEC.i=Math.min(l.pages-1,LEC.i+1); render(); } break; }
+case "lecnext": { if(LEC.open){ const l=LECTURES.find(x=>x.id===LEC.open); if(l) LEC.i=Math.min(lecPages(l).length-1,LEC.i+1); render(); } break; }
 case "lecaudio": { const l=LECTURES.find(x=>x.id===LEC.open); if(l) lecToggleAudio(l); break; }
 case "examwrong": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
 if(route==="/exam") render(); else location.hash="#/exam"; break; }
