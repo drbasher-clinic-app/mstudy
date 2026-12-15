@@ -2,7 +2,7 @@
  {
   "id": "lecture-01",
   "n": 1,
-  "title": "Introduction to Hematology",
+  "title": "مقدمة الهيماتولوجي: الهيماتوبويسيس والأنيميا",
   "ar": "الهيماتولوجي · الأساسيات",
   "by": "د حسام مختار",
   "topic": "هيماتولوجي",
@@ -31,5 +31,36 @@
   ],
   "ext": "png",
   "audio": "lecture-02.ogg"
+ },
+ {
+  "id": "lecture-03",
+  "n": 3,
+  "title": "إزاي تقيّم أي أنيميا: approach الـ microcytic",
+  "ar": "Approach to microcytic anemia",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ],
+  "ext": "png",
+  "audio": null
+ },
+ {
+  "id": "lecture-04",
+  "n": 4,
+  "title": "أنيميا المرض المزمن و sideroblastic",
+  "ar": "Anemia of chronic disease & sideroblastic",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
