@@ -206,6 +206,19 @@ const m={};
 DB.user.history.forEach(x=>{ if(!m[x.qid]||x.ts>=m[x.qid].ts) m[x.qid]=x; });
 return m;
 }
+/* ===== اللي غلطت فيه: مشتق من آخر إجابة لكل سؤال، مش تخزين جديد ===== */
+const SRC_PALETTE=["#6FD3B4","#7FB2F0","#E0A46A","#C79BF0","#E38FA8","#9FD26B","#5FC9D6","#F0C86A","#8FA8F0","#D98FB0","#6FD0A8","#B7C9DA"];
+function srcIdx(src){
+const list=[...new Set(bank().map(q=>q.src).filter(Boolean))].sort();
+const i=list.indexOf(src);
+return i<0?0:i%SRC_PALETTE.length;
+}
+const srcColor = src => SRC_PALETTE[srcIdx(src)];
+function wrongQs(){
+const latest=latestByQ();
+return Object.keys(latest).map(id=>({q:bank().find(x=>x.id===id),rec:latest[id]}))
+.filter(x=>x.q&&!isRight(x.rec)).sort((a,b)=>b.rec.ts-a.rec.ts);
+}
 function stats(){
 const h = DB.user.history;
 const now = Date.now();
@@ -285,7 +298,7 @@ if(el()) el().textContent=VOICE_STOP?"وقفت.":"خلصت أخطاء النها
 }
 function examStart(){
 const n=Math.min(DB.user.examCount||30, bank().length);
-E.on=true; E.ids=bank().slice(0,n).map(q=>q.id); E.i=0; E.ans={}; E.done=false;
+E.on=true; E.ids=bank().slice(0,n).map(q=>q.id); E.i=0; E.ans={}; E.done=false; E.drill=false;
 E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
 if(E.timer) clearInterval(E.timer);
 E.timer=setInterval(()=>{ if(!E.on||E.done) return;
@@ -293,6 +306,21 @@ const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
 const c=document.getElementById("clock");
 if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
 if(left<=0) examFinish(); },1000);
+}
+function examStartDrill(ids){
+const all=wrongQs().map(x=>x.q.id);
+const list=(ids&&ids.length?ids:all).filter(id=>bank().some(q=>q.id===id));
+if(!list.length) return false;
+const n=Math.min(DB.user.examCount||30, list.length);
+E.on=true; E.ids=list.slice(0,n); E.i=0; E.ans={}; E.done=false; E.drill=true;
+E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
+if(E.timer) clearInterval(E.timer);
+E.timer=setInterval(()=>{ if(!E.on||E.done) return;
+const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
+const c=document.getElementById("clock");
+if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+if(left<=0) examFinish(); },1000);
+return true;
 }
 function examFinish(){
 if(E.timer) clearInterval(E.timer);
@@ -487,6 +515,7 @@ return header() + `
 <button class="addbtn" data-act="start5">كويز سريع · 5 أسئلة · دقيقتين ←</button>
 <button class="addbtn" data-act="startfree">جلسة حرة · 10 أسئلة · من غير وقت ←</button>
 <button class="addbtn" data-act="examgo">امتحان محاكي · ${DB.user.examCount||30} سؤال في ${DB.user.examMinutes||45} دقيقة ←</button>
+<a class="addbtn" href="#/wrong" style="text-align:center;text-decoration:none">اللي غلطت فيه · ${wrongQs().length} سؤال ←</a>
 </div>
 </div>
 ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" style="border-style:solid;border-color:var(--gold)">⤓ ثبّت التطبيق على الموبايل</button>`:""}
@@ -502,6 +531,50 @@ ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" styl
 <span>السلم: 1 · 3 · 7 · 21 · 45 يوم · أي غلطة ترجّعه لأول السلم</span></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
 <div class="pill a">${s.dueWeek}</div>${dm()}</div></button>`;
+},
+"/wrong": ()=>{
+const wid=params.get("id");
+if(wid){
+const q=bank().find(x=>x.id===wid);
+if(!q) return header()+`<a class="backlink" href="#/wrong">← رجوع</a><h1 class="h1">السؤال مش موجود</h1>`;
+const rec=lastRec(wid);
+return header()+`
+<a class="backlink" href="#/wrong">← اللي غلطت فيه</a>
+<div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${esc(q.exam||"")}</span>
+${rec&&!isRight(rec)?`<span class="pill r">آخر إجابة غلط · ${fmtDate(rec.ts)}</span>`:`<span class="pill g">اتجاوب صح</span>`}</div>
+<p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
+<div>${q.opts.map((o,i)=>`<div class="opt ${i===q.ans?"ok":""}"><div class="k">${"ABCDE"[i]}</div><p dir="ltr" style="text-align:left">${esc(o)}</p></div>`).join("")}</div>
+<div class="feedback ok" style="margin-top:12px">
+<b>الإجابة الصح: <span class="en">${"ABCDE"[q.ans]}</span></b>
+<div class="xs muted" style="margin-top:7px">الشرح</div>
+<div style="margin-top:3px" dir="auto">${bi(q.why||"")}</div>
+<div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src||"")}</span></div>
+</div>
+<button class="btn gold" data-wrongone="${esc(q.id)}" style="margin-top:12px">أعد السؤال ده</button>`;
+}
+const list=wrongQs();
+const legend=[...new Set(list.map(x=>x.q.src).filter(Boolean))].sort()
+.map(src=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:0 10px 6px 0"><span style="width:9px;height:9px;border-radius:50%;background:${srcColor(src)};display:inline-block"></span><span class="en">${esc(src)}</span></span>`).join("");
+return header()+`
+<a class="backlink" href="#/questions">← بنك الأسئلة</a>
+<h1 class="h1">اللي غلطت فيه</h1>
+<p class="sub">${list.length?list.length+" سؤال آخر إجابة عليهم غلط · السؤال يخرج من القايمة أول ما تجاوبه صح":"مفيش أسئلة غلط لحد دلوقتي"}</p>
+${list.length?`
+<button class="btn gold" data-act="wrongdrill" style="margin-bottom:12px">اختبرني فيهم · ${Math.min(DB.user.examCount||30,list.length)} سؤال</button>
+<div class="list">${list.map(({q,rec})=>`
+<div class="item" style="align-items:flex-start">
+<div class="t">
+<b style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:${srcColor(q.src)};display:inline-block;flex:none"></span>${esc(q.topic)}</b>
+<span dir="ltr" style="text-align:left">${esc(q.stem.slice(0,110))}${q.stem.length>110?"…":""}</span>
+<span class="xs muted" dir="ltr" style="text-align:left">${esc(q.src||"")} · ${fmtDate(rec.ts)}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center;flex:none">
+<button class="chip" data-wrongopen="${esc(q.id)}">افتح</button>
+<button class="chip" data-wrongone="${esc(q.id)}">أعد</button>
+</div>
+</div>`).join("")}</div>
+<p class="ref" style="margin-top:14px;line-height:2">اللون بيدل على المصدر: ${legend}</p>`
+:`<div class="warn"><b>مفيش أسئلة غلط لحد دلوقتي</b><span>أي سؤال تجاوبه غلط هيظهر هنا، ويخرج من القايمة أول ما تجاوبه صح. القايمة بتتحفظ مع باقي تقدمك على الجهاز.</span></div>`}`;
 },
 "/calc": ()=>{
 const id=params.get("id");
@@ -584,7 +657,12 @@ return header()+`
 <div class="sec"><h2>توزيع الموضوعات</h2></div>
 <div class="list">${rows||`<p class="sub">—</p>`}</div>
 <div class="sec"><h2>اللي غلط</h2><span class="xs muted">${wrong.length}</span></div>
-<div class="list">${wrong.map(q=>`<div class="cw"><b>${esc(q.topic)}</b><div class="m" dir="ltr" style="text-align:left">${esc(q.stem.slice(0,120))}…</div></div>`).join("")||`<p class="sub">مفيش غلط.</p>`}</div>
+<div class="list">${wrong.map(q=>`<div class="cw"><b>${esc(q.topic)}</b><div class="m" dir="ltr" style="text-align:left">${esc(q.stem.slice(0,120))}…</div>
+${E.drill?`<div class="xs muted" style="margin-top:6px">الإجابة الصح: <span class="en">${"ABCDE"[q.ans]}</span></div>
+<div style="margin-top:4px" dir="auto">${bi(q.why||"")}</div>
+<div class="xs muted" style="margin-top:5px">المصدر: <span class="en">${esc(q.src||"")}</span></div>`:""}
+</div>`).join("")||`<p class="sub">مفيش غلط.</p>`}</div>
+${E.drill?`<button class="btn ghost" data-act="examwrong" style="margin-top:10px">أعد اللي غلط</button>`:""}
 <button class="btn gold" data-act="examreset" style="margin-top:12px">امتحان جديد</button>`;
 }
 return header()+`
@@ -596,6 +674,11 @@ return header()+`
 <div class="krow"><span>البنك فيه</span><b>${avail} سؤال</b></div>
 </div>
 <button class="btn gold" data-act="examstart">ابدأ الامتحان</button>
+${(()=>{const w=wrongQs();const n=Math.min(DB.user.examCount||30,w.length);
+return w.length
+? `<button class="btn ghost" data-act="examwrong" style="margin-top:9px">اختبرني في اللي غلطت فيه · ${n} سؤال</button>
+<a class="ref gold" href="#/wrong" style="display:block;margin-top:9px">شوف قايمة اللي غلطت فيه (${w.length}) ←</a>`
+: `<button class="btn ghost" disabled style="margin-top:9px;opacity:.45">اختبرني في اللي غلطت فيه · مفيش أسئلة غلط لحد دلوقتي</button>`;})()}
 <p class="ref">العدد والوقت بيتعدلوا من الإعدادات.</p>`;
 }
 const q=bank().find(x=>x.id===E.ids[E.i]);
@@ -1905,7 +1988,7 @@ requestAnimationFrame(()=>{ const n=document.getElementById(id); if(n){ n.focus(
 });
 }
 document.addEventListener("click",e=>{
-const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic]");
+const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic],[data-wrongopen],[data-wrongone]");
 if(!el) return;
 if(el.dataset.opt!==undefined){
 if(Q.session && !Q.session.done){
@@ -1945,6 +2028,8 @@ return; }
 if(el.dataset.cf!==undefined){ const p=new URLSearchParams(params); p.set("f",el.dataset.cf);
 location.hash="#/competency?"+p; return; }
 if(el.dataset.topic!==undefined){ location.hash="#/topic?t="+encodeURIComponent(el.dataset.topic); return; }
+if(el.dataset.wrongopen!==undefined){ location.hash="#/wrong?id="+encodeURIComponent(el.dataset.wrongopen); return; }
+if(el.dataset.wrongone!==undefined){ if(examStartDrill([el.dataset.wrongone])) location.hash="#/exam"; else toast("مش لاقي السؤال"); return; }
 if(el.dataset.examopt!==undefined){
 if(E.on && !E.done){ const q=bank().find(x=>x.id===E.ids[E.i]);
 if(q){ E.ans[q.id]=+el.dataset.examopt; render(); } }
@@ -2013,9 +2098,13 @@ addCase(tp,($("#cdate").value||"").trim(),($("#cpoint").value||"").trim());
 $("#overlay").innerHTML=""; location.hash="#/topic?t="+encodeURIComponent(tp); toast("اتحفظت الحالة"); break; }
 case "examgo": E.on=false; E.done=false; location.hash="#/exam"; break;
 case "examstart": examStart(); render(); break;
+case "examwrong": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
+if(route==="/exam") render(); else location.hash="#/exam"; break; }
+case "wrongdrill": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
+location.hash="#/exam"; break; }
 case "examnext": if(E.i+1<E.ids.length){ E.i++; render(); } break;
 case "examsubmit": examFinish(); render(); break;
-case "examreset": E.on=false; E.done=false; E.ans={}; if(route==="/exam") render(); else location.hash="#/exam"; break;
+case "examreset": E.on=false; E.done=false; E.ans={}; E.drill=false; if(route==="/exam") render(); else location.hash="#/exam"; break;
 case "voice": voiceReview("voicestat"); break;
 case "voicestop": VOICE_STOP=true; stopSpeech(); break;
 case "saveexam": {
@@ -2131,4 +2220,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+  </html>
