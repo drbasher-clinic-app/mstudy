@@ -549,7 +549,7 @@ const pages=lecPages(l);
 return `<div class="lecview">
 <div class="row between" style="padding:10px 14px;align-items:center">
 <button class="chip" data-act="lecclose">✕ قفل</button>
-<b class="sm">${LEC.i+1} / ${pages.length}</b>
+<b class="sm" dir="ltr">${LEC.i+1} / ${pages.length}</b>
 <button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</button>
 </div>
 <div id="lecimg" style="position:relative;overflow:hidden;touch-action:pan-y;min-height:200px">
@@ -2465,4 +2465,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+</html>
