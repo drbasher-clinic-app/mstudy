@@ -145,5 +145,21 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "lecture-10",
+  "n": 10,
+  "title": "فشل النخاع: الأنيميا الأبلاستيك",
+  "ar": "Bone marrow failure: aplastic anemia",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
