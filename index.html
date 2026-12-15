@@ -1953,7 +1953,7 @@ if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
 /* ============================ book question packs ============================ */
-const PACK_BUILD = 1;
+const PACK_BUILD = 2;
 const PACKS = [
 {k:"fficm",  u:"pack-fficm.json"},
 {k:"sce1",   u:"pack-sce-1.json"},
@@ -1971,17 +1971,22 @@ const books=["Single Best Answer Questions for the Final FFICM","Best of Five MC
 return (DB.user.سؤال||[]).filter(q=>books.indexOf(q.src)>=0).length; }
 function packLastDate(){ const st=packState(); const ts=Object.values(st).map(x=>x&&x.at).filter(Boolean);
 return ts.length? Math.max.apply(null,ts) : null; }
-function mergePack(rows, src){
+function mergePack(rows, src, update){
 const cur=DB.user.سؤال||(DB.user.سؤال=[]);
-const ids=new Set(cur.map(q=>q.id));
-let added=0;
+const byId=new Map(cur.map(q=>[q.id,q]));
+let added=0, updated=0;
 rows.forEach(r=>{
 const [id,topic,stem,opts,ans,why]=r;
-if(ids.has(id)) return;
-cur.push({id:id, domain:"Critical care", topic:topic, exam:"Critical care", stem:stem, opts:opts, ans:ans, src:src, why:why});
-ids.add(id); added++;
+const have=byId.get(id);
+if(have){
+if(update){ have.topic=topic; have.stem=stem; have.opts=opts; have.ans=ans; have.why=why; have.src=src; updated++; }
+return;
+}
+if(update) return;   // deleted by the user: never resurrect on a pack update
+const q={id:id, domain:"Critical care", topic:topic, exam:"Critical care", stem:stem, opts:opts, ans:ans, src:src, why:why};
+cur.push(q); byId.set(id,q); added++;
 });
-return added;
+return {added:added, updated:updated};
 }
 let PACK_OFFLINE=false;
 async function syncPacks(){
@@ -1995,8 +2000,8 @@ if(!res.ok) continue;
 const data=await res.json();
 if(!data || !data.questions) continue;
 p.src=data.src;
-const added=mergePack(data.questions, data.src);
-st[p.k]={build:PACK_BUILD, at:Date.now(), n:added};
+const res2=mergePack(data.questions, data.src, !!done);
+st[p.k]={build:PACK_BUILD, at:Date.now(), n:res2.added, u:res2.updated};
 save();
 render();
 }catch(e){ PACK_OFFLINE=true; if(!packCount()) render(); }
@@ -2010,4 +2015,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+                                                                 </html>
