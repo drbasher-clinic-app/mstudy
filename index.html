@@ -256,7 +256,7 @@ s:'<path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/>',
 i:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 21 21"/>'
 };
 function nav(){
-const items=[["/questions","أسئلة","q"],["/guidelines","جايدلاينز","g"],["/maps","خرائط","m"],["/irwin","Irwin","i"],["/competency","المهارات","c"],["/notes","ملاحظاتي","n"]];
+const items=[["/questions","أسئلة","q"],["/guidelines","جايدلاينز","g"],["/maps","خرائط","m"],["/competency","المهارات","c"],["/notes","ملاحظاتي","n"]];
 $("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${route===h?"on":""}">
 <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
 }
@@ -449,7 +449,7 @@ const ql=q.toLowerCase();
 const hit=IRWIN_INDEX.filter(c=>!ql||c.t.toLowerCase().includes(ql)||(c.s||"").toLowerCase().includes(ql));
 const secs=[...new Set(IRWIN_INDEX.map(c=>c.s))];
 return header()+head+`
-<input id="irwinq" placeholder="دور بعنوان الفصل…" value="${esc(q)}" dir="ltr" style="text-align:left">
+<input id="irwinq" placeholder="دور بعنوان الفصل…" value="${esc(q)}" dir="ltr" style="text-align:left;width:100%">
 <div class="xs muted" style="margin:8px 0 2px">${hit.length} فصل${ql?" مطابق":""}</div>
 ${secs.map(s=>{ const cs=hit.filter(c=>c.s===s); if(!cs.length) return "";
 return `<div class="sec"><h2 style="font-size:14px">${esc(s.replace(/^Section \d+ /,""))}</h2><span class="xs muted">${cs.length}</span></div>
@@ -461,7 +461,7 @@ const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
 let body="";
 if(!IRWIN.ready && !IRWIN.busy) {
 body = IRWIN.err
-? `<div class="warn"><b>البحث في النص مش متاح دلوقتي</b><span>ملفات نص الكتاب مش موجودة على السيرفر (${esc(IRWIN.err)}). الفهرس شغال عادي من غيرها، وجرّب التنزيل تاني بعد شوية.</span></div>
+? `<div class="warn"><b>البحث في النص مش متاح دلوقتي</b><span>ملفات نص الكتاب لسه مش مرفوعة على السيرفر. الفهرس شغال عادي من غيرها، وجرّب التنزيل تاني بعد شوية.</span></div>
 <button class="btn ghost" data-act="irwindl" style="margin-top:10px">جرّب التنزيل تاني</button>`
 : `<div class="warn"><b>نص الكتاب مش منزّل على الجهاز لسه</b><span>اضغط تنزيل مرة واحدة (حوالي 5.4 ميجا) وبعد كده البحث شغال أوفلاين.</span></div>
 <button class="btn gold" data-act="irwindl" style="margin-top:10px">نزّل نص الكتاب</button>`; }
@@ -469,7 +469,7 @@ else if(IRWIN.busy) body=`<div class="sheet"><b class="sm">بنزّل نص ال�
 const loadedN=IRWIN_SECS.filter(k=>IRWIN.loaded[k]).length;
 const res=terms.length?irwinSearch(q):[];
 return header()+head+`
-<input id="irwinq" placeholder="كلمتين أو أكتر · البحث بيفهم AND" value="${esc(q)}" dir="ltr" style="text-align:left">
+<input id="irwinq" placeholder="كلمتين أو أكتر · البحث بيفهم AND" value="${esc(q)}" dir="ltr" style="text-align:left;width:100%">
 ${loadedN?`<div class="xs muted" style="margin:8px 0 2px">${loadedN===20?"كل نص الكتاب منزّل":loadedN+" من "+IRWIN_SECS.length+" ملف منزّل"}</div>`:""}
 ${body}
 ${terms.length?`<div class="sec"><h2>نتايج «${esc(q)}»</h2><span class="xs muted">${res.length}</span></div>
@@ -881,6 +881,7 @@ return (embed?"":header()+`<h1 class="h1">المصادر</h1>`)+`
 <p class="sub">كل سؤال متسجل على مصدره، ومفيش إجابة من غير مصدر</p>
 <div class="warn"><b>القاعدة</b><span>السؤال بيتحسب على مصدره الأساسي، وأي مصدر تاني بيدعم نفس النقطة بيتحط جنبه كدعم. أسئلة بدون مصدر: ${noSrc} من ${bank().length}.</span></div>
 ${offlineEmpty?'<div class="warn" style="margin-top:10px"><b>بنك الأسئلة مش نزل لسه</b><span>محتاج نت مرة واحدة عشان بنك أسئلة الكتب ينزل على الجهاز، وبعد كده التطبيق هيشتغل أوفلاين عادي. افتح النت وأعد تحميل الصفحة.</span></div>':''}
+<a class="addbtn" href="#/irwin" style="display:block;text-align:center;text-decoration:none;border-color:var(--gold)">بحث Irwin &amp; Rippe · 215 فصل · فهرس + بحث في النص ←</a>
 ${searchBox("ابحث في المصادر…","ssearch")}
 <button class="addbtn" data-act="newsource">+ مصدر جديد</button>
 <div class="list">
@@ -2340,4 +2341,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-  </html>
+                                                                                               </html>
