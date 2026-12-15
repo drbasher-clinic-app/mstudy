@@ -490,7 +490,99 @@ ${res.length?`<div class="list">${res.map(r=>`<div class="item" style="display:b
 <div class="t"><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">${esc(r.t)}</b>
 <span class="xs muted" dir="ltr" style="display:block;text-align:left">${esc((r.s||"").replace(/^Section \d+ /,""))} · ص ≈ ${r.p}</span>
 <span dir="ltr" style="display:block;text-align:left;margin-top:6px;line-height:1.8">${irwinHi(r.txt,terms)}</span></div></div>`).join("")}</div>`
-:`<p class="sub">مفيش نتايج${loadedN<IRWIN_SECS.length?" في "+loadedN+" ملف اللي نزلوا":" · جرّب كلمة تانية"}</p>`}`:""}`;
+:`<p class="sub">${loadedN<IRWIN_SECS.length?"لسه بننزّل باقي النص — جرّب تاني بعد شوية":"مفيش نتايج · جرّب كلمة تانية"}</p>`}`:""}`;
+}
+/* ============================ تلخيص المحاضرات ============================ */
+const LEC_CHUNKS={"lecture-01/01.webp":2,"lecture-01/02.webp":2,"lecture-01/03.webp":2,"lecture-01/04.webp":2,"lecture-01/05.webp":2,"lecture-01.ogg":14};
+const LECTURES=[
+{id:"lecture-01", n:1, title:"Introduction to Hematology", ar:"الهيماتولوجي · الأساسيات",
+by:"د حسام مختار", topic:"هيماتولوجي", pages:5, ext:"webp", audio:"lecture-01.ogg"}
+];
+const LEC={open:null, i:0, audio:null, urls:{}};
+function lecPages(l){ return Array.from({length:l.pages},(_,i)=>String(i+1).padStart(2,"0")); }
+function lecPageRel(l,p){ return l.id+"/"+p+"."+l.ext; }
+function lecAudioRel(l){ return l.id+".ogg"; }
+async function lecAsset(rel){
+if(LEC.urls[rel]) return LEC.urls[rel];
+try{ const h=await fetch("lectures/"+rel,{method:"HEAD"}); if(h.ok){ LEC.urls[rel]="lectures/"+rel; return LEC.urls[rel]; } }catch(e){}
+const n=LEC_CHUNKS[rel]; if(!n) return "lectures/"+rel;
+let b64="";
+for(let i=0;i<n;i++){ const r=await fetch("lectures/"+rel.replace(/\//g,"__")+"."+i+".b64",{cache:"force-cache"});
+if(!r.ok) throw new Error("HTTP "+r.status); b64+=await r.text(); }
+const bin=Uint8Array.from(atob(b64.replace(/\s+/g,"")),c=>c.charCodeAt(0));
+const url=URL.createObjectURL(new Blob([bin]));
+LEC.urls[rel]=url; return url;
+}
+function lecStop(){ try{ if(LEC.audio){ LEC.audio.pause(); LEC.audio.currentTime=0; } }catch(e){} LEC.audio=null; LEC.open=null; }
+function lecOpen(id,i){ const l=LECTURES.find(x=>x.id===id); if(!l) return; LEC.open=id; LEC.i=i||0; render(); }
+async function lecHydrate(){
+const l=LECTURES.find(x=>x.id===LEC.open); if(!l) return;
+const img=document.getElementById("lecimgel");
+if(img){ try{ const u=await lecAsset(lecPageRel(l,lecPages(l)[LEC.i])); if(document.getElementById("lecimgel")) document.getElementById("lecimgel").src=u; }
+catch(e){ const st=document.getElementById("lecastat"); if(st) st.textContent="الصورة مش راضية تتحمّل — جرّب تاني"; } }
+}
+async function lecHydrateThumbs(){
+for(const l of LECTURES){
+const el=document.querySelector('[data-lecimg="'+l.id+'"]'); if(!el) continue;
+try{ el.src=await lecAsset(lecPageRel(l,"01")); }catch(e){}
+}
+}
+function lecToggleAudio(l){
+if(LEC.audio && !LEC.audio.paused){ LEC.audio.pause(); const b=document.getElementById("lecplay"); if(b) b.textContent="▶ اسمع"; return; }
+const start=(url)=>{
+if(!LEC.audio){ LEC.audio=new Audio(url); LEC.audio.preload="auto";
+LEC.audio.addEventListener("ended",()=>{ const b=document.getElementById("lecplay"); if(b) b.textContent="▶ اسمع"; });
+LEC.audio.addEventListener("error",()=>{ const st=document.getElementById("lecastat"); if(st) st.textContent="الفويس مش راضي يشتغل — جرّب تاني"; }); }
+const st=document.getElementById("lecastat");
+LEC.audio.play().then(()=>{ const b=document.getElementById("lecplay"); if(b) b.textContent="⏸ وقف"; if(st) st.textContent=""; })
+.catch(()=>{ if(st) st.textContent="اضغط تاني لتشغيل الفويس"; });
+};
+if(LEC.audio && LEC.audio.src){ start(LEC.audio.src); return; }
+const st=document.getElementById("lecastat"); if(st) st.textContent="بنحمّل الفويس…";
+lecAsset(lecAudioRel(l)).then(start).catch(()=>{ if(st) st.textContent="الفويس مش راضية يتحمّل — جرّب تاني"; });
+}
+function lecView(){
+if(LEC.open){
+const l=LECTURES.find(x=>x.id===LEC.open);
+if(!l){ LEC.open=null; return lecView(); }
+const pages=lecPages(l);
+return `<div class="lecview">
+<div class="row between" style="padding:10px 14px;align-items:center">
+<button class="chip" data-act="lecclose">✕ قفل</button>
+<b class="sm">${LEC.i+1} / ${pages.length}</b>
+<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</button>
+</div>
+<div id="lecimg" style="position:relative;overflow:hidden;touch-action:pan-y;min-height:200px">
+<img id="lecimgel" alt="تلخيص ${LEC.i+1}" style="width:100%;display:block;border-radius:14px;background:#0d1724" draggable="false">
+<button class="chip" data-act="lecprev" style="position:absolute;top:50%;right:8px;transform:translateY(-50%);opacity:.85">›</button>
+<button class="chip" data-act="lecnext" style="position:absolute;top:50%;left:8px;transform:translateY(-50%);opacity:.85">‹</button>
+</div>
+<div class="xs muted" style="text-align:center;padding:8px">اسحب يمين وشمال للتقليب · ${esc(l.title)}</div>
+<div class="xs muted" id="lecastat" style="text-align:center;padding-bottom:14px"></div>
+</div>`;
+}
+return header()+`
+<h1 class="h1">تلخيص المحاضرات</h1>
+<p class="sub">تلخيصات محاضرات د حسام · صور + فويس · بتتحمّل أول ما تفتح المحاضرة وبعدها تتخزن على الجهاز</p>
+${LECTURES.length?`<div class="list">${LECTURES.map(l=>`
+<div class="item" style="display:block;padding:14px">
+<div class="row between" style="align-items:center;margin-bottom:9px">
+<div><b style="display:block;font-size:15px">محاضرة ${l.n} · ${esc(l.title)}</b>
+<span class="xs muted">${esc(l.by)} · ${esc(l.topic)} · ${l.pages} صفحات + فويس</span></div>
+<span class="pill gold">${l.n}</span>
+</div>
+<div class="row" style="gap:10px;align-items:flex-start;margin-bottom:10px">
+<button data-lecopen="${esc(l.id)}" data-lecpage="0" style="border:0;background:none;padding:0;flex:none">
+<img data-lecimg="${esc(l.id)}" alt="" style="width:72px;height:128px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block;background:#0d1724"></button>
+<div class="xs muted" style="line-height:1.9">${l.pages} صفحات تلخيص<br>+ فويس ${esc(l.audio)}<br>اضغط الصورة تفتح كبيرة</div>
+</div>
+<div class="row" style="gap:8px">
+<button class="btn gold" data-lecopen="${esc(l.id)}" data-lecpage="0" style="flex:1">افتح التلخيص</button>
+<button class="btn ghost" data-lecaud="${esc(l.id)}" style="flex:1">▶ الفويس</button>
+</div>
+</div>`).join("")}</div>`
+:`<div class="warn"><b>المحاضرات هتنزل هنا</b><span>أول ما تنزل محاضرات د حسام هتلاقيها هنا كروت: صور التلخيص والفويس.</span></div>`}
+<p class="ref" style="margin-top:14px">الصور والفويس مش محمّلين مسبقًا في الكاش — بيتنزّلوا لما تفتح المحاضرة، وبعد كده بيتخزنوا على جهازك.</p>`;
 }
 /* ============================ views ============================ */
 function addCase(topic,date,point){
@@ -695,6 +787,7 @@ ${list.length?`
 :`<div class="warn"><b>مفيش أسئلة غلط لحد دلوقتي</b><span>أي سؤال تجاوبه غلط هيظهر هنا، ويخرج من القايمة أول ما تجاوبه صح. القايمة بتتحفظ مع باقي تقدمك على الجهاز.</span></div>`}`;
 },
 "/irwin": ()=> irwinView(),
+"/lectures": ()=> lecView(),
 "/calc": ()=>{
 const id=params.get("id");
 if(!id){
@@ -862,6 +955,7 @@ const list=DB.content.maps.filter(m=>!qq || (m.title+m.sub).toLowerCase().includ
 return header() + `
 <h1 class="h1">الخرائط الذهنية</h1>
 <p class="sub">بوسترات المحاضرات والملخصات البصرية · ${DB.content.maps.length} خريطة</p>
+<a class="addbtn" href="#/lectures" style="display:block;text-align:center;text-decoration:none;border-color:var(--gold)">تلخيص المحاضرات · صور + فويس ←</a>
 ${searchBox("ابحث بعنوان الخريطة…","msearch")}
 <div class="grid">
 ${list.map(m=>`<div class="map">
@@ -2088,6 +2182,8 @@ let lastRoute=null;
 function render(){
 route = (location.hash.replace(/^#/,"").split("?")[0] || "/questions");
 params = new URLSearchParams((location.hash.split("?")[1]||""));
+if(LEC.audio && route!=="/lectures"){ try{ LEC.audio.pause(); }catch(e){} LEC.audio=null; LEC.open=null; }
+if(route==="/lectures"){ setTimeout(()=>{ if(LEC.open) lecHydrate(); else lecHydrateThumbs(); },0); }
 if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
 if(!Q.session) startSession();
 if(params.has("i")) Q.session.i=+params.get("i");
@@ -2120,8 +2216,16 @@ requestAnimationFrame(()=>{ const n=document.getElementById(id); if(n){ n.focus(
 });
 });
 }
+let LEC_X=null;
+document.addEventListener("touchstart",e=>{ const t=e.target.closest("#lecimg"); LEC_X=t?e.touches[0].clientX:null; },{passive:true});
+document.addEventListener("touchend",e=>{ if(LEC_X===null) return; const t=e.target.closest("#lecimg"); if(!t){ LEC_X=null; return; }
+const dx=(e.changedTouches[0].clientX-LEC_X); LEC_X=null;
+if(Math.abs(dx)<40) return;
+const l=LECTURES.find(x=>x.id===LEC.open); if(!l) return;
+if(dx<0) LEC.i=Math.min(l.pages-1,LEC.i+1); else LEC.i=Math.max(0,LEC.i-1);
+render(); },{passive:true});
 document.addEventListener("click",e=>{
-const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic],[data-wrongopen],[data-wrongone]");
+const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic],[data-wrongopen],[data-wrongone],[data-lecopen],[data-lecaud]");
 if(!el) return;
 if(el.dataset.opt!==undefined){
 if(Q.session && !Q.session.done){
@@ -2163,6 +2267,9 @@ location.hash="#/competency?"+p; return; }
 if(el.dataset.topic!==undefined){ location.hash="#/topic?t="+encodeURIComponent(el.dataset.topic); return; }
 if(el.dataset.wrongopen!==undefined){ location.hash="#/wrong?id="+encodeURIComponent(el.dataset.wrongopen); return; }
 if(el.dataset.wrongone!==undefined){ if(examStartDrill([el.dataset.wrongone])) location.hash="#/exam"; else toast("مش لاقي السؤال"); return; }
+if(el.dataset.lecopen!==undefined){ const p=+(el.dataset.lecpage||0); if(route!=="/lectures"){ location.hash="#/lectures"; setTimeout(()=>lecOpen(el.dataset.lecopen,p),60); } else lecOpen(el.dataset.lecopen,p); return; }
+if(el.dataset.lecaud!==undefined){ const l=LECTURES.find(x=>x.id===el.dataset.lecaud); if(!l) return;
+LEC.open=l.id; LEC.i=0; render(); setTimeout(()=>lecToggleAudio(l),80); return; }
 if(el.dataset.examopt!==undefined){
 if(E.on && !E.done){ const q=bank().find(x=>x.id===E.ids[E.i]);
 if(q){ E.ans[q.id]=+el.dataset.examopt; render(); } }
@@ -2232,6 +2339,10 @@ $("#overlay").innerHTML=""; location.hash="#/topic?t="+encodeURIComponent(tp); t
 case "examgo": E.on=false; E.done=false; location.hash="#/exam"; break;
 case "examstart": examStart(); render(); break;
 case "irwindl": irwinLoadAll(); render(); break;
+case "lecclose": lecStop(); render(); break;
+case "lecprev": if(LEC.open){ LEC.i=Math.max(0,LEC.i-1); render(); } break;
+case "lecnext": { if(LEC.open){ const l=LECTURES.find(x=>x.id===LEC.open); if(l) LEC.i=Math.min(l.pages-1,LEC.i+1); render(); } break; }
+case "lecaudio": { const l=LECTURES.find(x=>x.id===LEC.open); if(l) lecToggleAudio(l); break; }
 case "examwrong": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
 if(route==="/exam") render(); else location.hash="#/exam"; break; }
 case "wrongdrill": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
