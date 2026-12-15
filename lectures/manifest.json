@@ -265,5 +265,23 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-07",
+  "n": 7,
+  "title": "خشونة المفاصل والنقرس (OA وgout وpseudogout)",
+  "ar": "OA · gout · pseudogout",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
