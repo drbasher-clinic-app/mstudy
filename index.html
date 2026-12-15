@@ -683,12 +683,25 @@ return w.length
 }
 const q=bank().find(x=>x.id===E.ids[E.i]);
 const chosen=E.ans[q.id];
+const drillFb = !!E.drill && chosen!==undefined;
+const good = chosen===q.ans;
 return header()+`
 <div class="timer"><span class="xs muted">الوقت الباقي</span><b id="clock">--:--</b></div>
-<div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${bi("سؤال "+(E.i+1)+" من "+E.ids.length)}</span></div>
+<div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${bi("سؤال "+(E.i+1)+" من "+E.ids.length)}</span>${E.drill?'<span class="pill a">اللي غلطت فيه</span>':''}</div>
 <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
-<div>${q.opts.map((o,i)=>`<button class="opt ${chosen===i?"sel":""}" data-examopt="${i}"><div class="k">${"ABCDE"[i]}</div>
-<p dir="ltr" style="text-align:left">${esc(o)}</p></button>`).join("")}</div>
+<div>${q.opts.map((o,i)=>{
+let cls="opt";
+if(drillFb){ if(i===q.ans) cls+=" ok"; else if(i===chosen) cls+=" no"; }
+else if(chosen===i) cls+=" sel";
+return `<button class="${cls}" data-examopt="${i}" ${drillFb?"disabled":""}><div class="k">${"ABCDE"[i]}</div>
+<p dir="ltr" style="text-align:left">${esc(o)}</p></button>`;}).join("")}</div>
+${drillFb?`<div class="feedback ${good?"ok":"no"}">
+<b>${good?"إجابة صح ✓":"الإجابة غلط ✕"}</b>
+<div class="xs muted" style="margin-top:7px">الإجابة الصح: <span class="en">${"ABCDE"[q.ans]}</span></div>
+<div class="xs muted" style="margin-top:7px">الشرح</div>
+<div style="margin-top:3px" dir="auto">${bi(q.why||"")}</div>
+<div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src||"")}</span></div>
+</div>`:""}
 <button class="btn gold" data-act="${E.i+1<E.ids.length?"examnext":"examsubmit"}" ${chosen===undefined?"disabled style=opacity:.5":""}>
 ${E.i+1<E.ids.length?"السؤال اللي بعده ←":"سلّم الامتحان"}</button>`;
 },
