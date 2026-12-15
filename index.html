@@ -537,7 +537,7 @@ const LEC_MANIFEST="lectures/manifest.json";
 let LEC_LOADED=false;
 async function lecLoadManifest(){
 try{
-const r=await fetch(LEC_MANIFEST,{cache:"no-cache"});
+const r=await fetch(LEC_MANIFEST+"?v="+encodeURIComponent(BUILD_TAG),{cache:"no-cache"});
 if(!r.ok) throw new Error("HTTP "+r.status);
 const m=await r.json();
 if(Array.isArray(m)&&m.length){
@@ -1534,7 +1534,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="storage-2026-12-15-g";
+const BUILD_TAG="voice-eg-2026-12-15-h";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
