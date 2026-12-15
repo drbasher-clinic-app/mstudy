@@ -546,8 +546,8 @@ return `<div class="lecview">
 <img id="lecimgel" alt="تلخيص ${LEC.i+1}" style="width:100%;display:block;border-radius:14px;background:#0d1724" draggable="false">
 </div>
 <div class="row" style="gap:10px;padding:10px 14px 0">
-<button class="btn ghost" data-act="lecprev" style="flex:1" ${LEC.i===0?"disabled style=opacity:.45":""}>‹ السابق</button>
-<button class="btn ghost" data-act="lecnext" style="flex:1" ${LEC.i===pages.length-1?"disabled style=opacity:.45":""}>التالي ›</button>
+<button class="btn ghost" data-act="lecprev" style="flex:1" ${LEC.i===0?"disabled style=opacity:.45":""}>السابق ›</button>
+<button class="btn ghost" data-act="lecnext" style="flex:1" ${LEC.i===pages.length-1?"disabled style=opacity:.45":""}>‹ التالي</button>
 </div>
 <div class="xs muted" style="text-align:center;padding:8px">اسحب يمين وشمال للتقليب · ${esc(l.title)}</div>
 <div class="xs muted" id="lecastat" style="text-align:center;padding-bottom:14px"></div>
