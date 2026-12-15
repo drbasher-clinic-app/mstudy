@@ -214,5 +214,22 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-04",
+  "n": 4,
+  "title": "التاريخ والفحص في الروماتولوجي",
+  "ar": "Rheumatology · History & examination",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
