@@ -437,5 +437,22 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-17",
+  "n": 17,
+  "title": "Relapsing polychondritis و IgG4-related disease و Adult-onset Still's",
+  "ar": "Relapsing polychondritis + IgG4-RD + AOSD",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
