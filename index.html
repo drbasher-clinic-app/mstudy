@@ -752,7 +752,11 @@ ${(isStandalone()||INSTALL_DONE)
 ? `<button class="btn gold" data-act="install" style="width:100%">ثبّت التطبيق على الموبايل</button><p class="ref" style="margin:9px 0 0">هيفتح من غير شريط المتصفح، وبيشتغل من غير إنترنت للأسئلة المحفوظة.</p>`
 : `<p class="ref" style="margin:0">افتح اللينك في Chrome على الأندرويد، وبعد ثانية هيظهر زرار التثبيت هنا (أو من قائمة المتصفح: تثبيت التطبيق).</p>`)}
 </div>
-<div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>`;
+<div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>
+<div class="sheet" style="margin-top:12px">
+<div class="krow"><span>نسخة التطبيق</span><span class="xs muted ltr">${BUILD_TAG}</span></div>
+<div class="krow"><span>بنك أسئلة الكتب</span><span class="xs muted">${packCount()} سؤال</span></div>
+</div>`;
 },
 "/notes": ()=>{
 const qq=(params.get("q")||"").trim().toLowerCase();
@@ -1144,9 +1148,120 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const CALC_GROUPS=["Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
+const BUILD_TAG="abg-2026-12-15-a";
+const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
+{g:"ABG / acid–base",id:"abgint",name:"ABG interpretation",ar:"مفسّر غازات الدم",src:"Winter's formula · Boston rules · delta ratio",
+f:[{k:"ph",l:"pH",u:"6.8 – 7.8",min:6.8,max:7.8,step:0.01},
+{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},
+{k:"hco3",l:"HCO3",u:"mmol/L",min:2,max:50},
+{k:"na",l:"Na",u:"mmol/L",min:90,max:190},
+{k:"cl",l:"Cl",u:"mmol/L",min:60,max:140},
+{k:"alb",l:"Albumin",u:"g/dL (اختياري)",min:1,max:6,step:0.1,def:4,opt:1},
+{k:"lac",l:"Lactate",u:"mmol/L (اختياري)",min:0,max:30,step:0.1,opt:1}],
+run:v=>{
+const ph=v.ph,pco2=v.paco2,hco3=v.hco3,na=v.na,cl=v.cl;
+const alb=isNaN(v.alb)?4:v.alb, lac=v.lac, R=x=>Math.round(x*10)/10;
+const status = ph<7.35?"Acidemia":(ph>7.45?"Alkalemia":"pH في المدى الطبيعي");
+const respAcid=pco2>45, respAlk=pco2<35, metAcid=hco3<22, metAlk=hco3>26;
+const AG=na-(cl+hco3);
+let fitAc=0, fitCh=0, fitName="", fitTxt="";
+if(respAcid||respAlk){
+fitAc = respAcid ? 24+0.1*(pco2-40) : 24-0.2*(40-pco2);
+fitCh = respAcid ? 24+0.35*(pco2-40) : 24-0.45*(40-pco2);
+const dA=Math.abs(hco3-fitAc), dC=Math.abs(hco3-fitCh);
+fitName = dA<dC ? "acute" : "chronic";
+fitTxt = "acute: HCO3 المتوقع "+R(fitAc)+" · chronic: "+R(fitCh)+" · الأقرب "+fitName+(Math.min(dA,dC)<=2?" (±2)":" (الفرق "+R(Math.min(dA,dC))+")");
+}
+const agTxt = AG>12?"مرتفع":(AG<8?"منخفض":"طبيعي");
+let prim=[], extra="";
+if(ph<7.35){
+if(respAcid) prim.push("Respiratory acidosis");
+if(metAcid) prim.push("Metabolic acidosis"+(AG<=12?" (NAGMA)":" (HAGMA)"));
+if(!prim.length) prim.push("Metabolic acidosis");
+} else if(ph>7.45){
+if(respAlk) prim.push("Respiratory alkalosis");
+if(metAlk) prim.push("Metabolic alkalosis");
+if(!prim.length) prim.push("Metabolic alkalosis");
+} else {
+const agTail=AG<=12?" (NAGMA)":" (HAGMA)";
+if(respAcid&&metAlk){
+if(Math.abs(hco3-fitCh)<=2) prim.push("Respiratory acidosis · chronic (compensated)");
+else prim.push("Metabolic alkalosis + respiratory acidosis");
+} else if(respAlk&&metAcid){
+const expM=1.5*hco3+8;
+if(pco2>=expM-2) prim.push("Metabolic acidosis"+agTail+" (compensated)");
+else prim.push("Metabolic acidosis"+agTail+" + respiratory alkalosis");
+} else if(metAcid) prim.push("Metabolic acidosis"+agTail+" (partially compensated)");
+else if(metAlk) prim.push("Metabolic alkalosis (partially compensated)");
+else if(respAcid) prim.push("Respiratory acidosis · "+fitName+" (compensated)");
+else if(respAlk) prim.push("Respiratory alkalosis · "+fitName+" (compensated)");
+else prim.push("مفيش اضطراب واضح");
+}
+const lines=[];
+if(metAcid){
+const exp=1.5*hco3+8, lo=exp-2, hi=exp+2;
+const verdict = pco2>hi?"respiratory acidosis إضافي":(pco2<lo?"respiratory alkalosis إضافي":"التعويض التنفسي كافي");
+if(pco2<lo) extra="respiratory alkalosis"; if(pco2>hi) extra="respiratory acidosis";
+lines.push({k:"Winter · expected PaCO2",v:R(exp)+" ± 2 (المدى "+R(lo)+"–"+R(hi)+") · الفعلي "+pco2,cls:(pco2>hi||pco2<lo)?"a":"g"});
+lines.push({k:"تقييم التعويض",v:verdict,cls:verdict.indexOf("كافي")>=0?"g":"a"});
+}
+if(metAlk && !(respAcid&&Math.abs(hco3-fitCh)<=2)){
+const exp=0.7*hco3+21, lo=exp-2, hi=exp+2;
+const verdict = pco2>hi?"respiratory acidosis إضافي":(pco2<lo?"respiratory alkalosis إضافي":"التعويض التنفسي كافي");
+if(pco2<lo) extra="respiratory alkalosis"; if(pco2>hi) extra="respiratory acidosis";
+lines.push({k:"Expected PaCO2 · metabolic alkalosis",v:R(exp)+" ± 2 (المدى "+R(lo)+"–"+R(hi)+") · الفعلي "+pco2,cls:(pco2>hi||pco2<lo)?"a":"g"});
+lines.push({k:"تقييم التعويض",v:verdict,cls:verdict.indexOf("كافي")>=0?"g":"a"});
+}
+const primaryResp = (ph<7.35&&respAcid)||(ph>7.45&&respAlk)||(ph>=7.35&&ph<=7.45&&(respAcid||respAlk));
+if((respAcid||respAlk) && (primaryResp||extra)){
+lines.push({k:(respAcid?"Respiratory acidosis":"Respiratory alkalosis")+" · acute ولا chronic",v:fitTxt,cls:"g"});
+}
+if(primaryResp && !metAcid && !metAlk){
+if(respAcid && hco3<fitAc-2) lines.push({k:"مصاحب",v:"metabolic acidosis مصاحب (HCO3 أقل من المتوقع للـacute بـ"+R(fitAc-hco3)+")",cls:"a"});
+if(respAlk && hco3>fitAc+2) lines.push({k:"مصاحب",v:"metabolic alkalosis مصاحب (HCO3 أعلى من المتوقع للـacute بـ"+R(hco3-fitAc)+")",cls:"a"});
+if(respAcid && hco3>fitCh+2) lines.push({k:"مصاحب",v:"metabolic alkalosis مصاحب (HCO3 أعلى من المتوقع للـchronic بـ"+R(hco3-fitCh)+")",cls:"a"});
+if(respAlk && hco3<fitCh-2) lines.push({k:"مصاحب",v:"metabolic acidosis مصاحب (HCO3 أقل من المتوقع للـchronic)",cls:"a"});
+}
+lines.push({k:"Anion gap",v:R(AG)+" mmol/L · "+agTxt+" · المدى 8–12",cls:AG>12?"a":"g"});
+lines.push({k:"AG المصحح للألبومين",v:R(AG+2.5*(4-alb))+" mmol/L"+(isNaN(v.alb)?" · اتحسب على ألبومين 4 لأن مش متسجل":""),cls:(AG+2.5*(4-alb))>12?"a":"g"});
+let delta=null;
+if(AG>12 && metAcid){
+delta=(AG-12)/(24-hco3);
+const interp = delta<0.4?"NAGMA غالب":(delta<=0.9?"HAGMA + NAGMA":(delta<=2?"HAGMA لوحده":"HAGMA + metabolic alkalosis"));
+lines.push({k:"Delta ratio",v:R(delta)+" · "+interp,cls:delta>2?"a":"g"});
+} else if(AG>12){
+lines.push({k:"Delta ratio",v:"مش بيتحسب · HCO3 "+hco3+" مش في مدى metabolic acidosis، والـAG مرتفع لوحده",cls:"a"});
+}
+if(AG>12 && delta!==null && delta>2 && (respAcid||respAlk) && extra){
+lines.push({k:"تنبيه",v:"Triple disorder: HAGMA + metabolic alkalosis + "+extra,cls:"r"});
+}
+if(!isNaN(lac) && lac>2) lines.push({k:"Lactate",v:R(lac)+" mmol/L · بيدعم إن الـHAGMA من lactic acidosis",cls:"a"});
+return {val:R(AG),unit:"AG mmol/L",label:status+" · "+prim.join(" + "),cls:(ph<7.35||ph>7.45)?"a":"g",lines:lines,
+note:"الخطوات: (١) الـpH الأول: أقل من 7.35 acidemia، أعلى من 7.45 alkalemia. (٢) الاضطراب الأساسي من PaCO2 وHCO3. (٣) التعويض: Winter للـmetabolic acidosis (1.5×HCO3+8 ±2)، و0.7×HCO3+21 للـmetabolic alkalosis، ومعادلات acute/chronic للـrespiratory. (٤) AG = Na − (Cl + HCO3) والطبيعي 8–12، والـAG المصحح = AG + 2.5×(4 − Albumin). (٥) Delta ratio = (AG − 12)/(24 − HCO3) وبيتحسب بس لما يكون فيه metabolic acidosis والـAG مرتفع."};}},
+{g:"ABG / acid–base",id:"winter",name:"Winter's formula",ar:"معادلة وينتر للتعويض التنفسي",src:"Winter's formula",
+f:[{k:"hco3",l:"HCO3",u:"mmol/L",min:2,max:50},
+{k:"paco2",l:"PaCO2 الفعلي",u:"mmHg (optional)",min:10,max:120,opt:1}],
+run:v=>{ const exp=1.5*v.hco3+8, lo=exp-2, hi=exp+2; const R=x=>Math.round(x*10)/10;
+let label="المدى المتوقع "+R(lo)+"–"+R(hi)+" mmHg", cls="g", extra="";
+if(!isNaN(v.paco2)){
+if(v.paco2>hi){ label="under-compensated · respiratory acidosis إضافي"; cls="a"; }
+else if(v.paco2<lo){ label="over-compensated · respiratory alkalosis إضافي"; cls="a"; }
+else { label="adequate compensation"; cls="g"; }
+extra=" الفعلي "+v.paco2+" مقابل المتوقع "+R(exp)+".";
+}
+return {val:R(exp),unit:"mmHg (expected PaCO2)",label:label,cls:cls,
+note:"المعادلة: expected PaCO2 = 1.5 × HCO3 + 8، والمدى ± 2. الحاسبة دي لوحدها مش عارفة الـPaCO2 الفعلي، فلو سجلته هتقارن وتقولك التعويض كافي ولا لأ."+extra};}},
+{g:"ABG / acid–base",id:"oi",name:"Oxygenation index",ar:"مؤشر الأكسجة",src:"PALICC / PARDS",
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},
+{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},
+{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600}],
+run:v=>{ const oi=(v.map*v.fio2*100)/v.pao2; const R=x=>Math.round(x*10)/10;
+const label = oi<5?"مش PARDS":(oi<8?"Mild PARDS":(oi<=16?"Moderate PARDS":(oi>40?"Severe PARDS · فكر في ECMO":"Severe PARDS")));
+const cls = oi<5?"g":(oi<8?"a":"r");
+return {val:R(oi),unit:"OI",label:label,cls:cls,
+note:"OI = (mean airway pressure × FiO2 × 100) ÷ PaO2. التصنيف: أقل من 5 مش PARDS · 5 لأقل من 8 mild · 8 إلى 16 moderate · أعلى من 16 severe · أعلى من 40 فكر في ECMO."};}},
 {g:"Respiratory",id:"aagrad",name:"A-a gradient",ar:"فرق الأكسجين بين الحويصلات والشرايين",src:"Standard gas equations",
 f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01,def:0.21},{k:"paco2",l:"PaCO2",u:"mmHg",min:10,max:120},{k:"pao2",l:"PaO2",u:"mmHg",min:20,max:600},{k:"age",l:"Age",u:"years (optional)",min:18,max:110,opt:1}],
 run:v=>{ const g=(v.fio2*(760-47)-v.paco2/0.8)-v.pao2;
@@ -1502,6 +1617,7 @@ if(empty.length){ box.innerHTML='<p class="sub" style="margin:0">كمّل الح
 let r; try{ r=c.run(v); }catch(e){ box.innerHTML='<div class="warn"><b>مش قادر أحسب</b><span>راجع الأرقام</span></div>'; return; }
 box.innerHTML='<div class="big"><b>'+esc(String(r.val))+'</b><span>'+esc(r.unit||"")+'</span></div>'+
 '<div class="row" style="margin-top:10px"><span class="pill '+r.cls+'">'+esc(r.label)+'</span></div>'+
+(Array.isArray(r.lines)&&r.lines.length?'<div class="sheet" style="margin-top:12px">'+r.lines.map(x=>'<div class="krow" style="display:block"><span class="xs muted" style="display:block;margin-bottom:3px">'+esc(x.k)+'</span><b dir="auto" class="'+(x.cls||"")+'" style="display:block;text-align:start;font-size:14px;line-height:1.8">'+bi(x.v)+'</b></div>').join('')+'</div>':'')+
 (r.note?'<p style="margin:10px 0 0;line-height:1.9">'+bi(r.note)+'</p>':'');
 }
 const ttsKey = () => (DB.user.ttsKey||"").trim();
@@ -2015,4 +2131,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-                                                                 </html>
+</html>
