@@ -237,21 +237,23 @@ const acc = total? Math.round(ok*100/total):0;
 const latest = latestByQ();
 const allLatest = Object.values(latest);
 const open = allLatest.filter(r=>!isRight(r));
-const due = allLatest.filter(r=>r.due<=now+day).length;
+const due = allLatest.filter(r=>r.due<=now+day && !isMastered(r.qid)).length;
 const byTopic={};
 h.forEach(x=>{ const t=byTopic[x.topic]||(byTopic[x.topic]={ok:0,all:0}); t.all++; if(isRight(x)) t.ok++; });
 const days=new Set(h.map(x=>new Date(x.ts).toDateString()));
 let streak=0; for(let i=0;i<60;i++){ const d=new Date(now-i*day).toDateString(); if(days.has(d)) streak++; else if(i>0) break; }
 const heat=[]; for(let i=34;i>=0;i--){ const d=new Date(now-i*day).toDateString();
 heat.push(h.filter(x=>new Date(x.ts).toDateString()===d).length); }
-const dueNow = allLatest.filter(r=>r.due<=now).length;
+const mastered = bank().filter(q=>isMastered(q.id)).length;
+const freshLeft = bank().filter(q=>!latest[q.id]).length;
+const dueNow = allLatest.filter(r=>r.due<=now && !isMastered(r.qid)).length;
 const dueTomorrow = allLatest.filter(r=>r.due>now && r.due<=now+2*day).length;
 const dueWeek = allLatest.filter(r=>r.due>now+2*day && r.due<=now+8*day).length;
 const confidentWrong = open.filter(r=>r.conf==="sure").sort((a,b)=>b.ts-a.ts);
 const reasons={};
 h.forEach(x=>{ if(x.reason) reasons[x.reason]=(reasons[x.reason]||0)+1; });
 const backupAge = DB.user.lastBackup ? Math.floor((now-DB.user.lastBackup)/day) : null;
-return {total,ok,acc,due,byTopic,streak,heat,dueNow,dueTomorrow,dueWeek,confidentWrong,reasons,backupAge,latest};
+return {total,ok,acc,due,byTopic,streak,heat,dueNow,dueTomorrow,dueWeek,confidentWrong,reasons,backupAge,latest,mastered,freshLeft};
 }
 /* ============================ icons / chrome ============================ */
 const icons = {
@@ -334,8 +336,10 @@ return true;
 }catch(e){ return false; }
 }
 function examPick(n){
-const all=bank().slice();
-for(let i=all.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=all[i]; all[i]=all[j]; all[j]=t; }
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
+const fresh = shuffle(freshQs());
+const rest = shuffle(bank().filter(q=>!isMastered(q.id) && !fresh.some(f=>f.id===q.id)));
+const all=[...fresh,...rest];
 return all.slice(0,Math.min(n,all.length));
 }
 function examStart(){
@@ -382,16 +386,31 @@ DB.user.history.push({qid:id,topic:q.topic,correct,conf:null,step,ts:Date.now(),
 due:Date.now()+SRS[step]*day,reason:correct?null:"knowledge",src:"exam"}); });
 save(); E.done=true; examSave(); if(route==="/exam") render();
 }
+/* ===== بركة الأسئلة: الجديد الأول، والمتقن (صح + متأكد) ما يرجعش خالص ===== */
+function isMastered(id){
+const r=lastRec(id);
+return !!r && !!r.correct && r.conf==="sure";
+}
+function freshQs(){ const L=latestByQ(); return bank().filter(q=>!L[q.id]); }
+function repeatQs(){
+const L=latestByQ(); const now=Date.now();
+return bank().filter(q=>{ const r=L[q.id]; return !!r && !isMastered(q.id) && r.due<=now; });
+}
+function laterQs(){
+const L=latestByQ();
+return bank().filter(q=>{ const r=L[q.id]; return !!r && !isMastered(q.id) && r.due>Date.now(); });
+}
 function startSession(n){
 const s = stats();
 const weak = Object.entries(s.byTopic).sort((a,b)=> (a[1].ok/a[1].all) - (b[1].ok/b[1].all)).map(([t])=>t);
 const rank=t=>{ const i=weak.indexOf(t); return i<0?99:i; };
-const dueOf=q=>{ const r=lastRec(q.id); return r?r.due:0; };
-const dueQs = bank().filter(q=>{ const r=lastRec(q.id); return !!r && r.due<=Date.now(); }).sort((a,b)=>dueOf(a)-dueOf(b));
-const rest = bank().filter(q=>dueQs.indexOf(q)<0).sort((a,b)=>rank(a.topic)-rank(b.topic));
-const ordered = [...dueQs, ...rest];
+const L=latestByQ();
+const fresh = freshQs().sort((a,b)=>rank(a.topic)-rank(b.topic));
+const dueQs = repeatQs().sort((a,b)=>L[a.id].due-L[b.id].due);
+const rest = laterQs().sort((a,b)=>rank(a.topic)-rank(b.topic));
+const ordered = [...fresh, ...dueQs, ...rest];
 const want=Math.max(1,Math.min(+(n||10),ordered.length));
-const pick = ordered.filter((q,i)=>ordered.indexOf(q)===i).slice(0,want);
+const pick = ordered.slice(0,want);
 Q.session = {ids:pick.map(q=>q.id), i:0, chosen:null, done:false, conf:null, reason:null, gap:null};
 }
 function courseBlock(f){
@@ -865,7 +884,7 @@ return header() + `
 </div>
 <button type="button" class="hlast" data-act="examgo"><span>امتحان محاكي بوقت</span><span>${DB.user.examCount||30} سؤال · ${DB.user.examMinutes||45} دقيقة ←</span></button>
 ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" style="border-style:solid;border-color:var(--gold)">⤓ ثبّت التطبيق على الموبايل</button>`:""}
-<p class="hline">بنك الأسئلة ${bank().length} · دقتك ${s.acc}% · مستحق للمراجعة ${s.due}</p>`;
+<p class="hline">متقن ${s.mastered} من ${bank().length} · فاضل ${s.freshLeft} جديد · دقتك ${s.acc}%</p>`;
 },
 "/cases": ()=>{
 return header() + `
@@ -1623,7 +1642,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="nav-2026-12-15-a";
+const BUILD_TAG="srs-2026-12-16-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
