@@ -400,6 +400,9 @@ const mineS=new Set((mine.sources||[]).map(sk));
 const ek=e=>e.id;
 const mineE=new Set((mine.exams||[]).map(ek));
 (inc.exams||[]).forEach(e=>{ mineE.has(ek(e))?updated++:added++; });
+const qk=q=>q.id;
+const mineQ=new Set((mine["سؤال"]||[]).map(qk));
+(inc["سؤال"]||inc.questions||[]).forEach(q=>{ mineQ.has(qk(q))?updated++:added++; });
 const incComp=inc.comp||{}, mineComp=mine.comp||{};
 Object.keys(incComp).forEach(k=>{ (k in mineComp)?updated++:added++; });
 const incBy=inc.compBy||{}, mineBy=mine.compBy||{};
@@ -415,7 +418,7 @@ const mineH=new Set((U.history||[]).map(hk));
 const mergeList=(key,src)=>{ const cur=U[key]||(U[key]=[]); const ids=new Set(cur.map(x=>x.id));
 (src||[]).forEach(x=>{ if(!ids.has(x.id)) cur.push(x); }); };
 mergeList("notes",inc.notes); mergeList("cases",inc.cases); mergeList("sources",inc.sources);
-mergeList("exams",inc.exams); mergeList("questions",inc.questions);
+mergeList("exams",inc.exams); mergeList("سؤال",inc["سؤال"]||inc.questions);
 U.comp=U.comp||{}; Object.keys(inc.comp||{}).forEach(k=>{ if(!(k in U.comp)) U.comp[k]=inc.comp[k]; });
 U.compBy=U.compBy||{}; Object.keys(inc.compBy||{}).forEach(k=>{ if(!(k in U.compBy)) U.compBy[k]=inc.compBy[k]; });
 if(inc.lastBackup && (!U.lastBackup||inc.lastBackup>U.lastBackup)) U.lastBackup=inc.lastBackup;
@@ -1948,4 +1951,4 @@ render();
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+  </html>
