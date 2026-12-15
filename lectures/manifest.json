@@ -195,5 +195,24 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-03",
+  "n": 3,
+  "title": "خريطة الروماتولوجي ٢: أمراض النسيج الضام والـvasculitis",
+  "ar": "Rheumatology · Mind map (part 2)",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
