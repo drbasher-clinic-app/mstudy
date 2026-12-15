@@ -96,5 +96,22 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "lecture-07",
+  "n": 7,
+  "title": "الأنيميا التكسيرية الوراثية: spherocytosis وG6PD وsickle cell وthalassemia",
+  "ar": "Inherited hemolytic anemias",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
