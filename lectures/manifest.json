@@ -129,5 +129,21 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "lecture-09",
+  "n": 9,
+  "title": "خريطة الأنيميا التكسيرية: إزاي توصل للسبب",
+  "ar": "Hemolytic anemia map: reaching the cause",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
