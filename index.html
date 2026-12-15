@@ -156,13 +156,23 @@ link:"https://sesamsociety.org/accreditation/"}
 const SRS=[1,3,7,21,45];
 const KEY="mstudy.v1";
 let DB = load();
+let CORRUPT_BACKUP=null;
 function load(){
-try{ const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+let raw=null;
+try{ raw=localStorage.getItem(KEY); }catch(e){}
+if(raw){
+try{ const o=JSON.parse(raw); if(o && typeof o==="object") return o; throw new Error("not an object"); }
+catch(e){
+const bk=KEY+".bak."+Date.now();
+try{ localStorage.setItem(bk, raw); CORRUPT_BACKUP=bk; }
+catch(e2){ CORRUPT_BACKUP="(مقدرناش نحفظها في المتصفح)"; }
+}
+}
 return seed();
 }
 let SAVE_ERR=false;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); SAVE_ERR=false; return true; }
-catch(e){ SAVE_ERR=true; return false; } }
+catch(e){ SAVE_ERR=true; try{ toast("مش قادر أحفظ · مساحة المتصفح مليانة أو مقفولة. صدّر نسخة دلوقتي."); }catch(_){} return false; } }
 function seed(){
 // demo history so the prototype looks alive; real answers are appended to the same list
 const db={v:1,content:CONTENT,user:{history:[],notes:[],lastBackup:null,comp:{},compBy:{},cases:[],exams:[],سؤال:[],sources:[...new Set(CONTENT.سؤال.map(q=>q.src))].map((t,i)=>
@@ -297,9 +307,39 @@ catch(e){ if(el()) el().textContent=e.message; return; }
 }
 if(el()) el().textContent=VOICE_STOP?"وقفت.":"خلصت أخطاء النهاردة.";
 }
+const EXAM_KEY="mstudy.exam.v1";
+function examSave(){
+try{
+if(!E.on || E.done){ localStorage.removeItem(EXAM_KEY); return; }
+localStorage.setItem(EXAM_KEY, JSON.stringify({ids:E.ids,i:E.i,ans:E.ans,endsAt:E.endsAt,drill:!!E.drill}));
+}catch(e){}
+}
+function examRestore(){
+let raw=null; try{ raw=localStorage.getItem(EXAM_KEY); }catch(e){}
+if(!raw) return false;
+try{
+const o=JSON.parse(raw);
+if(!o || !o.ids || !o.ids.length) return false;
+if(o.endsAt && o.endsAt<=Date.now()){ localStorage.removeItem(EXAM_KEY); return false; }
+E.on=true; E.ids=o.ids; E.i=Math.max(0,Math.min(o.i||0,o.ids.length-1)); E.ans=o.ans||{}; E.done=false;
+E.drill=!!o.drill; E.endsAt=o.endsAt||(Date.now()+(DB.user.examMinutes||45)*60000);
+if(E.timer) clearInterval(E.timer);
+E.timer=setInterval(()=>{ if(!E.on||E.done) return;
+const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
+const c=document.getElementById("clock");
+if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+if(left<=0) examFinish(); },1000);
+return true;
+}catch(e){ return false; }
+}
+function examPick(n){
+const all=bank().slice();
+for(let i=all.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=all[i]; all[i]=all[j]; all[j]=t; }
+return all.slice(0,Math.min(n,all.length));
+}
 function examStart(){
 const n=Math.min(DB.user.examCount||30, bank().length);
-E.on=true; E.ids=bank().slice(0,n).map(q=>q.id); E.i=0; E.ans={}; E.done=false; E.drill=false;
+E.on=true; E.ids=examPick(n).map(q=>q.id); E.i=0; E.ans={}; E.done=false; E.drill=false;
 E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
 if(E.timer) clearInterval(E.timer);
 E.timer=setInterval(()=>{ if(!E.on||E.done) return;
@@ -307,6 +347,7 @@ const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
 const c=document.getElementById("clock");
 if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
 if(left<=0) examFinish(); },1000);
+examSave();
 }
 function examStartDrill(ids){
 const all=wrongQs().map(x=>x.q.id);
@@ -321,6 +362,7 @@ const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
 const c=document.getElementById("clock");
 if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
 if(left<=0) examFinish(); },1000);
+examSave();
 return true;
 }
 function examFinish(){
@@ -335,16 +377,16 @@ E.ids.forEach(id=>{ const q=bank().find(x=>x.id===id); if(!q) return;
 const chosen=E.ans[id]; if(chosen===undefined) return;
 const correct=chosen===q.ans;
 const prev=lastRec(id); const step=correct?Math.min(4,(prev?prev.step:0)+1):0;
-DB.user.history.push({qid:id,topic:q.topic,correct,conf:"sure",step,ts:Date.now(),
+DB.user.history.push({qid:id,topic:q.topic,correct,conf:null,step,ts:Date.now(),
 due:Date.now()+SRS[step]*day,reason:correct?null:"knowledge",src:"exam"}); });
-save(); E.done=true; if(route==="/exam") render();
+save(); E.done=true; examSave(); if(route==="/exam") render();
 }
 function startSession(n){
 const s = stats();
 const weak = Object.entries(s.byTopic).sort((a,b)=> (a[1].ok/a[1].all) - (b[1].ok/b[1].all)).map(([t])=>t);
 const rank=t=>{ const i=weak.indexOf(t); return i<0?99:i; };
 const dueOf=q=>{ const r=lastRec(q.id); return r?r.due:0; };
-const dueQs = bank().filter(q=>dueOf(q)<=Date.now()).sort((a,b)=>dueOf(a)-dueOf(b));
+const dueQs = bank().filter(q=>{ const r=lastRec(q.id); return !!r && r.due<=Date.now(); }).sort((a,b)=>dueOf(a)-dueOf(b));
 const rest = bank().filter(q=>dueQs.indexOf(q)<0).sort((a,b)=>rank(a.topic)-rank(b.topic));
 const ordered = [...dueQs, ...rest];
 const want=Math.max(1,Math.min(+(n||10),ordered.length));
@@ -361,7 +403,7 @@ return `<div class="ci">
 <div class="xs muted" style="margin:-4px 0 7px">${esc(c.full)}</div>
 <div class="lbl"><s>بتضيف</s><span>${bi(c.adds)}</span></div>
 <div class="lbl"><s>معتمدة من</s><span>${bi(c.who)}</span></div>
-<a class="xs gold" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">اللينك ↗</a>
+<a class="xs gold" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;margin-top:7px">اللينك ↗</a>
 <div class="st">
 <button data-comp="${c.id}:new" class="${st==="new"?"on s0":""}">جديد</button>
 <button data-comp="${c.id}:study" class="${st==="study"?"on s2":""}">بجهزها</button>
@@ -631,7 +673,7 @@ $("#overlay").innerHTML = `<div class="modal"><div class="box">
 <div class="krow"><span>سجلات هتتحدث</span><b>${sum.updated}</b></div>
 <div class="krow"><span>محذوفة هتتشال</span><b>${sum.deleted}</b></div>
 </div>
-<p class="ref" style="margin:0 0 10px">الأحدث في الوقت بيكسب، ومفيش استبدال صامت.</p>
+<p class="ref" style="margin:0 0 10px">الدمج بيضيف اللي مش موجود عندك بس — مفيش استبدال ومفيش مسح لحاجة موجودة.</p>
 <button class="btn gold" data-act="mergeok">ادمج</button>
 </div></div>`;
 MERGE_TEXT=text;
@@ -963,7 +1005,7 @@ ${list.map(g=>`<div class="item" style="align-items:stretch;flex-direction:colum
 `<div style="font-size:15.5px;color:#C6D5E3;line-height:1.85;display:flex;gap:7px;margin-top:4px">
 <span class="gold" style="flex:none">•</span><span>${bi(c.trim())}</span></div>`).join("")}</div>
 <div class="row between" style="width:100%;margin-top:2px">
-<a class="xs gold" href="${esc(g.link)}" target="_blank" rel="noopener" style="text-decoration:none">اللينك ↗</a>
+<a class="xs gold" href="${esc(safeUrl(g.link))}" target="_blank" rel="noopener" style="text-decoration:none">اللينك ↗</a>
 <span class="xs muted en">${esc(g.org)}</span></div>
 </div>`).join("") || `<p class="sub">مفيش ملخصات مطابقة.</p>`}
 </div>`;
@@ -1015,7 +1057,7 @@ ${list.map(x=>{
 const n=bank().filter(q=>q.src===x.title).length;
 return `<div class="srow">
 <div class="s1"><b class="en" dir="ltr" style="display:block;text-align:right;unicode-bidi:isolate">${esc(x.title)}</b><span>${bi((x.kind||"مصدر")+(x.meta?" · "+x.meta:"")+" · مبني عليه "+n+" سؤال")}</span></div>
-${x.link?`<a class="xs gold" href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>`:""}
+${x.link?`<a class="xs gold" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>`:""}
 <div class="pill ${n?"g":"a"}">${n}</div>
 </div>`;}).join("") || `<p class="sub">مفيش مصادر مطابقة.</p>`}
 </div>
@@ -1212,6 +1254,9 @@ ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem
 <div class="sheet">
 <button class="krow" data-act="export"><span>تصدير نسخة كاملة (JSON)</span><span class="gold">↓</span></button>
 <button class="krow" data-act="import"><span>استيراد نسخة</span><span class="gold">↑</span></button>
+<button class="krow" data-act="exportprog"><span>تصدير التقدم بس (كيلوبايت · من غير المحتوى)</span><span class="gold">↓</span></button>
+<button class="krow" data-act="shareprog"><span>ابعت التقدم لنفسك (مشاركة)</span><span class="gold">↗</span></button>
+<div class="krow"><span>حماية البيانات من المسح التلقائي</span><span class="xs muted">${STORAGE_PERSISTED===true?"مفعّلة":STORAGE_PERSISTED===false?"المتصفح رفض الطلب":"بيتحدد"}</span></div>
 <div class="krow"><span>الشغل أوفلاين</span><span class="xs muted">التطبيق والبنك شغالين من غير نت · الصوت من Gemini محتاج نت</span></div>
 <div class="krow"><span>بنك أسئلة الكتب</span><span class="xs muted">${packCount()} سؤال${packLastDate()?" · آخر تحديث "+fmtDate(packLastDate()):""}</span></div>
 <div class="krow"><span>آخر نسخة</span><span class="xs muted">${DB.user.lastBackup?bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب"):"مفيش نسخة لسه"}</span></div>
@@ -1235,7 +1280,15 @@ return header()+`<h1 class="h1">اختبار داخلي</h1>
 };
 let SELFTEST_OUT=null;
 async function runSelftest(){
+/* الاختبار بيشتغل على مفتاح منفصل: بنحفظ النص الحقيقي، بنبدّل DB بنسخة نضيفة، وبعدين بنرجّع النص زي ما كان بالحرف */
+const REAL_RAW=localStorage.getItem(KEY);
+const REAL_DB=DB;
 const SNAP=JSON.stringify(DB.user);
+try{
+DB=JSON.parse(JSON.stringify(REAL_DB));
+DB.user.history=[]; DB.user.notes=[]; DB.user.exams=[]; DB.user.cases=[];
+DB.user.comp={}; DB.user.compBy={};
+}catch(e){}
 const out=[];
 const paint=()=>{ const el=document.getElementById("tlist"); if(!el) return;
 el.innerHTML=out.map(([st,n])=>`<div class="item"><div class="t"><b>${n}</b></div>
@@ -1373,12 +1426,16 @@ const okk = sum.added===1 && DB.user.notes.length===mine+1;
 DB.user.notes=DB.user.notes.filter(x=>x.id!=="nmerge1"); save();
 return okk;
 });
-DB.user=JSON.parse(SNAP); save();
+DB.user=JSON.parse(SNAP);
+DB=REAL_DB;
+try{ if(REAL_RAW===null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, REAL_RAW); }catch(e){}
 const pass=out.filter(x=>x[0]==="PASS").length;
 out.push([pass===out.length?"PASS":"ERR",`النتيجة: ${pass} من ${out.length}`]);
 SELFTEST_OUT=out;
 location.hash="#/selftest"; render();
 }
+/* استرجاع امتحان اتقفل في نصه */
+try{ if(examRestore()){ /* التطبيق هيعرضه أول ما تفتح صفحة الامتحان */ } }catch(e){}
 /* ============================ actions ============================ */
 function record(q, chosen, conf, reason){
 const correct = chosen===q.ans;
@@ -1477,7 +1534,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="calc2b-2026-12-15-f";
+const BUILD_TAG="storage-2026-12-15-g";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -1614,9 +1671,9 @@ run:v=>{ const r=v.pao2/v.fio2;
 return {val:Math.round(r),unit:"",label:r>400?"طبيعي":r>300?"Mild impairment":r>200?"Mild ARDS":r>100?"Moderate ARDS":"Severe ARDS",cls:r>400?"g":r>300?"a":r>200?"a":"r",
 note:"لو المريض على PEEP 5 أو أكتر وفيه infiltrates على الأشعة، التصنيف ده هو تصنيف ARDS."};}},
 {g:"Respiratory",id:"osi",name:"OSI",ar:"مؤشر تشبع الأكسجين",src:"PALICC / PARDS",
-f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},{k:"spo2",l:"SpO2",u:"%",min:50,max:100}],
+f:[{k:"fio2",l:"FiO2",u:"0.21 – 1",min:0.21,max:1,step:0.01},{k:"map",l:"Mean airway pressure",u:"cmH2O",min:5,max:40},{k:"spo2",l:"SpO2",u:"% · لازم 97 أو أقل",min:50,max:97}],
 run:v=>{ const o=(v.fio2*100*v.map)/v.spo2;
-return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"PMild ARDS":o<12.3?"PModerate ARDS":"PSevere ARDS",cls:o<5?"g":o<7.5?"a":"r",
+return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"Mild PARDS":o<12.3?"Moderate PARDS":"Severe PARDS",cls:o<5?"g":o<7.5?"a":"r",
 note:"بيستخدم في الأطفال لما الـ SpO2 كفاية، وبيغني عن الـ P/F."};}},
 {g:"Respiratory",id:"curb65",name:"CURB-65",ar:"شدة الالتهاب الرئوي",src:"BTS · urea > 7 mmol/L",
 f:[{k:"conf",l:"Confusion",type:"choice",opts:[["No",0],["Yes",1]]},
@@ -2303,13 +2360,49 @@ if(out) out.textContent="بجرّب جوجل…";
 try{ await synth("اختبار قصير للصوت."); if(out) out.textContent="تمام: Gemini رجّع صوت."; }
 catch(e){ if(out) out.textContent=e.message+(TTS_LAST_ERR?"\n\nكل المحاولات:\n"+TTS_LAST_ERR:""); }
 }
-function doExport(){
-const blob=new Blob([exportJSON()],{type:"application/json"});
+function safeUrl(u){
+const t=String(u||"").trim();
+return /^https?:\/\//i.test(t) ? t : "";
+}
+function downloadJSON(text, name){
+const blob=new Blob([text],{type:"application/json"});
 const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="m-study-backup-"+new Date().toISOString().slice(0,10)+".json";
-a.click(); DB.user.lastBackup=Date.now(); save();
+const href=URL.createObjectURL(blob);
+a.href=href; a.download=name;
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(()=>{ try{ URL.revokeObjectURL(href); }catch(e){} }, 5000);
+}
+function doExport(){
+try{
+downloadJSON(exportJSON(), "m-study-backup-"+new Date().toISOString().slice(0,10)+".json");
+DB.user.lastBackup=Date.now(); save();
 toast("اتصدّرت نسخة كاملة");
+}catch(e){ toast("التصدير فشل: "+(e.message||e)); }
+}
+function exportProgressJSON(){
+const u=Object.assign({},DB.user); delete u.ttsKey;
+/* التقدم بس: بنشيل أسئلة الكتب (بترجع لوحدها من الـpacks) والمحتوى */
+delete u["سؤال"]; delete u.questions; delete u.content; delete u.sources;
+return JSON.stringify({app:"M Study", kind:"progress", exportedAt:new Date().toISOString(), v:1, user:u}, null, 2);
+}
+function doExportProgress(){
+try{
+downloadJSON(exportProgressJSON(), "m-study-progress-"+new Date().toISOString().slice(0,10)+".json");
+toast("اتصدّر التقدم بس (من غير المحتوى)");
+}catch(e){ toast("التصدير فشل: "+(e.message||e)); }
+}
+async function doShareProgress(){
+const text=exportProgressJSON();
+const name="m-study-progress-"+new Date().toISOString().slice(0,10)+".json";
+try{
+if(navigator.share){
+let f=null;
+try{ f=new File([text], name, {type:"application/json"}); }catch(e){ f=null; }
+if(f && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"M Study · التقدم"}); return; }
+await navigator.share({title:"M Study · التقدم", text}); return;
+}
+toast("المشاركة مش متاحة من المتصفح ده — استخدم تصدير التقدم");
+}catch(e){ if(e && e.name==="AbortError") return; toast("المشاركة فشلت: "+(e.message||e)); }
 }
 /* ============================ render + events ============================ */
 let lastRoute=null;
@@ -2330,7 +2423,9 @@ fetchArabicMaleVoices().then(()=>{ TTS_LOADING=false; if(route==="/settings") re
 .catch(()=>{ TTS_LOADING=false; });
 }
 const v = views[route] || views["/questions"];
-$("#app").innerHTML = (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>مساحة المتصفح مليانة أو مقفولة، فتغييراتك مش بتتحفظ. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
+const corruptBar = CORRUPT_BACKUP?'<div class="warn" style="margin:12px 14px"><b>النسخة المحفوظة كانت تالفة</b><span>حفظنا النص القديم في <span class="en">'+esc(String(CORRUPT_BACKUP).replace(/^mstudy\.v1\.bak\./,".bak · "))+'</span> وبدأنا نسخة جديدة. لو عندك تصدير قديم، استورده.</span><button class="chip" data-act="dismisscorrupt" style="margin-top:8px">تمام</button></div>':'';
+const updateBar = SW_UPDATE?'<div class="warn" style="margin:12px 14px"><b>فيه نسخة جديدة من التطبيق</b><span>اضغط لتحديث الصفحة للنسخة الأخيرة.</span><button class="chip" data-act="swreload" style="margin-top:8px">حدّث دلوقتي</button></div>':'';
+$("#app").innerHTML = corruptBar + updateBar + (SAVE_ERR?'<div class="warn" style="margin:12px 14px"><b>مش محفوظ</b><span>مساحة المتصفح مليانة أو مقفولة، فتغييراتك مش بتتحفظ. صدّر نسخة الآن.</span><button class="chip" data-act="export" style="margin-top:8px">تصدير JSON</button></div>':'') + v();
 nav();
 const sameRoute = route===lastRoute;
 lastRoute = route;
@@ -2405,7 +2500,7 @@ if(el.dataset.lecaud!==undefined){ const l=LECTURES.find(x=>x.id===el.dataset.le
 LEC.open=l.id; LEC.i=0; render(); setTimeout(()=>lecToggleAudio(l),80); return; }
 if(el.dataset.examopt!==undefined){
 if(E.on && !E.done){ const q=bank().find(x=>x.id===E.ids[E.i]);
-if(q){ E.ans[q.id]=+el.dataset.examopt; render(); } }
+if(q){ E.ans[q.id]=+el.dataset.examopt; examSave(); render(); } }
 return; }
 switch(el.dataset.act){
 case "start": startSession(10); location.hash="#/quiz"; break;
@@ -2429,6 +2524,10 @@ if(set.has(id)) set.delete(id); else set.add(id);
 if(set.size) p.set("open",[...set].join(",")); else p.delete("open");
 location.hash="#/competency?"+p; break; }
 case "export": doExport(); break;
+case "exportprog": doExportProgress(); break;
+case "shareprog": doShareProgress(); break;
+case "dismisscorrupt": CORRUPT_BACKUP=null; render(); break;
+case "swreload": try{ navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:"SKIP_WAITING"}); }catch(e){} setTimeout(()=>location.reload(),150); break;
 case "import": document.getElementById("filein")?.click(); break;
 case "newnote": openNote(); break;
 case "gsum": location.hash="#/guidelines"; break;
@@ -2534,8 +2633,20 @@ try{ INSTALL_EVT.prompt(); const r=await INSTALL_EVT.userChoice; INSTALL_EVT=nul
 toast(r&&r.outcome==="accepted"?"اتثبت":"التثبيت اتلغى"); render();
 }catch(e){ toast("التثبيت مش متاح"); }
 }
+let SW_UPDATE=false;
+if(navigator.storage && navigator.storage.persist){
+navigator.storage.persist().then(ok=>{ STORAGE_PERSISTED=!!ok; }).catch(()=>{});
+}
+let STORAGE_PERSISTED=null;
 if("serviceWorker" in navigator){
-window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+window.addEventListener("load", ()=>{
+navigator.serviceWorker.register("sw.js").then(reg=>{
+const watch=w=>{ if(!w) return; w.addEventListener("statechange",()=>{
+if(w.state==="installed" && navigator.serviceWorker.controller){ SW_UPDATE=true; try{ render(); }catch(e){} } }); };
+watch(reg.installing);
+reg.addEventListener("updatefound",()=>watch(reg.installing));
+}).catch(()=>{});
+});
 }
 /* ============================ book question packs ============================ */
 const PACK_BUILD = 3;
@@ -2567,7 +2678,6 @@ if(have){
 if(update){ have.topic=topic; have.stem=stem; have.opts=opts; have.ans=ans; have.why=why; have.src=src; updated++; }
 return;
 }
-if(update) return;   // deleted by the user: never resurrect on a pack update
 const q={id:id, domain:"Critical care", topic:topic, exam:"Critical care", stem:stem, opts:opts, ans:ans, src:src, why:why};
 cur.push(q); byId.set(id,q); added++;
 });
