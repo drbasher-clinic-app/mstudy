@@ -369,5 +369,22 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-13",
+  "n": 13,
+  "title": "Vasculitides — GCA وTakayasu",
+  "ar": "Vasculitides (large vessel)",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
