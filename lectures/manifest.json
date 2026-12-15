@@ -113,5 +113,21 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "lecture-08",
+  "n": 8,
+  "title": "الأنيميا التكسيرية المناعية: warm وcold",
+  "ar": "Autoimmune hemolytic anemia: warm & cold",
+  "by": "د. حسام مختار",
+  "topic": "هيماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
