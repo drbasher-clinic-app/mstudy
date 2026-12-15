@@ -1477,7 +1477,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="calc2-2026-12-15-e";
+const BUILD_TAG="calc2b-2026-12-15-f";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -1620,21 +1620,21 @@ return {val:Math.round(o*10)/10,unit:"",label:o<5?"Not PARDS":o<7.5?"PMild ARDS"
 note:"بيستخدم في الأطفال لما الـ SpO2 كفاية، وبيغني عن الـ P/F."};}},
 {g:"Respiratory",id:"curb65",name:"CURB-65",ar:"شدة الالتهاب الرئوي",src:"BTS · urea > 7 mmol/L",
 f:[{k:"conf",l:"Confusion",type:"choice",opts:[["No",0],["Yes",1]]},
-{k:"unit",l:"وحدة اليوريا",type:"choice",opts:[["Urea · mmol/L",0],["BUN · mg/dL",1]]},
+{k:"unit",l:"وحدة اليوريا",type:"choice",opts:[["Urea · mmol/L",0],["BUN · mg/dL (أمريكي · ÷2.8)",1],["Urea · mg/dL (÷6)",2]]},
 {k:"urea",l:"Urea / BUN",u:"بنفس وحدة الاختيار اللي فوق",min:1,max:250},
 {k:"rr",l:"Respiratory rate",u:"/min",min:6,max:70},
 {k:"sbp",l:"Systolic BP",u:"mmHg",min:50,max:220},{k:"dbp",l:"Diastolic BP",u:"mmHg",min:20,max:140},
 {k:"age",l:"Age",u:"years",min:1,max:110}],
 run:v=>{
-const ureaMmol = v.unit===1 ? v.urea/2.8 : v.urea;
+const ureaMmol = v.unit===1 ? v.urea/2.8 : (v.unit===2 ? v.urea/6 : v.urea);
 const pU=ureaMmol>7?1:0, pR=v.rr>=30?1:0, pB=(v.sbp<90||v.dbp<=60)?1:0, pA=v.age>=65?1:0;
 const sc=v.conf+pU+pR+pB+pA;
 return {val:sc,unit:"من 5",label:sc<=1?"Low risk · ممكن علاج في البيت":sc===2?"Moderate risk · admit":"High risk · admit ومراجعة ICU",cls:sc<=1?"g":sc===2?"a":"r",
-lines:[{k:"Urea",v:(v.unit===1?("BUN "+v.urea+" mg/dL = "+Math.round(ureaMmol*10)/10+" mmol/L"):("Urea "+v.urea+" mmol/L"))+" · العتبة 7 mmol/L · +"+pU,cls:pU?"a":"g"},
+lines:[{k:"Urea",v:(v.unit===1?("BUN "+v.urea+" mg/dL ÷2.8 = "+Math.round(ureaMmol*10)/10+" mmol/L"):(v.unit===2?("Urea "+v.urea+" mg/dL ÷6 = "+Math.round(ureaMmol*10)/10+" mmol/L"):("Urea "+v.urea+" mmol/L")))+" · العتبة 7 mmol/L · +"+pU,cls:pU?"a":"g"},
 {k:"Respiratory rate",v:v.rr+" · العتبة 30 · +"+pR,cls:pR?"a":"g"},
 {k:"Blood pressure",v:"SBP "+v.sbp+" · DBP "+v.dbp+" · +"+pB,cls:pB?"a":"g"},
 {k:"Age",v:v.age+" · العتبة 65 · +"+pA,cls:pA?"a":"g"}],
-note:"الـCURB-65 بيستخدم urea بـmmol/L والعتبة فوق 7. لو عندك BUN بـmg/dL اقسمه على 2.8 (BUN 40 = urea 14.3 mmol/L، وده فوق العتبة). Confusion + Urea + Respiratory rate + Blood pressure + Age."};}},
+note:"الـCURB-65 بيستخدم urea بـmmol/L والعتبة فوق 7. خد بالك من الوحدة: urea mg/dL ÷ 6 = mmol/L (urea 40 mg/dL = 6.7 mmol/L، تحت العتبة)، لكن BUN mg/dL ÷ 2.8 = mmol/L (BUN 40 = 14.3 mmol/L، فوق العتبة) — نفس الرقم بمعنى مختلف. Confusion + Urea + Respiratory rate + Blood pressure + Age."};}},
 {g:"Respiratory",id:"wellspe",name:"Wells PE",ar:"احتمالية الجلطة الرئوية",src:"Wells criteria",
 f:[...yesno("dvt","DVT signs"),...yesno("alt","PE is the most likely diagnosis"),...yesno("hr","Heart rate over 100"),...yesno("immob","Surgery or immobilisation in 4 weeks"),
 ...yesno("prev","Previous PE or DVT"),...yesno("hemo","Haemoptysis"),...yesno("ca","Active cancer")],
