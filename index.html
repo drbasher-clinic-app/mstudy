@@ -559,7 +559,7 @@ if(route==="/lectures") render();
 const LEC={open:null, i:0, audio:null, urls:{}, sec:""};
 function lecPages(l){ return (l.pages&&l.pages.length)?l.pages:["01"]; }
 function lecPageRels(l,p){ const a=l.id+"/"+p+".webp", b=l.id+"/"+p+".png"; return l.ext==="png"?[b,a]:[a,b]; }
-function lecAudioRel(l){ return l.id+".ogg"; }
+function lecAudioRel(l){ return l.audio || (l.id+".ogg"); }
 async function lecAsset(rel){
 if(LEC.urls[rel]) return LEC.urls[rel];
 const cands=[rel].concat(rel.endsWith(".webp")?[rel.replace(/\.webp$/,".png")]:[rel.replace(/\.png$/,".webp")]);
@@ -1542,7 +1542,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="voice-eg-2026-12-15-h";
+const BUILD_TAG="voice-eg-2026-12-15-i";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
