@@ -352,5 +352,22 @@
   ],
   "ext": "png",
   "audio": null
+ },
+ {
+  "id": "rhem-12",
+  "n": 12,
+  "title": "ANA-positive CTD ٢ — IIMs وMCTD وOverlap",
+  "ar": "ANA-positive CTD 2",
+  "by": "د. حسام مختار",
+  "topic": "روماتولوجي",
+  "pages": [
+   "01",
+   "02",
+   "03",
+   "04",
+   "05"
+  ],
+  "ext": "png",
+  "audio": null
  }
 ]
