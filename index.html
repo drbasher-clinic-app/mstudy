@@ -506,7 +506,7 @@ topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png
 LEC_LOADED=true;
 if(route==="/lectures") render();
 }
-const LEC={open:null, i:0, audio:null, urls:{}};
+const LEC={open:null, i:0, audio:null, urls:{}, sec:""};
 function lecPages(l){ return (l.pages&&l.pages.length)?l.pages:["01"]; }
 function lecPageRels(l,p){ const a=l.id+"/"+p+".webp", b=l.id+"/"+p+".png"; return l.ext==="png"?[b,a]:[a,b]; }
 function lecAudioRel(l){ return l.id+".ogg"; }
@@ -571,11 +571,13 @@ ${l.audio?`<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</b
 return header()+`
 <h1 class="h1">تلخيص المحاضرات</h1>
 <p class="sub">تلخيصات محاضرات د حسام · صور + فويس · بتتحمّل أول ما تفتح المحاضرة وبعدها تتخزن على الجهاز</p>
-${LECTURES.length?`<div class="list">${LECTURES.map(l=>`
-<div class="item" style="display:block;padding:14px">
+${(()=>{ const tp=[...new Set(LECTURES.map(l=>l.topic||"هيماتولوجي"))];
+const cur=(LEC.sec&&tp.indexOf(LEC.sec)>=0)?LEC.sec:"";
+const shown=cur?tp.filter(t=>t===cur):tp;
+const card=l=>`<div class="item" style="display:block;padding:14px">
 <div class="row between" style="align-items:center;margin-bottom:9px">
 <div><b style="display:block;font-size:15px">محاضرة ${l.n} · ${esc(l.title)}</b>
-<span class="xs muted">${esc(l.by)}${l.topic?" · "+esc(l.topic):""} · ${lecPages(l).length} صفحات${l.audio?" + فويس":""}</span></div>
+<span class="xs muted">${esc(l.by)} · ${lecPages(l).length} صفحات${l.audio?" + فويس":""}</span></div>
 <span class="pill gold">${l.n}</span>
 </div>
 <div class="row" style="gap:10px;align-items:flex-start;margin-bottom:10px">
@@ -587,7 +589,16 @@ ${LECTURES.length?`<div class="list">${LECTURES.map(l=>`
 <button class="btn gold" data-lecopen="${esc(l.id)}" data-lecpage="0" style="flex:1">افتح التلخيص</button>
 ${l.audio?`<button class="btn ghost" data-lecaud="${esc(l.id)}" style="flex:1">▶ الفويس</button>`:""}
 </div>
-</div>`).join("")}</div>`
+</div>`;
+return (tp.length>1?`<div class="row" style="gap:8px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch">
+<button class="chip" data-act="lecsec" data-lecsec="" style="flex:none;${cur?"":"border-color:var(--gold);color:var(--gold)"}">الكل · ${LECTURES.length}</button>
+${tp.map(t=>`<button class="chip" data-act="lecsec" data-lecsec="${esc(t)}" style="flex:none;${cur===t?"border-color:var(--gold);color:var(--gold)":""}">${esc(t)} · ${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).length}</button>`).join("")}
+</div>`:"")
++ shown.map(t=>`<div class="row between" style="align-items:baseline;padding:8px 4px 9px">
+<b class="kufi" style="font-size:16px">${esc(t)}</b>
+<span class="xs muted">${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).length} محاضرة</span>
+</div>
+<div class="list">${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).map(card).join("")}</div>`).join("");})()}
 :`<div class="warn"><b>المحاضرات هتنزل هنا</b><span>أول ما تنزل محاضرات د حسام هتلاقيها هنا كروت: صور التلخيص والفويس.</span></div>`}
 <p class="ref" style="margin-top:14px">الصور والفويس مش محمّلين مسبقًا في الكاش — بيتنزّلوا لما تفتح المحاضرة، وبعد كده بيتخزنوا على جهازك.</p>`;
 }
@@ -2346,6 +2357,7 @@ $("#overlay").innerHTML=""; location.hash="#/topic?t="+encodeURIComponent(tp); t
 case "examgo": E.on=false; E.done=false; location.hash="#/exam"; break;
 case "examstart": examStart(); render(); break;
 case "irwindl": irwinLoadAll(); render(); break;
+case "lecsec": { LEC.sec=el.dataset.lecsec||""; render(); break; }
 case "lecclose": lecStop(); render(); break;
 case "lecprev": if(LEC.open){ LEC.i=Math.max(0,LEC.i-1); render(); } break;
 case "lecnext": { if(LEC.open){ const l=LECTURES.find(x=>x.id===LEC.open); if(l) LEC.i=Math.min(lecPages(l).length-1,LEC.i+1); render(); } break; }
