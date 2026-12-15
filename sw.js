@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v7-2026-12-15";
+const CACHE = "mstudy-v8-2026-12-15";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
@@ -13,7 +13,7 @@ function keyFor(url){
   const u = new URL(url, self.location.href);
   return u.origin + u.pathname;
 }
-function isPack(path){ return /\/pack-[a-z0-9-]+\.json$/i.test(path); }
+function isPack(path){ return /\/pack-[a-z0-9-]+\.json$/i.test(path) || /\/lectures\/manifest\.json$/i.test(path); }
 function isLecture(path){ return /\/lectures\//i.test(path); }
 
 self.addEventListener("install", e => {
