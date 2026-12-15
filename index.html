@@ -1948,10 +1948,15 @@ window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").
 /* ============================ book question packs ============================ */
 const PACK_BUILD = 1;
 const PACKS = [
-{k:"fficm", u:"pack-fficm.json", label:"FFICM SBA"},
-{k:"sce1",  u:"pack-sce1.json",  label:"Acute Medicine SCE ١"},
-{k:"sce2",  u:"pack-sce2.json",  label:"Acute Medicine SCE ٢"},
-{k:"self",  u:"pack-self.json",  label:"Self-Assessment Critical Care"}
+{k:"fficm",  u:"pack-fficm.json"},
+{k:"sce1",   u:"pack-sce-1.json"},
+{k:"sce2",   u:"pack-sce-2.json"},
+{k:"sce3",   u:"pack-sce-3.json"},
+{k:"sce4",   u:"pack-sce-4.json"},
+{k:"sce5",   u:"pack-sce-5.json"},
+{k:"self1",  u:"pack-self-1.json"},
+{k:"self2",  u:"pack-self-2.json"},
+{k:"self3",  u:"pack-self-3.json"}
 ];
 function packState(){ if(!DB.user.packs) DB.user.packs={}; return DB.user.packs; }
 function packCount(){ const srcs=PACKS.map(p=>p.src).filter(Boolean);
@@ -1997,4 +2002,4 @@ setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
 if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
-</html>
+  </html>
