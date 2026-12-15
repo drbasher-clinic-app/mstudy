@@ -571,7 +571,7 @@ ${l.audio?`<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</b
 return header()+`
 <h1 class="h1">تلخيص المحاضرات</h1>
 <p class="sub">تلخيصات محاضرات د حسام · صور + فويس · بتتحمّل أول ما تفتح المحاضرة وبعدها تتخزن على الجهاز</p>
-${(()=>{ const tp=[...new Set(LECTURES.map(l=>l.topic||"هيماتولوجي"))];
+${LECTURES.length?(()=>{ const tp=[...new Set(LECTURES.map(l=>l.topic||"هيماتولوجي"))];
 const cur=(LEC.sec&&tp.indexOf(LEC.sec)>=0)?LEC.sec:"";
 const shown=cur?tp.filter(t=>t===cur):tp;
 const card=l=>`<div class="item" style="display:block;padding:14px">
@@ -593,12 +593,11 @@ ${l.audio?`<button class="btn ghost" data-lecaud="${esc(l.id)}" style="flex:1">�
 return (tp.length>1?`<div class="row" style="gap:8px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch">
 <button class="chip" data-act="lecsec" data-lecsec="" style="flex:none;${cur?"":"border-color:var(--gold);color:var(--gold)"}">الكل · ${LECTURES.length}</button>
 ${tp.map(t=>`<button class="chip" data-act="lecsec" data-lecsec="${esc(t)}" style="flex:none;${cur===t?"border-color:var(--gold);color:var(--gold)":""}">${esc(t)} · ${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).length}</button>`).join("")}
-</div>`:"")
-+ shown.map(t=>`<div class="row between" style="align-items:baseline;padding:8px 4px 9px">
+</div>`:"")+shown.map(t=>`<div class="row between" style="align-items:baseline;padding:8px 4px 9px">
 <b class="kufi" style="font-size:16px">${esc(t)}</b>
 <span class="xs muted">${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).length} محاضرة</span>
 </div>
-<div class="list">${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).map(card).join("")}</div>`).join("");})()}
+<div class="list">${LECTURES.filter(l=>(l.topic||"هيماتولوجي")===t).map(card).join("")}</div>`).join("");})()
 :`<div class="warn"><b>المحاضرات هتنزل هنا</b><span>أول ما تنزل محاضرات د حسام هتلاقيها هنا كروت: صور التلخيص والفويس.</span></div>`}
 <p class="ref" style="margin-top:14px">الصور والفويس مش محمّلين مسبقًا في الكاش — بيتنزّلوا لما تفتح المحاضرة، وبعد كده بيتخزنوا على جهازك.</p>`;
 }
