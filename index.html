@@ -488,9 +488,11 @@ return out.slice(0,20);
 }
 function irwinHi(txt,terms){
 let s=esc(txt);
-terms.forEach(t=>{ if(!t) return; const re=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
-s=s.replace(re,'<mark style="background:#5C4A2C;color:#F0CE8B;border-radius:4px;padding:0 2px">$1</mark>'); });
-return s;
+const list=[...new Set(terms.filter(t=>t&&t.length))].sort((a,b)=>b.length-a.length);
+if(!list.length) return s;
+const pat=list.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+const re=new RegExp("("+pat+")","gi");
+return s.replace(re,'<mark style="background:#5C4A2C;color:#F0CE8B;border-radius:4px;padding:0 2px">$1</mark>');
 }
 const IRWIN_FILES=[["p1",1,45],["p2",46,86],["p3",87,135],["p4",136,185],["p5",186,215]];
 function irwinFileFor(n){ const f=IRWIN_FILES.find(f=>n>=f[1]&&n<=f[2]); return f?f[0]:null; }
@@ -1607,7 +1609,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="book-2026-12-15-a";
+const BUILD_TAG="book-2026-12-15-b";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
