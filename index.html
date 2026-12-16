@@ -595,11 +595,9 @@ async function caseImport(code){
 CASEBUSY=true; CASEERR=""; render();
 try{
 const pack=await caseFetch(code);
-if(!pack.cases || !pack.cases.length) throw new Error("الباكدج فاضي");
-if(!pack.id) pack.id="pack-"+Date.now();
-await casePut(pack);
-CASEPACKS=CASEPACKS.filter(p=>p.id!==pack.id).concat([pack]);
-CASESEL=pack.id; DB.user.caseSel=pack.id; DB.user.caseCode=code; save();
+const added=await caseAddMany(pack);
+if(!added) throw new Error("الباكدج فاضي");
+DB.user.caseCode=code; save();
 }catch(e){ CASEERR=(e&&e.message)||"مش قادر أنزّل"; }
 CASEBUSY=false; render();
 }
@@ -609,14 +607,30 @@ inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f) return;
 CASEBUSY=true; CASEERR=""; render();
 try{ const txt=await f.text(); const pack=JSON.parse(txt);
 const body=pack.pack||pack;
-if(!body.cases || !body.cases.length) throw new Error("الملف مش باكدج حالات");
-if(!body.id) body.id="pack-"+Date.now();
-await casePut(body);
-CASEPACKS=CASEPACKS.filter(p=>p.id!==body.id).concat([body]);
-CASESEL=body.id; DB.user.caseSel=body.id; save();
+const added=await caseAddMany(body);
+if(!added) throw new Error("الملف مش باكدج حالات");
 }catch(e){ CASEERR="الملف مش مقروء أو مش باكدج"; }
 CASEBUSY=false; render(); };
 inp.click();
+}
+async function caseAddMany(body){
+const list=(body && Array.isArray(body.packs))?body.packs:[body];
+let added=0;
+for(let i=0;i<list.length;i++){
+const pk=list[i];
+if(!pk || !pk.cases || !pk.cases.length) continue;
+if(!pk.id) pk.id="pack-"+Date.now()+"-"+i;
+if(await casePut(pk)){
+CASEPACKS=CASEPACKS.filter(x=>x.id!==pk.id).concat([pk]);
+added++;
+}
+}
+if(added){
+const first=(list.find(x=>x&&x.cases&&x.cases.length)||{}).id;
+if(first){ CASESEL=first; DB.user.caseSel=first; }
+save();
+}
+return added;
 }
 function caseIndex(){ const p=curPack(); return (p&&p.cases)||[]; }
 function caseById(id){
@@ -1789,7 +1803,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="cases-2026-12-16-d";
+const BUILD_TAG="cases-2026-12-16-e";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
