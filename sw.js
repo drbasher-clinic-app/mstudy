@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v19-2026-12-16";
+const CACHE = "mstudy-v20-2026-12-16";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
@@ -124,10 +124,34 @@ async function putCopy(req, res){
   return res;
 }
 
+const SHARE_CACHE = "mstudy-share";
+const SHARE_KEY = "__shared_pack";
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   const url = new URL(req.url);
   if(url.origin !== location.origin) return;
+
+  /* ===== استقبال مشاركة ملف من تطبيق تاني (Web Share Target) ===== */
+  if(req.method === "POST" && url.pathname.indexOf("/share-target") >= 0){
+    e.respondWith((async () => {
+      try{
+        const fd = await req.formData();
+        let file = fd.get("pack");
+        if(!file || typeof file === "string"){
+          for(const v of fd.values()){ if(v && typeof v === "object" && "size" in v){ file = v; break; } }
+        }
+        if(file && typeof file === "object" && "text" in file){
+          const txt = await file.text();
+          const c = await caches.open(SHARE_CACHE);
+          await c.put(new Request(new URL("./" + SHARE_KEY, self.registration.scope).href),
+                      new Response(txt, {headers:{"Content-Type":"application/json"}}));
+        }
+      }catch(err){}
+      return Response.redirect(new URL("./index.html#/cases?shared=1", self.registration.scope).href, 303);
+    })());
+    return;
+  }
 
   /* HEAD: بنجاوب من الكاش، ولو مش موجود بنجيب GET ونحفظه وبنرجّع الهيدرز بس */
   if(req.method === "HEAD"){
