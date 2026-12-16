@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v18-2026-12-16";
+const CACHE = "mstudy-v19-2026-12-16";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
@@ -45,7 +45,74 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("message", e => {
   if(e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+  if(e.data && e.data.type === "mstudy-check"){
+    maybeNotify(!!e.data.force).then(ok => { try{ if(e.source) e.source.postMessage({type:"mstudy-check-done", shown:!!ok}); }catch(err){} });
+  }
 });
+/* ===================== إشعار المذاكرة (محلي، من غير سيرفر) ===================== */
+const META_DB = "mstudy-meta";
+function metaRead(){
+  return new Promise(res => {
+    let done = false;
+    const finish = v => { if(!done){ done = true; res(v); } };
+    try{
+      const r = indexedDB.open(META_DB, 1);
+      r.onupgradeneeded = () => { const d = r.result; if(!d.objectStoreNames.contains("kv")) d.createObjectStore("kv"); };
+      r.onsuccess = () => {
+        const db = r.result;
+        if(!db.objectStoreNames.contains("kv")){ db.close(); return finish(null); }
+        try{
+          const q = db.transaction("kv","readonly").objectStore("kv").get("summary");
+          q.onsuccess = () => finish(q.result || null);
+          q.onerror = () => finish(null);
+        }catch(e){ finish(null); }
+      };
+      r.onerror = () => finish(null);
+    }catch(e){ finish(null); }
+  });
+}
+async function maybeNotify(force){
+  const s = await metaRead();
+  if(!s) return false;
+  const q = Math.max(0, (s.due|0) + (s.fresh|0));
+  const c = Math.max(0, s.casesLeft|0);
+  if(!force && (q + c) <= 0) return false;          /* مفيش حاجة مستنية → مفيش إشعار */
+  const parts = [];
+  if(q > 0) parts.push(q + " سؤال مستني");
+  if(c > 0) parts.push(c + " حالة لسه" + (s.section ? " · " + s.section : ""));
+  if(!parts.length) parts.push("افتح واعمل جلسة سريعة");
+  await self.registration.showNotification("وقت المذاكرة", {
+    body: parts.join(" · "),
+    tag: "mstudy-due",
+    renotify: false,
+    icon: "./icon.svg",
+    badge: "./icon.svg",
+    lang: "ar",
+    dir: "rtl",
+    data: { url: "./#/questions" }
+  });
+  return true;
+}
+self.addEventListener("periodicsync", e => {
+  if(e.tag === "mstudy-due") e.waitUntil(maybeNotify());
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const scope = self.registration.scope;
+  const target = new URL("./#/questions", scope).href;
+  e.waitUntil((async () => {
+    const list = await clients.matchAll({ type:"window", includeUncontrolled:true });
+    for(const c of list){
+      if(c.url && c.url.indexOf(scope) === 0){
+        try{ await c.focus(); }catch(err){}
+        try{ if("navigate" in c) await c.navigate(target); }catch(err){}
+        return;
+      }
+    }
+    await clients.openWindow(target);
+  })());
+});
+
 
 async function putCopy(req, res){
   try{
