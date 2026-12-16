@@ -542,6 +542,27 @@ if(b.ref) return `<p dir="ltr" style="text-align:left;line-height:1.7;margin:0 0
 return `<p dir="ltr" style="text-align:left;line-height:1.8;margin:0 0 11px">${esc(b.t)}</p>`;
 }).join("");
 }
+/* ============================ استيراد ملف متشارك (Share Target) ============================ */
+const SHARE_CACHE="mstudy-share", SHARE_KEY="__shared_pack";
+let SHARE_TAKING=false;
+async function shareTake(){
+if(SHARE_TAKING) return false;
+if(!("caches" in window)) return false;
+SHARE_TAKING=true;
+try{
+const c=await caches.open(SHARE_CACHE);
+const url=new URL("./"+SHARE_KEY, location.href).href;
+const hit=await c.match(url);
+if(!hit){ SHARE_TAKING=false; return false; }
+const txt=await hit.text();
+await c.delete(url);
+let j=null; try{ j=JSON.parse(txt); }catch(e){ toast("الملف اللي اتشارك مش JSON"); SHARE_TAKING=false; return false; }
+const added=await caseAddMany(j && j.pack ? j.pack : j);
+SHARE_TAKING=false;
+if(added){ toast("اتضاف "+added+" قسم من الملف المتشارك"); return true; }
+toast("الملف مش باكدج حالات"); return false;
+}catch(e){ SHARE_TAKING=false; return false; }
+}
 /* ============================ إشعار المذاكرة ============================ */
 const META_DB="mstudy-meta";
 let NOTIF_MSG="", NOTIF_BUSY=false;
@@ -1882,7 +1903,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="notif-2026-12-16-a";
+const BUILD_TAG="share-2026-12-16-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3019,6 +3040,10 @@ let STORAGE_PERSISTED=null;
 if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{
 try{ setTimeout(()=>{ notifSync(); }, 1500); }catch(e){}
+const tryShare=()=>{ if(location.hash.indexOf("shared=1")<0) return;
+shareTake().then(ok=>{ if(ok){ history.replaceState(null,"","#/cases"); CASESEL=DB.user.caseSel||CASESEL; render(); } }); };
+tryShare();
+window.addEventListener("hashchange", tryShare);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden"){ try{ notifSync(); }catch(e){} } });
 navigator.serviceWorker.register("sw.js").then(reg=>{
 const watch=w=>{ if(!w) return; w.addEventListener("statechange",()=>{
