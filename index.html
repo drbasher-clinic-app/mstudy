@@ -592,7 +592,7 @@ const key="map:"+n.id;
 let h='<div class="mnode '+lvl+'">';
 h+='<div class="mhead">';
 h+= kids.length? '<button class="mtog" data-maptog="'+esc(n.id)+'">'+(open?"▾":"▸")+'</button>' : '<span class="mtog" style="opacity:.35">•</span>';
-h+='<div class="mtitle"><b>'+esc(n.ar||"")+'</b>'+(n.en?'<span class="en">'+esc(n.en)+'</span>':'')+'</div>';
+h+='<div class="mtitle"><b dir="auto">'+esc(n.ar||"")+'</b>'+(n.en?'<span class="en">'+esc(n.en)+'</span>':'')+'</div>';
 h+='</div>';
 const b=[];
 const hasV=v=>v && String(v).trim() && String(v).trim()!=="—" && String(v).trim()!=="-";
@@ -601,7 +601,7 @@ if(hasV(n.strength)) b.push('<span class="mb '+((/strong_for|good_practice/i.tes
 if(hasV(n.grade)) b.push('<span class="mb">'+esc(n.grade)+'</span>');
 if(hasV(n.certainty)) b.push('<span class="mb">certainty: '+esc(n.certainty)+'</span>');
 if(b.length) h+='<div class="mbadges">'+b.join("")+'</div>';
-if(n.rec) h+='<p class="mrec">'+esc(n.rec)+'</p>';
+if(n.rec) h+='<p class="mrec" dir="auto">'+esc(n.rec)+'</p>';
 if(n.ijtihad===true) h+='<div class="mij"><b>نقطة اجتهاد</b> — الجزء ده مش توصية من المصدر، وده شرح مبني على التوصيات.</div>';
 else if(typeof n.ijtihad==="string" && n.ijtihad.trim()) h+='<div class="mij"><b>نقطة اجتهاد: </b>'+esc(n.ijtihad)+'</div>';
 if(n.table){
@@ -2087,7 +2087,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="maps-2026-12-16-d";
+const BUILD_TAG="maps-2026-12-16-e";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
