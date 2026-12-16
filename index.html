@@ -1113,11 +1113,13 @@ const head=header()+`<h1 class="h1">محاكاة الحالات</h1>
 <p class="sub">حالة كاملة: الشكوى والتحاليل، بعدها تقرر وتشوف الإجابة والتفسير</p>`;
 if(CASEBUSY) return head+`<div class="sheet"><b class="sm">بنحمّل الحالات…</b><p class="ref" style="margin:6px 0 0">لحظة واحدة</p></div>`;
 if(!CASEPACKS.length){
+const hasUrl=!!caseUrl();
 return head+`
-<div class="warn"><b>محتاج كود الوصول مرة واحدة</b><span>الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. اكتب الكود اللي هيديهولك د. محمد، وبعد أول تحميل الحالات بتفضل على جهازك وتشتغل أوفلاين.</span></div>
-${caseUrl()?`<div class="casebar"><input id="casecode" placeholder="كود الوصول" value="${esc(caseCode())}"><button data-casego="1">حمّل</button></div>`:`<div class="warn"><b>السيرفر لسه مش متظبط</b><span>استورد ملف الباكدج من الجهاز دلوقتي، وأول ما السيرفر يتظبط هيبقى كود الوصول هو الطريقة.</span></div>`}
+<div class="warn"><b>${hasUrl?"محتاج كود الوصول مرة واحدة":"استورد ملف الحالات مرة واحدة"}</b><span>${hasUrl?"الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. اكتب الكود اللي هيديهولك د. محمد، وبعد أول تحميل الحالات بتفضل على جهازك وتشتغل أوفلاين.":"الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. استورد ملف الباكدج من الجهاز مرة واحدة، وبعد كده الحالات بتفضل على جهازك وتشتغل أوفلاين."}</span></div>
+${hasUrl?`<div class="casebar"><input id="casecode" placeholder="كود الوصول" value="${esc(caseCode())}"><button data-casego="1">حمّل</button></div>`:""}
 ${CASEERR?`<div class="warn"><b>مش نفع</b><span>${esc(CASEERR)}</span></div>`:""}
-<button class="addbtn" data-casefile="1" style="width:100%">أو استورد ملف الباكدج من الجهاز ←</button>`;
+<button class="addbtn" data-casefile="1" style="width:100%">${hasUrl?"أو استورد ملف الباكدج من الجهاز ←":"استورد ملف الباكدج من الجهاز ←"}</button>
+<p class="ref" style="margin-top:14px;line-height:1.75">لو الملف على تليجرام أو في مدير الملفات: ثبّت التطبيق على الشاشة، وبعدها اضغط مطوّلاً على الملف ← مشاركة ← اختار <b>M Study</b> — هيتستورد لوحده.</p>`;
 }
 const list=caseIndex();
 const done=caseDone();
@@ -1903,7 +1905,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="share-2026-12-16-a";
+const BUILD_TAG="share-2026-12-16-b";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
