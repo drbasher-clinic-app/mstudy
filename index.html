@@ -544,22 +544,38 @@ return `<p dir="ltr" style="text-align:left;line-height:1.8;margin:0 0 11px">${e
 /* ============================ محاكاة الحالات (باكدج محمي) ============================ */
 const CASE_URL="";                       /* يتحط لما سيرفر الحالات يترفع */
 const CASE_DB="mstudy-cases";
-let CASEPACK=null, CASEBUSY=false, CASEERR="", CASELOADING=false;
+let CASEPACKS=[], CASESEL="", CASEBUSY=false, CASEERR="", CASELOADING=false;
 function caseDB(ver){ return new Promise((res,rej)=>{ const r=indexedDB.open(CASE_DB,ver||1);
 r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains("pack")) d.createObjectStore("pack"); };
 r.onsuccess=()=>{ const d=r.result;
 if(!d.objectStoreNames.contains("pack")){ const v=d.version+1; d.close(); caseDB(v).then(res,rej); return; }
 res(d); };
 r.onerror=()=>rej(r.error); }); }
-async function caseGet(){ try{ const db=await caseDB(); return await new Promise(res=>{ const q=db.transaction("pack","readonly").objectStore("pack").get("gi");
-q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
-async function casePut(v){ try{ const db=await caseDB(); return await new Promise(res=>{ const tx=db.transaction("pack","readwrite"); tx.objectStore("pack").put(v,"gi");
+async function caseAll(){ try{ const db=await caseDB();
+const st=()=>db.transaction("pack","readonly").objectStore("pack");
+const vals=await new Promise(res=>{ const q=st().getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); });
+const keys=await new Promise(res=>{ const q=st().getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); });
+const out=[];
+for(let i=0;i<vals.length;i++){ const v=vals[i], k=keys[i];
+if(!v || !v.cases || !v.cases.length) continue;
+const id=v.id || ("pack-"+i);
+if(k!==id){ try{ const tx=db.transaction("pack","readwrite"); tx.objectStore("pack").put(v,id); tx.objectStore("pack").delete(k); }catch(e){} }
+if(!out.some(x=>x.id===id)) out.push(v);
+}
+return out;
+}catch(e){ return []; } }
+async function casePut(v){ try{ const db=await caseDB(); const key=v.id||("pack-"+Date.now());
+return await new Promise(res=>{ const tx=db.transaction("pack","readwrite"); tx.objectStore("pack").put(v,key);
 tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
+function curPack(){ return CASEPACKS.find(p=>p.id===CASESEL) || CASEPACKS[0] || null; }
 async function caseBoot(){
-if(CASEPACK||CASELOADING) return; CASELOADING=true;
-const p=await caseGet();
-if(p && p.cases && p.cases.length){ CASEPACK=p; if(route==="/cases"||route==="/case") render(); }
+if(CASEPACKS.length||CASELOADING) return; CASELOADING=true;
+const all=await caseAll();
+CASEPACKS=all;
+if(DB.user.caseSel && all.some(p=>p.id===DB.user.caseSel)) CASESEL=DB.user.caseSel;
+else CASESEL=(all[0]||{}).id||"";
 CASELOADING=false;
+if((route==="/cases"||route==="/case") && CASEPACKS.length) render();
 }
 function caseUrl(){ return DB.user.caseUrl || CASE_URL; }
 function caseCode(){ return (DB.user.caseCode||""); }
@@ -580,8 +596,10 @@ CASEBUSY=true; CASEERR=""; render();
 try{
 const pack=await caseFetch(code);
 if(!pack.cases || !pack.cases.length) throw new Error("الباكدج فاضي");
+if(!pack.id) pack.id="pack-"+Date.now();
 await casePut(pack);
-CASEPACK=pack; DB.user.caseCode=code; save();
+CASEPACKS=CASEPACKS.filter(p=>p.id!==pack.id).concat([pack]);
+CASESEL=pack.id; DB.user.caseSel=pack.id; DB.user.caseCode=code; save();
 }catch(e){ CASEERR=(e&&e.message)||"مش قادر أنزّل"; }
 CASEBUSY=false; render();
 }
@@ -592,19 +610,25 @@ CASEBUSY=true; CASEERR=""; render();
 try{ const txt=await f.text(); const pack=JSON.parse(txt);
 const body=pack.pack||pack;
 if(!body.cases || !body.cases.length) throw new Error("الملف مش باكدج حالات");
-await casePut(body); CASEPACK=body;
+if(!body.id) body.id="pack-"+Date.now();
+await casePut(body);
+CASEPACKS=CASEPACKS.filter(p=>p.id!==body.id).concat([body]);
+CASESEL=body.id; DB.user.caseSel=body.id; save();
 }catch(e){ CASEERR="الملف مش مقروء أو مش باكدج"; }
 CASEBUSY=false; render(); };
 inp.click();
 }
-function caseIndex(){ return (CASEPACK&&CASEPACK.cases)||[]; }
-function caseById(id){ return caseIndex().find(c=>c.id===id)||null; }
+function caseIndex(){ const p=curPack(); return (p&&p.cases)||[]; }
+function caseById(id){
+const p=curPack(); const hit=p&&(p.cases||[]).find(c=>c.id===id); if(hit) return hit;
+for(const q of CASEPACKS){ const c=(q.cases||[]).find(x=>x.id===id); if(c){ CASESEL=q.id; DB.user.caseSel=q.id; save(); return c; } }
+return null; }
 function caseDone(){ const p=caseProgress(); return caseIndex().filter(c=>p[c.id]).length; }
 function caseNeedsReview(c){ return !!c.needs_review || c.answer_index===null || c.answer_index===undefined; }
 function caseBody(c,step,picked){
 const done=!!picked;
 let h='<div class="cstep"><i class="on"></i><i class="'+(step>1?'on':'')+'"></i><i class="'+(step>2?'on':'')+'"></i></div>';
-h+='<div class="qmeta"><span class="pill">'+esc(c.id.toUpperCase())+'</span><span class="pill">'+esc(CASEPACK.title||"")+'</span>'+(caseNeedsReview(c)?'<span class="casebadge">إجابة غير مؤكدة</span>':'')+'</div>';
+h+='<div class="qmeta"><span class="pill">'+esc(c.id.toUpperCase())+'</span><span class="pill">'+esc((curPack()||{}).title||"")+'</span>'+(caseNeedsReview(c)?'<span class="casebadge">إجابة غير مؤكدة</span>':'')+'</div>';
 h+='<div class="casebody">'+(c.stem||[]).filter(t=>!/^Question \d+ of \d+$/.test(t)).map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>';
 if(c.investigations && c.investigations.length){
 h+='<h2 class="sm" style="margin:14px 0 6px">التحاليل</h2><table class="casetbl">';
@@ -984,7 +1008,7 @@ ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" styl
 const head=header()+`<h1 class="h1">محاكاة الحالات</h1>
 <p class="sub">حالة كاملة: الشكوى والتحاليل، بعدها تقرر وتشوف الإجابة والتفسير</p>`;
 if(CASEBUSY) return head+`<div class="sheet"><b class="sm">بنحمّل الحالات…</b><p class="ref" style="margin:6px 0 0">لحظة واحدة</p></div>`;
-if(!CASEPACK){
+if(!CASEPACKS.length){
 return head+`
 <div class="warn"><b>محتاج كود الوصول مرة واحدة</b><span>الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. اكتب الكود اللي هيديهولك د. محمد، وبعد أول تحميل الحالات بتفضل على جهازك وتشتغل أوفلاين.</span></div>
 ${caseUrl()?`<div class="casebar"><input id="casecode" placeholder="كود الوصول" value="${esc(caseCode())}"><button data-casego="1">حمّل</button></div>`:`<div class="warn"><b>السيرفر لسه مش متظبط</b><span>استورد ملف الباكدج من الجهاز دلوقتي، وأول ما السيرفر يتظبط هيبقى كود الوصول هو الطريقة.</span></div>`}
@@ -994,11 +1018,14 @@ ${CASEERR?`<div class="warn"><b>مش نفع</b><span>${esc(CASEERR)}</span></div
 const list=caseIndex();
 const done=caseDone();
 const nr=list.filter(c=>caseNeedsReview(c)).length;
-return head+`
-<div class="hcard2"><h3>${esc(CASEPACK.title||"الحالات")}</h3>
+const pk=curPack()||{};
+const chips=CASEPACKS.length>1?`<div class="chiprow">${CASEPACKS.map(x=>`<a class="${x.id===pk.id?'on':''}" data-casesel="${esc(x.id)}">${esc((x.title||"").split(" · ")[0])}</a>`).join("")}</div>`:"";
+return head+chips+`
+<div class="hcard2"><h3>${esc(pk.title||"الحالات")}</h3>
 <p>${list.length} حالة · خلّصت ${done} · ${nr} إجابة غير مؤكدة</p>
 <a href="#/case?id=${encodeURIComponent((list.find(c=>!caseProgress()[c.id])||list[0]).id)}&s=1">ابدأ حالة ←</a></div>
 <div class="sec"><h2>الحالات</h2><span class="pill">${done}/${list.length}</span></div>
+<button class="addbtn" data-casefile="1" style="width:100%;margin-bottom:10px">+ ضيف قسم تاني (استورد ملف) ←</button>
 <div class="list">
 ${list.map((c,i)=>`<button class="crow" data-caseopen="${esc(c.id)}">
 <div class="ct"><b>حالة ${i+1}${caseNeedsReview(c)?'<span class="casebadge">غير مؤكدة</span>':''}</b>
@@ -1762,7 +1789,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="cases-2026-12-16-b";
+const BUILD_TAG="cases-2026-12-16-c";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -2687,6 +2714,8 @@ document.addEventListener("click",e=>{
 const cgo=e.target.closest("[data-casego]");
 if(cgo){ const inp=document.getElementById("casecode"); const code=((inp&&inp.value)||"").trim(); if(!code){ toast("اكتب كود الوصول"); return; } caseImport(code); return; }
 if(e.target.closest("[data-casefile]")){ caseFilePick(); return; }
+const csel=e.target.closest("[data-casesel]");
+if(csel){ CASESEL=csel.dataset.casesel; DB.user.caseSel=CASESEL; save(); render(); return; }
 const copen=e.target.closest("[data-caseopen]");
 if(copen){ location.hash="#/case?id="+encodeURIComponent(copen.dataset.caseopen)+"&s=1"; return; }
 const copt=e.target.closest("[data-caseopt]");
