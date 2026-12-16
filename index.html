@@ -645,7 +645,7 @@ h+='<button class="btn gold" data-casereveal="1"'+(picked===null||picked===undef
 const correct=caseNeedsReview(c)?null:c.answer_index;
 (c.options||[]).forEach((o,i)=>{ const cls = correct!==null&&i===correct?' ok':(correct===null?(i===picked?' sel':''):(i===picked?' no':'')); h+='<div class="opt '+cls+'"><span class="k">'+"ABCDE"[i]+'</span><span class="t">'+esc(o)+(correct!==null&&i===correct?'<span class="caseok">الصح</span>':'')+'</span></div>'; });
 if(caseNeedsReview(c)){
-h+='<div class="warn"><b>إجابة الحالة دي مش مؤكدة</b><span style="display:block;margin-top:4px">الكتاب مش بيعلّم إجابة واضحة للحالة دي، فالتفسير تحت هو كلام الكتاب زي ما هو، ومن غير ما نقولك إن دي الإجابة الصح.</span></div>';
+h+='<div class="warn"><b>إجابة الحالة دي مش مؤكدة</b><span style="display:block;margin-top:4px">الكتاب مش بيعلّم اختيار قاطع للحالة دي، فالتفسير اللي تحت هو كلام الكتاب زي ما هو، ومفيش اختيار معيّن متأكّد منه هنا.</span></div>';
 } else if(picked!==null && picked!==undefined){
 const ok=picked===correct;
 h+='<div class="feedback '+(ok?'ok':'no')+'" style="margin-top:10px"><b>'+(ok?'إجابة صح ✓':'الإجابة كانت غلط ✕')+'</b><div class="xs muted" style="margin-top:6px">الإجابة الصح: <span class="en">'+"ABCDE"[correct]+'</span></div></div>';
@@ -1789,7 +1789,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="cases-2026-12-16-c";
+const BUILD_TAG="cases-2026-12-16-d";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
