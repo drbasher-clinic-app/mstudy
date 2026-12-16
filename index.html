@@ -171,7 +171,8 @@ catch(e2){ CORRUPT_BACKUP="(مقدرناش نحفظها في المتصفح)"; }
 return seed();
 }
 let SAVE_ERR=false;
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); SAVE_ERR=false; return true; }
+function save(){ setTimeout(()=>{ try{ notifSync(); }catch(e){} },200);
+try{ localStorage.setItem(KEY, JSON.stringify(DB)); SAVE_ERR=false; return true; }
 catch(e){ SAVE_ERR=true; try{ toast("مش قادر أحفظ · مساحة المتصفح مليانة أو مقفولة. صدّر نسخة دلوقتي."); }catch(_){} return false; } }
 function seed(){
 // demo history so the prototype looks alive; real answers are appended to the same list
@@ -540,6 +541,74 @@ if(b.h) return `<p dir="ltr" style="text-align:left;margin:16px 0 6px;font-weigh
 if(b.ref) return `<p dir="ltr" style="text-align:left;line-height:1.7;margin:0 0 8px;font-size:12.5px;opacity:.85">${esc(b.t)}</p>`;
 return `<p dir="ltr" style="text-align:left;line-height:1.8;margin:0 0 11px">${esc(b.t)}</p>`;
 }).join("");
+}
+/* ============================ إشعار المذاكرة ============================ */
+const META_DB="mstudy-meta";
+let NOTIF_MSG="", NOTIF_BUSY=false;
+function metaDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(META_DB,1);
+r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains("kv")) d.createObjectStore("kv"); };
+r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function metaPut(k,v){ try{ const db=await metaDB(); return await new Promise(res=>{
+const tx=db.transaction("kv","readwrite"); tx.objectStore("kv").put(v,k);
+tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
+async function metaGet(k){ try{ const db=await metaDB(); return await new Promise(res=>{
+const q=db.transaction("kv","readonly").objectStore("kv").get(k);
+q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+function notifSupported(){ return typeof Notification!=="undefined" && "serviceWorker" in navigator; }
+function notifState(){
+if(!notifSupported()) return {k:"no", label:"المتصفح مش بيدعم"};
+const p=Notification.permission;
+if(p==="granted") return {k:"g", label:"مفعّل"};
+if(p==="denied") return {k:"a", label:"مرفوض من المتصفح"};
+return {k:"a", label:"مش مفعّل"};
+}
+async function notifSummary(){
+let due=0, fresh=0, casesLeft=0, section="";
+try{ const s=stats(); due=s.due|0; fresh=s.freshLeft|0; }catch(e){}
+try{ const l=caseIndex(); casesLeft=l.filter(c=>!caseProgress()[c.id]).length; section=((curPack()||{}).title||"").split(" · ")[0]; }catch(e){}
+return {due, fresh, casesLeft, section, ts:Date.now()};
+}
+async function notifSync(){
+if(!notifSupported()) return;
+try{ await metaPut("summary", await notifSummary()); }catch(e){}
+}
+async function notifEnable(){
+if(NOTIF_BUSY) return; NOTIF_BUSY=true;
+if(!notifSupported()){ NOTIF_MSG="المتصفح ده مش بيدعم الإشعارات."; NOTIF_BUSY=false; render(); return; }
+let perm="denied";
+try{ perm=await Notification.requestPermission(); }catch(e){}
+if(perm!=="granted"){ NOTIF_MSG=(perm==="denied")?"الإذن اترفض. تقدر تفتحه من إعدادات الموقع في المتصفح.":"مفيش إذن."; NOTIF_BUSY=false; render(); return; }
+DB.user.notifOn=true; save();
+await notifSync();
+const bits=["الإشعارات اتفعّلت"];
+try{
+const reg=await navigator.serviceWorker.ready;
+if(reg && "periodicSync" in reg){
+let state="prompt";
+try{ const st=await navigator.permissions.query({name:"periodic-background-sync"}); state=st.state; }catch(e){ state="prompt"; }
+if(state==="granted"){
+await reg.periodicSync.register("mstudy-due",{minInterval:12*60*60*1000});
+bits.push("التذكير الدوري مسجّل (المتصفح بيحدد الوقت)");
+} else {
+bits.push("التذكير الدوري محتاج التطبيق متثبت ومستخدم شوية");
+}
+} else bits.push("المتصفح ده مش بيدعم التذكير الدوري في الخلفية");
+}catch(e){ bits.push("التذكير الدوري مش متاح هنا"); }
+NOTIF_MSG=bits.join(" · ");
+NOTIF_BUSY=false; render();
+}
+async function notifTest(){
+if(!notifSupported()){ NOTIF_MSG="المتصفح ده مش بيدعم الإشعارات."; render(); return; }
+if(Notification.permission!=="granted"){ NOTIF_MSG="لازم تفعّل الإذن الأول."; render(); return; }
+await notifSync();
+try{
+const reg=await navigator.serviceWorker.ready;
+const ctl=navigator.serviceWorker.controller;
+if(ctl) ctl.postMessage({type:"mstudy-check", force:true});
+else if(reg.active) reg.active.postMessage({type:"mstudy-check", force:true});
+NOTIF_MSG="بعتناه — لو مش ظاهر، اسحب الإشعارات من فوق.";
+}catch(e){ NOTIF_MSG="مش قادر أبعت الإشعار."; }
+render();
 }
 /* ============================ محاكاة الحالات (باكدج محمي) ============================ */
 const CASE_URL="";                       /* يتحط لما سيرفر الحالات يترفع */
@@ -1383,6 +1452,16 @@ ${voiceBad(v.id)?`<span class="pill a" style="font-size:11px">مش شغال</spa
 <input id="ttsmodel" placeholder="gemini-3.8-flash-tts" value="${esc(DB.user.ttsModel||"")}" dir="ltr">
 </div>
 <div class="sheet" style="margin-bottom:12px">
+<div class="row between" style="margin-bottom:9px"><b class="sm">إشعار المذاكرة</b>
+<span class="pill ${notifState().k}">${esc(notifState().label)}</span></div>
+<p class="ref" style="margin:0 0 10px">إشعار محلي من التطبيق نفسه بيفكّرك تدخل تعمل أسئلة أو حالة. بيتبعت بس لو فيه حاجة مستنية (أسئلة مستحقة أو حالات لسه ما عملتهاش). التوقيت في الخلفية بيحدده المتصفح — مش دقيق زي المنبه.</p>
+<div class="row" style="gap:8px">
+<button class="btn gold" data-act="notifenable" style="flex:1">${notifState().k==="g"?"متظبط ✓":"فعّل الإشعارات"}</button>
+<button class="btn ghost" data-act="notiftest" style="flex:1">إشعار تجريبي</button>
+</div>
+<div class="xs muted" style="margin-top:9px;line-height:1.7">${esc(NOTIF_MSG||"")}</div>
+</div>
+<div class="sheet" style="margin-bottom:12px">
 <div class="row between" style="margin-bottom:9px"><b class="sm">تثبيت التطبيق</b>
 <span class="pill ${(isStandalone()||INSTALL_DONE)?"g":"a"}">${(isStandalone()||INSTALL_DONE)?"متثبت":"لسه مش متثبت"}</span></div>
 ${(isStandalone()||INSTALL_DONE)
@@ -1803,7 +1882,7 @@ const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، اب�
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
 const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
 /* ============================ calculators ============================ */
-const BUILD_TAG="cases-2026-12-16-f";
+const BUILD_TAG="notif-2026-12-16-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -2823,6 +2902,8 @@ case "export": doExport(); break;
 case "exportprog": doExportProgress(); break;
 case "shareprog": doShareProgress(); break;
 case "dismisscorrupt": CORRUPT_BACKUP=null; render(); break;
+case "notifenable": notifEnable(); break;
+case "notiftest": notifTest(); break;
 case "swreload": try{ navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:"SKIP_WAITING"}); }catch(e){} setTimeout(()=>location.reload(),150); break;
 case "import": document.getElementById("filein")?.click(); break;
 case "newnote": openNote(); break;
@@ -2937,6 +3018,8 @@ navigator.storage.persist().then(ok=>{ STORAGE_PERSISTED=!!ok; }).catch(()=>{});
 let STORAGE_PERSISTED=null;
 if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{
+try{ setTimeout(()=>{ notifSync(); }, 1500); }catch(e){}
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden"){ try{ notifSync(); }catch(e){} } });
 navigator.serviceWorker.register("sw.js").then(reg=>{
 const watch=w=>{ if(!w) return; w.addEventListener("statechange",()=>{
 if(w.state==="installed" && navigator.serviceWorker.controller){ SW_UPDATE=true; try{ render(); }catch(e){} } }); };
