@@ -228,7 +228,7 @@ const srcColor = src => SRC_PALETTE[srcIdx(src)];
 function wrongQs(){
 const latest=latestByQ();
 return Object.keys(latest).map(id=>({q:bank().find(x=>x.id===id),rec:latest[id]}))
-.filter(x=>x.q&&!isRight(x.rec)).sort((a,b)=>b.rec.ts-a.rec.ts);
+.filter(x=>x.q&&needsRepeat(x.rec)).sort((a,b)=>b.rec.ts-a.rec.ts);
 }
 function stats(){
 const h = DB.user.history;
@@ -236,21 +236,21 @@ const now = Date.now();
 const total=h.length, ok=h.filter(isRight).length;
 const acc = total? Math.round(ok*100/total):0;
 const latest = latestByQ();
-const allLatest = Object.values(latest);
-const open = allLatest.filter(r=>!isRight(r));
-const due = allLatest.filter(r=>r.due<=now+day && !isMastered(r.qid)).length;
+const current = bank();
+const review = current.map(q=>latest[q.id]).filter(needsRepeat);
+const due = review.filter(r=>r.due<=now).length;
 const byTopic={};
 h.forEach(x=>{ const t=byTopic[x.topic]||(byTopic[x.topic]={ok:0,all:0}); t.all++; if(isRight(x)) t.ok++; });
 const days=new Set(h.map(x=>new Date(x.ts).toDateString()));
 let streak=0; for(let i=0;i<60;i++){ const d=new Date(now-i*day).toDateString(); if(days.has(d)) streak++; else if(i>0) break; }
 const heat=[]; for(let i=34;i>=0;i--){ const d=new Date(now-i*day).toDateString();
 heat.push(h.filter(x=>new Date(x.ts).toDateString()===d).length); }
-const mastered = bank().filter(q=>isMastered(q.id)).length;
-const freshLeft = bank().filter(q=>!latest[q.id]).length;
-const dueNow = allLatest.filter(r=>r.due<=now && !isMastered(r.qid)).length;
-const dueTomorrow = allLatest.filter(r=>r.due>now && r.due<=now+2*day).length;
-const dueWeek = allLatest.filter(r=>r.due>now+2*day && r.due<=now+8*day).length;
-const confidentWrong = open.filter(r=>r.conf==="sure").sort((a,b)=>b.ts-a.ts);
+const mastered = current.filter(q=>latest[q.id]&&!needsRepeat(latest[q.id])).length;
+const freshLeft = current.filter(q=>!latest[q.id]).length;
+const dueNow = due;
+const dueTomorrow = review.filter(r=>r.due>now && r.due<=now+2*day).length;
+const dueWeek = review.filter(r=>r.due>now+2*day && r.due<=now+8*day).length;
+const confidentWrong = review.filter(r=>r.conf==="sure").sort((a,b)=>b.ts-a.ts);
 const reasons={};
 h.forEach(x=>{ if(x.reason) reasons[x.reason]=(reasons[x.reason]||0)+1; });
 const backupAge = DB.user.lastBackup ? Math.floor((now-DB.user.lastBackup)/day) : null;
@@ -300,13 +300,13 @@ let VOICE_STOP=false, MERGE_TEXT=null;
 async function voiceReview(sid){
 const el=()=>document.getElementById(sid);
 const today=new Date().toDateString();
-const recs=DB.user.history.filter(r=>new Date(r.ts).toDateString()===today && !isRight(r));
+const recs=wrongQs().filter(({rec})=>new Date(rec.ts).toDateString()===today);
 if(!recs.length){ if(el()) el().textContent="مفيش أخطاء النهاردة."; return; }
 VOICE_STOP=false;
 for(let i=0;i<recs.length;i++){
 if(VOICE_STOP) break;
-const r=recs[i], q=bank().find(x=>x.id===r.qid);
-const text=q?("سؤال في "+q.topic+". الإجابة الصح "+"ABCDE"[q.ans]+". "+q.why):("سؤال في "+r.topic+".");
+const {q}=recs[i];
+const text="سؤال في "+q.topic+". الإجابة الصح "+"ABCDE"[q.ans]+". "+q.why;
 if(el()) el().textContent="بقرا "+(i+1)+" من "+recs.length+"…";
 try{ await speakNow(text); }
 catch(e){ if(el()) el().textContent=e.message; return; }
@@ -317,7 +317,7 @@ const EXAM_KEY="mstudy.exam.v1";
 function examSave(){
 try{
 if(!E.on || E.done){ localStorage.removeItem(EXAM_KEY); return; }
-localStorage.setItem(EXAM_KEY, JSON.stringify({ids:E.ids,i:E.i,ans:E.ans,endsAt:E.endsAt,drill:!!E.drill}));
+localStorage.setItem(EXAM_KEY, JSON.stringify({ids:E.ids,i:E.i,ans:E.ans,endsAt:E.endsAt,drill:!!E.drill,unsure:E.unsure||{},scope:E.legacy?"legacy":"icu-books"}));
 }catch(e){}
 }
 function examRestore(){
@@ -328,7 +328,7 @@ const o=JSON.parse(raw);
 if(!o || !o.ids || !o.ids.length) return false;
 if(o.endsAt && o.endsAt<=Date.now()){ localStorage.removeItem(EXAM_KEY); return false; }
 E.on=true; E.ids=o.ids; E.i=Math.max(0,Math.min(o.i||0,o.ids.length-1)); E.ans=o.ans||{}; E.done=false;
-E.drill=!!o.drill; E.endsAt=o.endsAt||(Date.now()+(DB.user.examMinutes||45)*60000);
+E.drill=!!o.drill; E.unsure=o.unsure||{}; E.legacy=o.scope!=="icu-books"; E.endsAt=o.endsAt||(Date.now()+(DB.user.examMinutes||45)*60000);
 if(E.timer) clearInterval(E.timer);
 E.timer=setInterval(()=>{ if(!E.on||E.done) return;
 const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
@@ -341,28 +341,14 @@ return true;
 function examPick(n){
 const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
 const fresh = shuffle(freshQs());
-const rest = shuffle(bank().filter(q=>!isMastered(q.id) && !fresh.some(f=>f.id===q.id)));
+const rest = shuffle(bank().filter(q=>needsRepeat(lastRec(q.id))));
 const all=[...fresh,...rest];
 return all.slice(0,Math.min(n,all.length));
 }
 function examStart(){
-const n=Math.min(DB.user.examCount||30, bank().length);
-E.on=true; E.ids=examPick(n).map(q=>q.id); E.i=0; E.ans={}; E.done=false; E.drill=false;
-E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
-if(E.timer) clearInterval(E.timer);
-E.timer=setInterval(()=>{ if(!E.on||E.done) return;
-const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
-const c=document.getElementById("clock");
-if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
-if(left<=0) examFinish(); },1000);
-examSave();
-}
-function examStartDrill(ids){
-const all=wrongQs().map(x=>x.q.id);
-const list=(ids&&ids.length?ids:all).filter(id=>bank().some(q=>q.id===id));
-if(!list.length) return false;
-const n=Math.min(DB.user.examCount||30, list.length);
-E.on=true; E.ids=list.slice(0,n); E.i=0; E.ans={}; E.done=false; E.drill=true;
+const ids=examPick(DB.user.examCount||30).map(q=>q.id);
+if(!ids.length) return false;
+E.on=true; E.ids=ids; E.i=0; E.ans={}; E.unsure={}; E.legacy=false; E.done=false; E.drill=false;
 E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
 if(E.timer) clearInterval(E.timer);
 E.timer=setInterval(()=>{ if(!E.on||E.done) return;
@@ -373,46 +359,60 @@ if(left<=0) examFinish(); },1000);
 examSave();
 return true;
 }
+function examStartDrill(ids){
+const all=wrongQs().map(x=>x.q.id);
+const list=(ids&&ids.length?ids:all).filter(id=>all.includes(id));
+if(!list.length) return false;
+const n=Math.min(DB.user.examCount||30, list.length);
+E.on=true; E.ids=list.slice(0,n); E.i=0; E.ans={}; E.unsure={}; E.legacy=false; E.done=false; E.drill=true;
+E.endsAt=Date.now()+(DB.user.examMinutes||45)*60000;
+if(E.timer) clearInterval(E.timer);
+E.timer=setInterval(()=>{ if(!E.on||E.done) return;
+const left=Math.max(0,Math.floor((E.endsAt-Date.now())/1000));
+const c=document.getElementById("clock");
+if(c) c.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+if(left<=0) examFinish(); },1000);
+examSave();
+return true;
+}
+function examQuestion(id){ return (E.legacy?allBank():bank()).find(q=>q.id===id); }
 function examFinish(){
 if(E.timer) clearInterval(E.timer);
 const topics={}; let score=0;
-E.ids.forEach(id=>{ const q=bank().find(x=>x.id===id); if(!q) return;
+E.ids.forEach(id=>{ const q=examQuestion(id); if(!q) return;
 const ok=E.ans[id]===q.ans; if(ok) score++;
 const t=topics[q.topic]||(topics[q.topic]={ok:0,all:0}); t.all++; if(ok) t.ok++; });
 DB.user.exams=DB.user.exams||[];
 DB.user.exams.unshift({id:"e"+Date.now(),ts:Date.now(),total:E.ids.length,score,minutes:DB.user.examMinutes||45,topics});
-E.ids.forEach(id=>{ const q=bank().find(x=>x.id===id); if(!q) return;
+E.ids.forEach(id=>{ const q=examQuestion(id); if(!q) return;
 const chosen=E.ans[id]; if(chosen===undefined) return;
 const correct=chosen===q.ans;
 const prev=lastRec(id); const step=correct?Math.min(4,(prev?prev.step:0)+1):0;
-DB.user.history.push({qid:id,topic:q.topic,correct,conf:null,step,ts:Date.now(),
+DB.user.history.push({qid:id,topic:q.topic,correct,conf:E.unsure?.[id]?"unsure":"sure",step,ts:Date.now(),
 due:Date.now()+SRS[step]*day,reason:correct?null:"knowledge",src:"exam"}); });
 save(); E.done=true; examSave(); if(route==="/exam") render();
 }
 /* ===== بركة الأسئلة: الجديد الأول، والمتقن (صح + متأكد) ما يرجعش خالص ===== */
-function isMastered(id){
-const r=lastRec(id);
-return !!r && !!r.correct && r.conf==="sure";
-}
+function needsRepeat(r){ return !!r && (!r.correct || r.conf==="unsure" || r.conf==="guess"); }
+function isMastered(id){ const r=lastRec(id); return !!r && !needsRepeat(r); }
 function freshQs(){ const L=latestByQ(); return bank().filter(q=>!L[q.id]); }
 function repeatQs(){
 const L=latestByQ(); const now=Date.now();
-return bank().filter(q=>{ const r=L[q.id]; return !!r && !isMastered(q.id) && r.due<=now; });
+return bank().filter(q=>{ const r=L[q.id]; return needsRepeat(r) && r.due<=now; });
 }
 function laterQs(){
 const L=latestByQ();
-return bank().filter(q=>{ const r=L[q.id]; return !!r && !isMastered(q.id) && r.due>Date.now(); });
+return bank().filter(q=>{ const r=L[q.id]; return needsRepeat(r) && r.due>Date.now(); });
 }
-function startSession(n){
+function startSession(n, reviewOnly=false){
 const s = stats();
 const weak = Object.entries(s.byTopic).sort((a,b)=> (a[1].ok/a[1].all) - (b[1].ok/b[1].all)).map(([t])=>t);
 const rank=t=>{ const i=weak.indexOf(t); return i<0?99:i; };
 const L=latestByQ();
 const fresh = freshQs().sort((a,b)=>rank(a.topic)-rank(b.topic));
 const dueQs = repeatQs().sort((a,b)=>L[a.id].due-L[b.id].due);
-const rest = laterQs().sort((a,b)=>rank(a.topic)-rank(b.topic));
-const ordered = [...fresh, ...dueQs, ...rest];
-const want=Math.max(1,Math.min(+(n||10),ordered.length));
+const ordered = reviewOnly ? dueQs : [...fresh, ...dueQs];
+const want=Math.min(+(n||10),ordered.length);
 const pick = ordered.slice(0,want);
 Q.session = {ids:pick.map(q=>q.id), i:0, chosen:null, done:false, conf:null, reason:null, gap:null};
 }
@@ -768,7 +768,7 @@ render();
 /* ============================ محاكاة الحالات (باكدج محمي) ============================ */
 const CASE_URL="";                       /* يتحط لما سيرفر الحالات يترفع */
 const CASE_DB="mstudy-cases";
-let CASEPACKS=[], CASESEL="", CASEBUSY=false, CASEERR="", CASELOADING=false;
+let CASEPACKS=[], CASESEL="", CASEBUSY=false, CASEERR="", CASELOADING=false, CASEBOOTED=false;
 function caseDB(ver){ return new Promise((res,rej)=>{ const r=indexedDB.open(CASE_DB,ver||1);
 r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains("pack")) d.createObjectStore("pack"); };
 r.onsuccess=()=>{ const d=r.result;
@@ -791,15 +791,19 @@ return out;
 async function casePut(v){ try{ const db=await caseDB(); const key=v.id||("pack-"+Date.now());
 return await new Promise(res=>{ const tx=db.transaction("pack","readwrite"); tx.objectStore("pack").put(v,key);
 tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
-function curPack(){ return CASEPACKS.find(p=>p.id===CASESEL) || CASEPACKS[0] || null; }
+const PASSMED_IDS = new Set(["gi","cardio","nephro","neuro","resp","endo","hema"].map(x=>`${x}-passmed-2024`));
+const isPassmedPack = p => !!p && PASSMED_IDS.has(p.id);
+function passmedPacks(){ return CASEPACKS.filter(isPassmedPack); }
+function curPack(){ const packs=passmedPacks(); return packs.find(p=>p.id===CASESEL) || packs[0] || null; }
 async function caseBoot(){
-if(CASEPACKS.length||CASELOADING) return; CASELOADING=true;
+if(CASEBOOTED||CASELOADING) return; CASELOADING=true;
 const all=await caseAll();
 CASEPACKS=all;
-if(DB.user.caseSel && all.some(p=>p.id===DB.user.caseSel)) CASESEL=DB.user.caseSel;
-else CASESEL=(all[0]||{}).id||"";
-CASELOADING=false;
-if((route==="/cases"||route==="/case") && CASEPACKS.length) render();
+const packs=passmedPacks();
+if(DB.user.caseSel && packs.some(p=>p.id===DB.user.caseSel)) CASESEL=DB.user.caseSel;
+else CASESEL=(packs[0]||{}).id||"";
+CASELOADING=false; CASEBOOTED=true;
+if(route==="/cases"||route==="/case") render();
 }
 function caseUrl(){ return DB.user.caseUrl || CASE_URL; }
 function caseCode(){ return (DB.user.caseCode||""); }
@@ -820,7 +824,7 @@ CASEBUSY=true; CASEERR=""; render();
 try{
 const pack=await caseFetch(code);
 const added=await caseAddMany(pack);
-if(!added) throw new Error("الباكدج فاضي");
+if(!added) throw new Error("الباكدج فاضي أو مش من أقسام Passmedicine المعتمدة.");
 DB.user.caseCode=code; save();
 }catch(e){ CASEERR=(e&&e.message)||"مش قادر أنزّل"; }
 CASEBUSY=false; render();
@@ -837,33 +841,33 @@ if(!r.cases && !r.maps) bad++;
 }catch(e){ bad++; }
 }
 if(c||m) toast((c?("+"+c+" قسم "):"")+(m?("+"+m+" خريطة"):"")+(bad?(" · "+bad+" ملف مش مفهوم"):""));
-else CASEERR="الملفات مش مقروءة أو مش باكدجات";
+else CASEERR="الملف مش مقروء أو مش من باكدجات Passmedicine المعتمدة.";
 CASEBUSY=false; render(); };
 inp.click();
 }
 async function importAny(body){
 if(!body) return {cases:0,maps:0};
-if(Array.isArray(body.packs)){ let c=0; for(const p of body.packs){ const r=await importAny(p); c+=r.cases; } return {cases:c,maps:0}; }
+if(Array.isArray(body.packs)) return {cases:await caseAddMany(body,true),maps:0};
 if(Array.isArray(body.maps)){ let m=0; for(const p of body.maps){ const r=await importAny(p); m+=r.maps; } return {cases:0,maps:m}; }
 if(body.cases && body.cases.length){ const n=await caseAddMany(body); return {cases:n,maps:0}; }
 if(body.root && (body.meta||body.root)){ const n=await mapAdd(body); return {cases:0,maps:n}; }
 return {cases:0,maps:0};
 }
-async function caseAddMany(body){
+async function caseAddMany(body,keepSelection=false){
+const selected=CASESEL;
 const list=(body && Array.isArray(body.packs))?body.packs:[body];
 let added=0;
 for(let i=0;i<list.length;i++){
 const pk=list[i];
-if(!pk || !pk.cases || !pk.cases.length) continue;
-if(!pk.id) pk.id="pack-"+Date.now()+"-"+i;
+if(!isPassmedPack(pk) || !Array.isArray(pk.cases) || !pk.cases.length) continue;
 if(await casePut(pk)){
 CASEPACKS=CASEPACKS.filter(x=>x.id!==pk.id).concat([pk]);
 added++;
 }
 }
 if(added){
-const first=(list.find(x=>x&&x.cases&&x.cases.length)||{}).id;
-if(first){ CASESEL=first; DB.user.caseSel=first; }
+const first=(list.find(x=>isPassmedPack(x)&&x.cases?.length)||{}).id;
+if(first){ CASESEL=keepSelection&&passmedPacks().some(p=>p.id===selected)?selected:first; DB.user.caseSel=CASESEL; }
 save();
 }
 return added;
@@ -871,7 +875,7 @@ return added;
 function caseIndex(){ const p=curPack(); return (p&&p.cases)||[]; }
 function caseById(id){
 const p=curPack(); const hit=p&&(p.cases||[]).find(c=>c.id===id); if(hit) return hit;
-for(const q of CASEPACKS){ const c=(q.cases||[]).find(x=>x.id===id); if(c){ CASESEL=q.id; DB.user.caseSel=q.id; save(); return c; } }
+for(const q of passmedPacks()){ const c=(q.cases||[]).find(x=>x.id===id); if(c){ CASESEL=q.id; DB.user.caseSel=q.id; save(); return c; } }
 return null; }
 function caseDone(){ const p=caseProgress(); return caseIndex().filter(c=>p[c.id]).length; }
 function caseNeedsReview(c){ return !!c.needs_review || c.answer_index===null || c.answer_index===undefined; }
@@ -1169,6 +1173,9 @@ const mineE=new Set((mine.exams||[]).map(ek));
 const qk=q=>q.id;
 const mineQ=new Set((mine["سؤال"]||[]).map(qk));
 (inc["سؤال"]||inc.questions||[]).forEach(q=>{ mineQ.has(qk(q))?updated++:added++; });
+for(const id of Object.keys(inc.caseProg||{})){
+Object.prototype.hasOwnProperty.call(mine.caseProg||{},id)?updated++:added++;
+}
 const incComp=inc.comp||{}, mineComp=mine.comp||{};
 Object.keys(incComp).forEach(k=>{ (k in mineComp)?updated++:added++; });
 const incBy=inc.compBy||{}, mineBy=mine.compBy||{};
@@ -1185,6 +1192,11 @@ const mergeList=(key,src)=>{ const cur=U[key]||(U[key]=[]); const ids=new Set(cu
 (src||[]).forEach(x=>{ if(!ids.has(x.id)) cur.push(x); }); };
 mergeList("notes",inc.notes); mergeList("cases",inc.cases); mergeList("sources",inc.sources);
 mergeList("exams",inc.exams); mergeList("سؤال",inc["سؤال"]||inc.questions);
+const caseProg=caseProgress();
+for(const [id,result] of Object.entries(inc.caseProg||{})){
+if(result && typeof result==="object" && !Object.prototype.hasOwnProperty.call(caseProg,id))
+Object.defineProperty(caseProg,id,{value:result, enumerable:true, configurable:true, writable:true});
+}
 U.comp=U.comp||{}; Object.keys(inc.comp||{}).forEach(k=>{ if(!(k in U.comp)) U.comp[k]=inc.comp[k]; });
 U.compBy=U.compBy||{}; Object.keys(inc.compBy||{}).forEach(k=>{ if(!(k in U.compBy)) U.compBy[k]=inc.compBy[k]; });
 if(inc.lastBackup && (!U.lastBackup||inc.lastBackup>U.lastBackup)) U.lastBackup=inc.lastBackup;
@@ -1192,7 +1204,8 @@ save();
 }
 function quizBody(){
 if(!Q.session) startSession();
-const q = bank().find(x=>x.id===Q.session.ids[Q.session.i]) || bank()[0];
+const q = bank().find(x=>x.id===Q.session.ids[Q.session.i]);
+if(!q) return `<p class="sub">${!bank().length?"بنك الكتب مش جاهز لسه. افتح التطبيق بالإنترنت أول مرة.":"مفيش سؤال جديد أو مراجعة مستحقة دلوقتي."}</p><a class="backlink" href="#/questions">← أسئلة الرعاية</a>`;
 const {chosen,done,conf,reason,gap} = Q.session;
 const good = done && chosen===q.ans && conf!=="guess";
 return `
@@ -1235,21 +1248,21 @@ const views = {
 const s=stats();
 const w=wrongQs().length;
 return header() + `
-<h1 class="h1">إيه اللي هنعمله النهارده؟</h1>
-<p class="sub">الأسئلة والمحاكاة في الأول — الباقي تحت</p>
+<h1 class="h1">أسئلة الرعاية المركزة</h1>
+<p class="sub">ابدأ بأسئلة كتب الرعاية. السؤال بيرجع بس لو غلطت أو كنت متردد.</p>
 <div class="hcard">
-<h3>أسئلة حرة · من غير وقت</h3>
-<p>10 أسئلة · الموضوعات الضعيفة الأول</p>
+<h3>جلسة أسئلة · من غير وقت</h3>
+<p>لحد 10 أسئلة · الجديد الأول، وبعده المراجعة المستحقة</p>
 <button class="cta" data-act="startfree">ابدأ ←</button>
 </div>
-<div class="hcard2">
-<h3>محاكاة حالة</h3>
-<p>حالة كاملة بتحاليلها · تقرر، وبعدها الإجابة والتفسير</p>
-<a href="#/cases">ابدأ حالة ←</a>
-</div>
 <div class="hduo">
-<a href="#/wrong"><b>${w}</b>اللي غلطت فيه</a>
-<a href="#" data-act="start"><b>${s.due}</b>مراجعة النهارده</a>
+<a href="#/wrong"><b>${w}</b>غلطت أو اترددت</a>
+<a href="#/quiz" data-act="startdue"><b>${s.due}</b>مراجعة النهارده</a>
+</div>
+<div class="hcard2">
+<h3>محاكاة حالات الباطنة</h3>
+<p>حالات من Passmedicine · تحاليل، اختيارات، وبعدها الشرح</p>
+<a href="#/cases">شوف الحالات ←</a>
 </div>
 <div class="sec"><h2>أقسام تانية</h2></div>
 <div class="hgrid">
@@ -1264,13 +1277,14 @@ ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" styl
 <p class="hline">متقن ${s.mastered} من ${bank().length} · فاضل ${s.freshLeft} جديد · دقتك ${s.acc}%</p>`;
 },
 "/cases": ()=>{
-const head=header()+`<h1 class="h1">محاكاة الحالات</h1>
-<p class="sub">حالة كاملة: الشكوى والتحاليل، بعدها تقرر وتشوف الإجابة والتفسير</p>`;
+const head=header()+`<h1 class="h1">محاكاة حالات الباطنة</h1>
+<p class="sub">Passmedicine MRCP Part 2 · الحالة والاختيارات ثم الإجابة والتفسير</p>`;
+const packs = passmedPacks();
 if(CASEBUSY) return head+`<div class="sheet"><b class="sm">بنحمّل الحالات…</b><p class="ref" style="margin:6px 0 0">لحظة واحدة</p></div>`;
-if(!CASEPACKS.length){
+if(!packs.length){
 const hasUrl=!!caseUrl();
 return head+`
-<div class="warn"><b>${hasUrl?"محتاج كود الوصول مرة واحدة":"استورد ملف الحالات مرة واحدة"}</b><span>${hasUrl?"الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. اكتب الكود اللي هيديهولك د. محمد، وبعد أول تحميل الحالات بتفضل على جهازك وتشتغل أوفلاين.":"الحالات من كتاب مدفوع، فمش موجودة على الموقع العام. استورد ملف الباكدج من الجهاز مرة واحدة، وبعد كده الحالات بتفضل على جهازك وتشتغل أوفلاين."}</span></div>
+<div class="warn" style="display:block"><b style="display:block;margin-bottom:5px">${hasUrl?"محتاج كود الوصول مرة واحدة":"استورد ملف الحالات مرة واحدة"}</b><span>${hasUrl?"اكتب كود الوصول. بعد التحميل، الحالات تفضل على جهازك وتشتغل من غير إنترنت.":"اختار ملف حالات Passmedicine المحفوظ عندك. الحالات بتفضل على جهازك وتشتغل من غير إنترنت."}</span></div>
 ${hasUrl?`<div class="casebar"><input id="casecode" placeholder="كود الوصول" value="${esc(caseCode())}"><button data-casego="1">حمّل</button></div>`:""}
 ${CASEERR?`<div class="warn"><b>مش نفع</b><span>${esc(CASEERR)}</span></div>`:""}
 <button class="addbtn" data-casefile="1" style="width:100%">${hasUrl?"أو استورد ملف الباكدج من الجهاز ←":"استورد ملف الباكدج من الجهاز ←"}</button>
@@ -1280,7 +1294,7 @@ const list=caseIndex();
 const done=caseDone();
 const nr=list.filter(c=>caseNeedsReview(c)).length;
 const pk=curPack()||{};
-const chips=CASEPACKS.length>1?`<div class="chiprow casechips">${CASEPACKS.map(x=>`<a class="${x.id===pk.id?'on':''}" data-casesel="${esc(x.id)}">${esc((x.title||"").split(" · ")[0])}</a>`).join("")}</div>`:"";
+const chips=packs.length>1?`<div class="chiprow casechips">${packs.map(x=>`<a class="${x.id===pk.id?'on':''}" data-casesel="${esc(x.id)}">${esc((x.title||"").split(" · ")[0])}</a>`).join("")}</div>`:"";
 return head+chips+`
 <div class="hcard2"><h3>${esc(pk.title||"الحالات")}</h3>
 <p>${list.length} حالة · خلّصت ${done} · ${nr} إجابة غير مؤكدة</p>
@@ -1322,7 +1336,7 @@ const rec=lastRec(wid);
 return header()+`
 <a class="backlink" href="#/wrong">← اللي غلطت فيه</a>
 <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${esc(q.exam||"")}</span>
-${rec&&!isRight(rec)?`<span class="pill r">آخر إجابة غلط · ${fmtDate(rec.ts)}</span>`:`<span class="pill g">اتجاوب صح</span>`}</div>
+${needsRepeat(rec)?`<span class="pill ${rec.correct?"a":"r"}">${rec.correct?"صح بس متردد":"آخر إجابة غلط"} · ${fmtDate(rec.ts)}</span>`:`<span class="pill g">اتجاوب صح</span>`}</div>
 <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
 <div>${q.opts.map((o,i)=>`<div class="opt ${i===q.ans?"ok":""}"><div class="k">${"ABCDE"[i]}</div><p dir="ltr" style="text-align:left">${esc(o)}</p></div>`).join("")}</div>
 <div class="feedback ok" style="margin-top:12px">
@@ -1331,15 +1345,15 @@ ${rec&&!isRight(rec)?`<span class="pill r">آخر إجابة غلط · ${fmtDate
 <div style="margin-top:3px" dir="auto">${bi(q.why||"")}</div>
 <div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src||"")}</span></div>
 </div>
-<button class="btn gold" data-wrongone="${esc(q.id)}" style="margin-top:12px">أعد السؤال ده</button>`;
+${needsRepeat(rec)?`<button class="btn gold" data-wrongone="${esc(q.id)}" style="margin-top:12px">أعد السؤال ده</button>`:""}`;
 }
 const list=wrongQs();
 const legend=[...new Set(list.map(x=>x.q.src).filter(Boolean))].sort()
 .map(src=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:0 10px 6px 0"><span style="width:9px;height:9px;border-radius:50%;background:${srcColor(src)};display:inline-block"></span><span class="en">${esc(src)}</span></span>`).join("");
 return header()+`
 <a class="backlink" href="#/questions">← بنك الأسئلة</a>
-<h1 class="h1">اللي غلطت فيه</h1>
-<p class="sub">${list.length?list.length+" سؤال آخر إجابة عليهم غلط · السؤال يخرج من القايمة أول ما تجاوبه صح":"مفيش أسئلة غلط لحد دلوقتي"}</p>
+<h1 class="h1">غلطت أو اترددت</h1>
+<p class="sub">${list.length?list.length+" سؤال للمراجعة · السؤال يخرج من القايمة لما تجاوبه صح وإنت متأكد":"مفيش أسئلة غلط أو متردد فيها لحد دلوقتي"}</p>
 ${list.length?`
 <button class="btn gold" data-act="wrongdrill" style="margin-bottom:12px">اختبرني فيهم · ${Math.min(DB.user.examCount||30,list.length)} سؤال</button>
 <div class="list">${list.map(({q,rec})=>`
@@ -1429,13 +1443,14 @@ return `<div class="cw"><b dir="ltr" style="display:block;text-align:left">${txt
 },
 "/exam": ()=>{
 const avail=bank().length;
+const eligible=avail-stats().mastered;
 if(!E.on || E.done){
 if(E.done){
 const last=(DB.user.exams||[])[0];
 const rows=Object.entries(last?last.topics:{}).map(([t,v])=>`<div class="item"><div class="t"><b>${esc(t)}</b>
 <div class="bar ${v.ok*100/v.all<65?"warn":"mid"}"><i style="width:${Math.round(v.ok*100/v.all)}%"></i></div></div>
 <div class="pill">${v.ok}/${v.all}</div></div>`).join("");
-const wrong=E.ids.map(id=>bank().find(q=>q.id===id)).filter(q=>q&&E.ans[q.id]!==q.ans);
+const wrong=E.ids.map(examQuestion).filter(q=>q&&E.ans[q.id]!==q.ans);
 return header()+`
 <h1 class="h1">نتيجة الامتحان</h1>
 <div class="big"><b>${last?last.score:0}/${last?last.total:0}</b><span>Time المسموح ${last?last.minutes:0} دقيقة</span></div>
@@ -1454,11 +1469,11 @@ return header()+`
 <h1 class="h1">امتحان محاكي</h1>
 <p class="sub">مفيش تغذية راجعة ولا إجابة صح لحد آخر سؤال</p>
 <div class="sheet" style="margin-bottom:12px">
-<div class="krow"><span>أسئلة</span><b>${Math.min(DB.user.examCount||30,avail)}</b></div>
+<div class="krow"><span>أسئلة</span><b>${Math.min(DB.user.examCount||30,eligible)}</b></div>
 <div class="krow"><span>الوقت</span><b>${DB.user.examMinutes||45} دقيقة</b></div>
 <div class="krow"><span>البنك فيه</span><b>${avail} سؤال</b></div>
 </div>
-<button class="btn gold" data-act="examstart">ابدأ الامتحان</button>
+<button class="btn gold" data-act="examstart" ${eligible?"":"disabled"}>ابدأ الامتحان</button>
 ${(()=>{const w=wrongQs();const n=Math.min(DB.user.examCount||30,w.length);
 return w.length
 ? `<button class="btn ghost" data-act="examwrong" style="margin-top:9px">اختبرني في اللي غلطت فيه · ${n} سؤال</button>
@@ -1466,11 +1481,13 @@ return w.length
 : `<button class="btn ghost" disabled style="margin-top:9px;opacity:.45">اختبرني في اللي غلطت فيه · مفيش أسئلة غلط لحد دلوقتي</button>`;})()}
 <p class="ref">العدد والوقت بيتعدلوا من الإعدادات.</p>`;
 }
-const q=bank().find(x=>x.id===E.ids[E.i]);
+const q=examQuestion(E.ids[E.i]);
+if(!q) return header()+`<p class="sub">السؤال مش متاح دلوقتي. إجابات الامتحان المحفوظة زي ما هي.</p><a class="backlink" href="#/questions">← أسئلة الرعاية</a>`;
 const chosen=E.ans[q.id];
 const drillFb = !!E.drill && chosen!==undefined;
 const good = chosen===q.ans;
 return header()+`
+${E.legacy?'<p class="ref">بتكمّل امتحان بدأته قبل تحديث بنك أسئلة الرعاية.</p>':""}
 <div class="timer"><span class="xs muted">الوقت الباقي</span><b id="clock">--:--</b></div>
 <div class="qmeta"><span class="pill">${esc(q.topic)}</span><span class="pill">${bi("سؤال "+(E.i+1)+" من "+E.ids.length)}</span>${E.drill?'<span class="pill a">اللي غلطت فيه</span>':''}</div>
 <p class="qstem" dir="ltr" style="text-align:left">${esc(q.stem)}</p>
@@ -1487,6 +1504,7 @@ ${drillFb?`<div class="feedback ${good?"ok":"no"}">
 <div style="margin-top:3px" dir="auto">${bi(q.why||"")}</div>
 <div class="xs muted" style="margin-top:8px">المصدر: <span class="en">${esc(q.src||"")}</span></div>
 </div>`:""}
+<button type="button" class="chip ${E.unsure?.[q.id]?"on":""}" data-examunsure="1" aria-pressed="${!!E.unsure?.[q.id]}" style="display:block;margin:8px 0">متردد في الإجابة · راجعها بعدين</button>
 <button class="btn gold" data-act="${E.i+1<E.ids.length?"examnext":"examsubmit"}" ${chosen===undefined?"disabled style=opacity:.5":""}>
 ${E.i+1<E.ids.length?"السؤال اللي بعده ←":"سلّم الامتحان"}</button>`;
 },
@@ -1677,7 +1695,7 @@ ${(isStandalone()||INSTALL_DONE)
 <div class="warn"><b>الأمان</b><span>المفتاح بيتبعت لجوجل من جهازك مباشرة. متحطش المفتاح في الملف اللي بتشاركه مع حد، ولو حسيت إنه اتكشف اعمل واحد جديد من AI Studio.</span></div>
 <div class="sheet" style="margin-top:12px">
 <div class="krow"><span>نسخة التطبيق</span><span class="xs muted ltr">${BUILD_TAG}</span></div>
-<div class="krow"><span>بنك أسئلة الكتب</span><span class="xs muted">${packCount()} سؤال</span></div>
+<div class="krow"><span>مسار أسئلة الرعاية</span><span class="xs muted">${bank().length} نشط · ${packCount()} محفوظ من الكتب</span></div>
 </div>`;
 },
 "/notes": ()=>{
@@ -1835,6 +1853,7 @@ let SELFTEST_OUT=null;
 async function runSelftest(){
 /* الاختبار بيشتغل على مفتاح منفصل: بنحفظ النص الحقيقي، بنبدّل DB بنسخة نضيفة، وبعدين بنرجّع النص زي ما كان بالحرف */
 const REAL_RAW=localStorage.getItem(KEY);
+const REAL_EXAM=localStorage.getItem(EXAM_KEY);
 const REAL_DB=DB;
 const SNAP=JSON.stringify(DB.user);
 try{
@@ -1981,7 +2000,10 @@ return okk;
 });
 DB.user=JSON.parse(SNAP);
 DB=REAL_DB;
-try{ if(REAL_RAW===null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, REAL_RAW); }catch(e){}
+try{
+if(REAL_RAW===null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, REAL_RAW);
+if(REAL_EXAM===null) localStorage.removeItem(EXAM_KEY); else localStorage.setItem(EXAM_KEY, REAL_EXAM);
+}catch(e){}
 const pass=out.filter(x=>x[0]==="PASS").length;
 out.push([pass===out.length?"PASS":"ERR",`النتيجة: ${pass} من ${out.length}`]);
 SELFTEST_OUT=out;
@@ -2000,7 +2022,7 @@ const gap = SRS[step];
 DB.user.history.push({qid:q.id, topic:q.topic, correct, conf:conf||"unsure", reason:reason||null,
 step, ts:Date.now(), due:Date.now()+gap*day});
 save();
-return gap;
+return correct&&conf==="sure"?0:gap;
 }
 function exportJSON(){
 const u=Object.assign({},DB.user); delete u.ttsKey;
@@ -2085,9 +2107,26 @@ const TTS_MODEL="gemini-3.8-flash-tts";
 const TTS_DEFAULT_VOICE="Puck";     // صوت راجالي افتراضي (قبل ما يختار من المكتبة)
 const TTS_SAMPLE="التهاب رئوي حاد، ضغط ٩٠ على ٦٠، ابدأ سوائل.";
 let TTS_LIB=null, TTS_LIB_ERR="", TTS_MSG="", TTS_LOADING=false;
-const bank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
+// The full installed bank stays intact for backups and pre-update exams.
+const allBank = () => CONTENT.سؤال.concat(DB.user.سؤال||[]);
+// Curated question IDs from the mixed Acute Medicine SCE book: resuscitation,
+// unstable patients, organ support, neurocritical care and severe poisoning.
+const SCE_ICU = new Set(Object.entries({
+  cardiorespir:[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,22,23],
+  gastroentero:[4,19,28], respiratory:[11,12,13,15,16,22,23], cardiology:[9,10,13,16],
+  diabetes_and:[2,6,9,10], elderly_care:[2,13], renal_medici:[3,17,18,19],
+  neurology_an:[1,10,17,23], haematology:[10], infectious_d:[1,11],
+  poisoning_an:[2,3,4,5,7,9,10,11,13,14,15], immunology_a:[7,10], psychiatry:[2,10]
+}).flatMap(([part, ids])=>ids.map(n=>`sce-${part}-${n}`)));
+function isBookQuestion(q){
+  if(!q || typeof q.id!=="string") return false;
+  return (q.id.startsWith("fficm-") && q.src===CORE_SOURCES[0].title)
+    || (q.id.startsWith("sce-") && q.src===CORE_SOURCES[1].title)
+    || (q.id.startsWith("self-") && q.src===CORE_SOURCES[2].title);
+}
+const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="nav-2026-12-16-f";
+const BUILD_TAG="icu-study-2026-12-18-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3042,7 +3081,7 @@ if(cnx){ const list=caseIndex(); const nx=list[+cnx.dataset.casenext]; if(nx) lo
 });
 let CASE_PICK=null;
 document.addEventListener("click",e=>{
-const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-topic],[data-wrongopen],[data-wrongone],[data-lecopen],[data-lecaud]");
+const el=e.target.closest("[data-act],[data-opt],[data-tag],[data-ntag],[data-note],[data-comp],[data-cf],[data-conf],[data-reason],[data-examopt],[data-examunsure],[data-topic],[data-wrongopen],[data-wrongone],[data-lecopen],[data-lecaud]");
 if(!el) return;
 if(el.dataset.opt!==undefined){
 if(Q.session && !Q.session.done){
@@ -3083,16 +3122,21 @@ if(el.dataset.cf!==undefined){ const p=new URLSearchParams(params); p.set("f",el
 location.hash="#/competency?"+p; return; }
 if(el.dataset.topic!==undefined){ location.hash="#/topic?t="+encodeURIComponent(el.dataset.topic); return; }
 if(el.dataset.wrongopen!==undefined){ location.hash="#/wrong?id="+encodeURIComponent(el.dataset.wrongopen); return; }
-if(el.dataset.wrongone!==undefined){ if(examStartDrill([el.dataset.wrongone])) location.hash="#/exam"; else toast("مش لاقي السؤال"); return; }
+if(el.dataset.wrongone!==undefined){ if(E.on&&!E.done){ location.hash="#/exam"; toast("كمّل امتحانك المفتوح الأول"); return; } if(examStartDrill([el.dataset.wrongone])) location.hash="#/exam"; else toast("مش لاقي السؤال"); return; }
 if(el.dataset.lecopen!==undefined){ const p=+(el.dataset.lecpage||0); if(route!=="/lectures"){ location.hash="#/lectures"; setTimeout(()=>lecOpen(el.dataset.lecopen,p),60); } else lecOpen(el.dataset.lecopen,p); return; }
 if(el.dataset.lecaud!==undefined){ const l=LECTURES.find(x=>x.id===el.dataset.lecaud); if(!l) return;
 LEC.open=l.id; LEC.i=0; render(); setTimeout(()=>lecToggleAudio(l),80); return; }
+if(el.dataset.examunsure!==undefined){
+if(E.on && !E.done){ const q=examQuestion(E.ids[E.i]);
+if(q){ E.unsure[q.id]=!E.unsure[q.id]; examSave(); render(); } }
+return; }
 if(el.dataset.examopt!==undefined){
-if(E.on && !E.done){ const q=bank().find(x=>x.id===E.ids[E.i]);
+if(E.on && !E.done){ const q=examQuestion(E.ids[E.i]);
 if(q){ E.ans[q.id]=+el.dataset.examopt; examSave(); render(); } }
 return; }
 switch(el.dataset.act){
 case "start": startSession(10); location.hash="#/quiz"; break;
+case "startdue": e.preventDefault(); startSession(10,true); location.hash="#/quiz"; break;
 case "start5": startSession(5); location.hash="#/quiz"; break;
 case "startfree": startSession(10); Q.session.free=true; location.hash="#/quiz"; break;
 case "install": doInstall(); break;
@@ -3160,7 +3204,7 @@ case "savecase": {
 const tp=($("#ctopic").value||"").trim(); if(!tp){ toast("اكتب الموضوع"); break; }
 addCase(tp,($("#cdate").value||"").trim(),($("#cpoint").value||"").trim());
 $("#overlay").innerHTML=""; location.hash="#/topic?t="+encodeURIComponent(tp); toast("اتحفظت الحالة"); break; }
-case "examgo": E.on=false; E.done=false; location.hash="#/exam"; break;
+case "examgo": if(E.done){ E.on=false; E.done=false; } location.hash="#/exam"; break;
 case "examstart": examStart(); render(); break;
 case "irwindl": irwinLoadAll(); render(); break;
 case "lecsec": { LEC.sec=el.dataset.lecsec||""; render(); break; }
@@ -3170,9 +3214,9 @@ case "lecnext": { if(LEC.open){ const l=LECTURES.find(x=>x.id===LEC.open); if(l)
 case "lecaudio": { const l=LECTURES.find(x=>x.id===LEC.open); if(l) lecToggleAudio(l); break; }
 case "examwrong": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
 if(route==="/exam") render(); else location.hash="#/exam"; break; }
-case "wrongdrill": { if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
+case "wrongdrill": { if(E.on&&!E.done){ location.hash="#/exam"; toast("كمّل امتحانك المفتوح الأول"); break; } if(!examStartDrill()){ toast("مفيش أسئلة غلط لحد دلوقتي"); break; }
 location.hash="#/exam"; break; }
-case "examnext": if(E.i+1<E.ids.length){ E.i++; render(); } break;
+case "examnext": if(E.i+1<E.ids.length){ E.i++; examSave(); render(); } break;
 case "examsubmit": examFinish(); render(); break;
 case "examreset": E.on=false; E.done=false; E.ans={}; E.drill=false; if(route==="/exam") render(); else location.hash="#/exam"; break;
 case "voice": voiceReview("voicestat"); break;
@@ -3260,9 +3304,7 @@ const PACKS = [
 {k:"self3",  u:"pack-self-3.json"}
 ];
 function packState(){ if(!DB.user.packs) DB.user.packs={}; return DB.user.packs; }
-function packCount(){ const srcs=PACKS.map(p=>p.src).filter(Boolean);
-const books=["Single Best Answer Questions for the Final FFICM","Best of Five MCQs for the Acute Medicine SCE","Self-Assessment in Adult Multiprofessional Critical Care"];
-return (DB.user.سؤال||[]).filter(q=>books.indexOf(q.src)>=0).length; }
+function packCount(){ return (DB.user.سؤال||[]).filter(isBookQuestion).length; }
 function packLastDate(){ const st=packState(); const ts=Object.values(st).map(x=>x&&x.at).filter(Boolean);
 return ts.length? Math.max.apply(null,ts) : null; }
 function mergePack(rows, src, update){
