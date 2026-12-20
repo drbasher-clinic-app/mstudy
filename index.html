@@ -633,7 +633,7 @@ h+='<div class="msTop"><span class="msNum">'+esc(String(s.n||i+1))+'</span><div 
 if(s.do) h+='<p class="msDo" dir="ltr">'+esc(s.do)+'</p>';
 if(s.thr) h+='<div class="msThr">'+esc(s.thr)+'</div>';
 if(srcs.length) h+='<div class="mbadges">'+srcs.map(x=>'<span class="mb">'+esc(x)+'</span>').join("")+'</div>';
-if(s.ijt) h+='<div class="mij"><b>NOT IN THE SOURCE</b> — '+esc(s.ijt)+'</div>';
+if(s.ijt) h+='<div class="mij" dir="ltr" style="text-align:left"><b>NOT IN THE SOURCE</b> — '+esc(s.ijt)+'</div>';
 if(s.fork){ h+='<div class="mfork"><div class="mfq" dir="ltr">'+esc(s.fork.q||"")+'</div><div class="marms"><div class="marm"><b>YES</b><span dir="ltr">'+esc(s.fork.yes||"")+'</span></div><div class="marm no"><b>NO</b><span dir="ltr">'+esc(s.fork.no||"")+'</span></div></div></div>'; }
 if(refs.length) h+='<details class="mq"><summary>التوصيات في الخطوة ('+refs.length+')</summary>'+refs.map(r=>'<p class="mref" dir="ltr"><b>'+esc(r.source_ref||"")+'</b> · '+esc(mapStrengthLabel(r.strength))+' — '+esc(r.quote||r.en||"")+'</p>').join("")+'</details>';
 h+='<div class="spkrow">'+spkBtn(spkReg("mapstep:"+m.id+":"+i,mapStepText(m,s)),"اسمع الخطوة")+'</div>';
@@ -2299,7 +2299,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="steps-2026-12-21-b";
+const BUILD_TAG="steps-2026-12-21-c";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
