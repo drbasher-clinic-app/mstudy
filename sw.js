@@ -1,12 +1,12 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v22-2026-12-20";
+const CACHE = "mstudy-v23-2026-12-21";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
   "./pack-sce-4.json", "./pack-sce-5.json",
   "./pack-self-1.json", "./pack-self-2.json", "./pack-self-3.json"
 ];
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", ...PACKS];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./literata-latin.woff2", ...PACKS];
 
 /* مفتاح واحد ثابت لكل ملف: من غير query string، عشان التحديث يكتب فوق القديم */
 function keyFor(url){
