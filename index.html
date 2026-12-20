@@ -615,6 +615,98 @@ h+='</div>';
 return h;
 }
 /* ============================ قراءة صوتية (Web Speech) ============================ */
+/* ================= صوت حقيقي مُولَّد مسبقًا (باكدج صوتي) ================= */
+const AUD_DB="mstudy-audio";
+let AUDPACKS=[], AUD_MAP={}, AUD_A=null, AUD_CUR="", AUD_RATE=1, AUD_MSG="", AUD_LOADED=false;
+function audDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(AUD_DB,1);
+  r.onupgradeneeded=()=>{ const d=r.result;
+    if(!d.objectStoreNames.contains("packs")) d.createObjectStore("packs");
+    if(!d.objectStoreNames.contains("files")) d.createObjectStore("files"); };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function audPutFile(key,blob){ const db=await audDB();
+  return new Promise(res=>{ const tx=db.transaction("files","readwrite"); tx.objectStore("files").put(blob,key);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }
+async function audGetFile(key){ try{ const db=await audDB();
+  return await new Promise(res=>{ const q=db.transaction("files","readonly").objectStore("files").get(key);
+    q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function audPutPack(p){ const db=await audDB();
+  return new Promise(res=>{ const tx=db.transaction("packs","readwrite"); tx.objectStore("packs").put(p,p.pack_id);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }
+async function audAllPacks(){ try{ const db=await audDB();
+  return await new Promise(res=>{ const q=db.transaction("packs","readonly").objectStore("packs").getAll();
+    q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }); }catch(e){ return []; } }
+function audBuildMap(){
+  AUD_MAP={};
+  for(const p of AUDPACKS){
+    for(const t of (p.tracks||[])){
+      for(const it of (t.items||[])){
+        const id=it[0]; if(AUD_MAP[id]) continue;
+        AUD_MAP[id]={pack:p.pack_id,file:t.file,start:+it[1]||0,end:(it[2]!==undefined?+it[2]:null)};
+      }
+    }
+  }
+}
+async function audBoot(){
+  if(AUD_LOADED) return; AUD_LOADED=true;
+  AUDPACKS=await audAllPacks(); audBuildMap();
+  if((route==="/quiz"||route==="/wrong"||route==="/case"||route==="/exam")) render();
+}
+function audFor(id){ return AUD_MAP[id]||null; }
+function audStop(){
+  try{ if(AUD_A){ AUD_A.pause(); AUD_A.onended=null; AUD_A.ontimeupdate=null; AUD_A.src=""; AUD_A=null; } }catch(e){}
+  AUD_CUR="";
+}
+async function audPlay(id){
+  const a=audFor(id);
+  if(!a){ AUD_MSG="مفيش صوت مُولَّد للحالة دي."; render(); return; }
+  if(AUD_CUR===id){ audStop(); render(); return; }
+  audStop();
+  const blob=await audGetFile(a.pack+"/"+a.file);
+  if(!blob){ AUD_MSG="ملف الصوت مش موجود على الجهاز ("+a.file+")."; render(); return; }
+  try{
+    const url=URL.createObjectURL(blob);
+    const el=new Audio(url);
+    el.playbackRate=AUD_RATE;
+    el.currentTime=a.start||0;
+    el.ontimeupdate=()=>{ if(a.end && el.currentTime>=a.end-0.05){ el.pause(); audStop(); render(); } };
+    el.onended=()=>{ audStop(); render(); };
+    AUD_A=el; AUD_CUR=id; AUD_MSG="";
+    await el.play();
+  }catch(e){ AUD_MSG="مش قادر أشغّل الصوت: "+(e.message||e); }
+  render();
+}
+function audRate(){
+  AUD_RATE = AUD_RATE===1 ? 1.25 : 1;
+  try{ if(AUD_A) AUD_A.playbackRate=AUD_RATE; }catch(e){}
+  render();
+}
+function audUI(id){
+  const a=audFor(id); if(!a) return "";
+  const on=AUD_CUR===id;
+  return `<div class="spkrow">`+
+    `<button class="spk ${on?"on":""}" data-audplay="${esc(id)}">${on?"⏸ إيقاف":"▶ اسمع بصوت"}</button>`+
+    `<button class="spk" data-audrate="1">سرعة ${AUD_RATE===1?"1×":"1.25×"}</button>`+
+    (AUD_MSG?`<span class="spkmsg">${esc(AUD_MSG)}</span>`:"")+`</div>`;
+}
+async function audImport(manifest, blobs){
+  if(!manifest) return 0;
+  manifest.pack_id = manifest.pack_id || manifest.id;
+  if(!manifest.pack_id) return 0;
+  let stored=0, missing=[];
+  const audioNames=Object.keys(blobs);
+  for(const t of (manifest.tracks||[])){
+    let b=blobs[t.file];
+    if(!b && audioNames.length===1) b=blobs[audioNames[0]];   /* اسم الملف اتغير في الطريق؟ نستخدم الملف الصوتي الوحيد */
+    if(!b && audioNames.length>1){ const m=audioNames.find(n=>n.indexOf(t.file.replace(/\.[a-z0-9]+$/i,""))>=0); if(m) b=blobs[m]; }
+    if(b){ if(await audPutFile(manifest.pack_id+"/"+t.file, b)) stored++; }
+    else missing.push(t.file);
+  }
+  await audPutPack(manifest);
+  AUDPACKS=AUDPACKS.filter(p=>p.pack_id!==manifest.pack_id).concat([manifest]);
+  audBuildMap();
+  if(missing.length) toast("الباكدج اتسجل بس ناقصه ملف صوت: "+missing[0]);
+  return (manifest.tracks||[]).length? 1 : 0;
+}
 const SPK={on:false,key:"",rate:1,msg:"",texts:{},segs:[],i:0,gen:0};
 function spkVoiceList(){ try{ return (window.speechSynthesis && speechSynthesis.getVoices()) || []; }catch(e){ return []; } }
 function spkPick(lang){
@@ -830,17 +922,21 @@ DB.user.caseCode=code; save();
 CASEBUSY=false; render();
 }
 function caseFilePick(){
-const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json"; inp.multiple=true;
+const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json,audio/*,.ogg,.mp3,.m4a,.opus"; inp.multiple=true;
 inp.onchange=async()=>{ const fs=inp.files?[...inp.files]:[]; if(!fs.length) return;
 CASEBUSY=true; CASEERR=""; render();
-let c=0,m=0,bad=0;
+let c=0,m=0,a=0,bad=0; const blobs={};
+for(const f of fs){ if(!/\.json$/i.test(f.name)){ blobs[f.name]=f; } }
 for(const f of fs){
+if(!/\.json$/i.test(f.name)) continue;
 try{ const txt=await f.text(); const pack=JSON.parse(txt);
-const r=await importAny(pack.pack||pack); c+=r.cases; m+=r.maps;
+const body=pack.pack||pack;
+if(body && (body.pack_id||body.id) && (body.tracks||body.items)){ body.pack_id=body.pack_id||body.id; const n=await audImport(body,blobs); if(n) a+=n; else bad++; continue; }
+const r=await importAny(body); c+=r.cases; m+=r.maps;
 if(!r.cases && !r.maps) bad++;
 }catch(e){ bad++; }
 }
-if(c||m) toast((c?("+"+c+" قسم "):"")+(m?("+"+m+" خريطة"):"")+(bad?(" · "+bad+" ملف مش مفهوم"):""));
+if(c||m||a) toast((c?("+"+c+" قسم "):"")+(m?("+"+m+" خريطة "):"")+(a?("+"+a+" باكدج صوت"):"")+(bad?(" · "+bad+" ملف مش مفهوم"):""));
 else CASEERR="الملف مش مقروء أو مش من باكدجات Passmedicine المعتمدة.";
 CASEBUSY=false; render(); };
 inp.click();
@@ -912,7 +1008,7 @@ h+='<div class="feedback '+(ok?'ok':'no')+'" style="margin-top:10px"><b>'+(ok?'�
 }
 if(c.key){ spkReg("ckey:"+c.id,c.key); h+='<div class="casekey"><span>الخلاصة</span><p>'+esc(c.key)+'</p><div class="spkrow">'+spkBtn("ckey:"+c.id,"اسمع الخلاصة")+'</div></div>'; }
 spkReg("cexp:"+c.id,(c.explanation||[]).join(" "));
-h+='<h2 class="sm" style="margin:14px 0 6px">التفسير</h2><div class="spkrow">'+spkBtn("cexp:"+c.id,"اسمع التفسير")+'</div><div class="caseexpl">'+(c.explanation||[]).map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>';
+h+='<h2 class="sm" style="margin:14px 0 6px">التفسير</h2><div class="spkrow">'+spkBtn("cexp:"+c.id,"اسمع التفسير")+'</div>'+audUI(c.id)+'<div class="caseexpl">'+(c.explanation||[]).map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>';
 h+='<button class="btn ghost" data-casestep="2">رجّع الاختيارات</button>';
 const idx=caseIndex().findIndex(x=>x.id===c.id);
 if(idx>=0 && idx<caseIndex().length-1) h+='<button class="btn gold" data-casenext="'+(idx+1)+'">الحالة اللي بعدها ←</button>';
@@ -1238,6 +1334,7 @@ ${good?"":`<div class="xs muted" style="margin-top:11px">إيه سبب الغل�
 <div class="reasons">${REASONS.map(([k,t])=>`<button data-reason="${k}" class="${reason===k?"on":""}">${t}</button>`).join("")}</div>`}
 <div class="xs gold" style="margin-top:10px">${gap?(gap===1?"ترجع تاني بكرة":"ترجع تاني بعد "+gap+" يوم"):""}</div>
 <button class="btn ghost" data-act="read" style="width:100%;margin-top:10px">🔊 اسمع الشرح</button>
+${audUI(q.id)}
 <div class="xs muted" id="audiostat" style="margin-top:6px;line-height:1.7"></div>
 </div>
 <button class="btn gold" data-act="next">${Q.session.i+1<Q.session.ids.length?"السؤال اللي بعده ←":"خلّص الجلسة"}</button>`
@@ -2126,7 +2223,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="icu-study-2026-12-18-a";
+const BUILD_TAG="audio-2026-12-20-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3004,6 +3101,7 @@ params = new URLSearchParams((location.hash.split("?")[1]||""));
 if(LEC.audio && route!=="/lectures"){ try{ LEC.audio.pause(); }catch(e){} LEC.audio=null; LEC.open=null; }
 if(route==="/cases"||route==="/case"){ caseBoot(); }
 if(route==="/cmaps"){ mapBoot(); }
+if(route==="/quiz"||route==="/wrong"||route==="/case"||route==="/exam"){ audBoot(); }
 if(route==="/lectures"){ if(!LEC_LOADED) lecLoadManifest(); setTimeout(()=>{ if(LEC.open) lecHydrate(); else lecHydrateThumbs(); },0); }
 if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
 if(!Q.session) startSession();
@@ -3023,6 +3121,7 @@ $("#app").innerHTML = corruptBar + (SAVE_ERR?'<div class="warn" style="margin:12
 if(updateBar){ const tp=document.querySelector("#app .top");
 if(tp) tp.insertAdjacentHTML("afterend", updateBar); else $("#app").insertAdjacentHTML("afterbegin", updateBar); }
 if(SPK.on && route!==lastRoute){ spkStop(); }
+if(AUD_CUR && route!==lastRoute){ audStop(); }
 nav();
 const sameRoute = route===lastRoute;
 lastRoute = route;
@@ -3053,6 +3152,9 @@ document.addEventListener("click",e=>{
 const cgo=e.target.closest("[data-casego]");
 if(cgo){ const inp=document.getElementById("casecode"); const code=((inp&&inp.value)||"").trim(); if(!code){ toast("اكتب كود الوصول"); return; } caseImport(code); return; }
 if(e.target.closest("[data-casefile]")){ caseFilePick(); return; }
+const audBtn=e.target.closest("[data-audplay]");
+if(audBtn){ e.preventDefault(); e.stopPropagation(); audPlay(audBtn.dataset.audplay); return; }
+if(e.target.closest("[data-audrate]")){ e.preventDefault(); e.stopPropagation(); audRate(); return; }
 const spkEl=e.target.closest("[data-speak]");
 if(spkEl){ e.preventDefault(); e.stopPropagation(); spkToggle(spkEl.dataset.speak); return; }
 if(e.target.closest("[data-spkrate]")){ e.preventDefault(); e.stopPropagation(); spkRate(); return; }
