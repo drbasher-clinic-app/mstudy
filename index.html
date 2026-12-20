@@ -35,7 +35,7 @@ unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+
 .casetbl{font-size:14.5px}
 .casetbl td{padding:7px 6px;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 .casetbl td:last-child{font-size:13px}
-</style><style>.caseentry{display:block;text-decoration:none;color:var(--text);background:linear-gradient(160deg,rgba(212,175,99,.16),rgba(212,175,99,.05));border:1.5px solid var(--gold);border-radius:var(--r);padding:15px 16px;margin:0 0 12px}.ceRow{display:flex;align-items:center;gap:12px}.ceRow svg{width:26px;height:26px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ceTx{flex:1;min-width:0}.ceTx b{display:block;font-family:"Noto Kufi Arabic";font-size:17px;line-height:1.35}.ceTx span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}.ceGo{flex:none;border:1px solid var(--gold);color:var(--gold);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}html[data-theme="light"] .caseentry{background:linear-gradient(160deg,#FFFFFF,#F6FAFD);border-color:#C9A356}html[data-theme="light"] .ceRow svg{stroke:#B08A3E}html[data-theme="light"] .ceGo{border-color:#C9A356;color:#8A6410}</style>
+</style><style>.msteps{display:flex;flex-direction:column;gap:12px}.mstep{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}.msTop{display:flex;align-items:flex-start;gap:10px}.msNum{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1A1305;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}.msTx{flex:1;min-width:0}.msTx b{display:block;font-size:16px;line-height:1.4}.msDo{margin:9px 0 0;font-size:15px;line-height:1.8;color:var(--softtext);text-align:left}.msThr{display:block;margin-top:10px;background:var(--chipbg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700;direction:ltr;unicode-bidi:isolate;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}.mfork{margin-top:11px;background:var(--amberbg);border:1px dashed var(--ambertint);border-radius:12px;padding:11px 12px}.mfq{font-weight:700;font-size:14px;color:var(--ambertx);line-height:1.6;text-align:left}.marms{display:flex;gap:8px;margin-top:9px}.marm{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.65;text-align:left}.marm b{display:block;color:var(--gold);font-size:12px;margin-bottom:3px}.marm.no b{color:var(--muted)}.mref{margin:8px 0 0;font-size:13px;line-height:1.75;color:var(--muted);text-align:left}</style><style>.caseentry{display:block;text-decoration:none;color:var(--text);background:linear-gradient(160deg,rgba(212,175,99,.16),rgba(212,175,99,.05));border:1.5px solid var(--gold);border-radius:var(--r);padding:15px 16px;margin:0 0 12px}.ceRow{display:flex;align-items:center;gap:12px}.ceRow svg{width:26px;height:26px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ceTx{flex:1;min-width:0}.ceTx b{display:block;font-family:"Noto Kufi Arabic";font-size:17px;line-height:1.35}.ceTx span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}.ceGo{flex:none;border:1px solid var(--gold);color:var(--gold);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}html[data-theme="light"] .caseentry{background:linear-gradient(160deg,#FFFFFF,#F6FAFD);border-color:#C9A356}html[data-theme="light"] .ceRow svg{stroke:#B08A3E}html[data-theme="light"] .ceGo{border-color:#C9A356;color:#8A6410}</style>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -604,6 +604,52 @@ else MAPSEL=(MAPS[0]||{}).id||"";
 if(route==="/cmaps") render();
 }
 function curMap(){ return MAPS.find(m=>m.id===MAPSEL) || MAPS[0] || null; }
+function mapSteps(m){ return (m && Array.isArray(m.steps)) ? m.steps.filter(x=>x && (x.title||x.ar)) : []; }
+function mapNodeById(m,id){ if(!m||!m.root) return null; const st=[m.root];
+while(st.length){ const n=st.pop(); if(!n) continue; if(n.id===id) return n; for(const c of (n.children||[])) st.push(c); } return null; }
+function mapStrengthLabel(v){ if(!v) return ""; v=String(v);
+if(/^strong_for/.test(v)) return "STRONG"; if(/^conditional_for/.test(v)) return "CONDITIONAL";
+if(/against/.test(v)) return "AGAINST"; if(/good_practice/.test(v)) return "GOOD PRACTICE";
+if(/insufficient/.test(v)) return "INSUFFICIENT"; if(/narrative/.test(v)) return "NARRATIVE";
+return v.replace(/_/g," ").toUpperCase(); }
+function mapStrengthCls(v){ if(!v) return ""; v=String(v);
+if(/^strong_for/.test(v)||/good_practice/.test(v)) return "s"; if(/against/.test(v)) return "w"; return ""; }
+function mapMode(m){ return (DB.user.mapMode==="tree"||!mapSteps(m).length)?"tree":"steps"; }
+function mapStepState(m){ const st=(DB.user.mapStep&&typeof DB.user.mapStep==="object")?DB.user.mapStep:{};
+const n=mapSteps(m).length; if(!n) return 1; const v=+st[m.id]||1; return Math.max(1,Math.min(n,v)); }
+function mapSetStep(m,v){ const n=mapSteps(m).length; if(!n) return;
+if(!DB.user.mapStep||typeof DB.user.mapStep!=="object") DB.user.mapStep={};
+DB.user.mapStep[m.id]=Math.max(1,Math.min(n,v)); save(); render(); }
+function mapStepText(m,s){ const bits=[s.title||s.ar||"", s.sub||s.en||"", s.do||""]; if(s.thr) bits.push(s.thr);
+const r=(s.refs||[]).map(id=>mapNodeById(m,id)).filter(Boolean);
+if(r.length){ const g=r.find(x=>x.quote)||r[0]; if(g.strength) bits.push(mapStrengthLabel(g.strength)); if(g.quote) bits.push(g.quote); }
+return bits.filter(Boolean).join(". "); }
+function mapStepHtml(m,s,i){
+const refs=(s.refs||[]).map(id=>mapNodeById(m,id)).filter(Boolean);
+const srcs=[...new Set(refs.map(r=>r.source_ref).filter(v=>v && String(v).trim() && String(v).trim()!=="—"))];
+const lab=mapStrengthLabel(s.strength), cls=mapStrengthCls(s.strength);
+let h='<div class="mstep">';
+h+='<div class="msTop"><span class="msNum">'+esc(String(s.n||i+1))+'</span><div class="msTx"><b dir="ltr">'+esc(s.title||s.ar||"")+'</b>'+((s.sub||s.en)?'<span class="en">'+esc(s.sub||s.en)+'</span>':'')+'</div>'+(lab?'<span class="mb '+cls+'">'+lab+'</span>':'')+'</div>';
+if(s.do) h+='<p class="msDo" dir="ltr">'+esc(s.do)+'</p>';
+if(s.thr) h+='<div class="msThr">'+esc(s.thr)+'</div>';
+if(srcs.length) h+='<div class="mbadges">'+srcs.map(x=>'<span class="mb">'+esc(x)+'</span>').join("")+'</div>';
+if(s.ijt) h+='<div class="mij"><b>NOT IN THE SOURCE</b> — '+esc(s.ijt)+'</div>';
+if(s.fork){ h+='<div class="mfork"><div class="mfq" dir="ltr">'+esc(s.fork.q||"")+'</div><div class="marms"><div class="marm"><b>YES</b><span dir="ltr">'+esc(s.fork.yes||"")+'</span></div><div class="marm no"><b>NO</b><span dir="ltr">'+esc(s.fork.no||"")+'</span></div></div></div>'; }
+if(refs.length) h+='<details class="mq"><summary>التوصيات في الخطوة ('+refs.length+')</summary>'+refs.map(r=>'<p class="mref" dir="ltr"><b>'+esc(r.source_ref||"")+'</b> · '+esc(mapStrengthLabel(r.strength))+' — '+esc(r.quote||r.en||"")+'</p>').join("")+'</details>';
+h+='<div class="spkrow">'+spkBtn(spkReg("mapstep:"+m.id+":"+i,mapStepText(m,s)),"اسمع الخطوة")+'</div>';
+return h+'</div>'; }
+function mapStepsView(m){
+const all=mapSteps(m), rev=mapStepState(m);
+let h='<div class="msteps">'+all.slice(0,rev).map((s,i)=>mapStepHtml(m,s,i)).join("")+'</div>';
+if(rev<all.length) h+='<button class="btn gold" data-mapnext="1" style="width:100%;margin-top:12px">التالي ← الخطوة '+(rev+1)+'</button>';
+else h+='<div class="sheet" style="text-align:center;margin-top:12px"><b class="sm">خلصت الخريطة · '+all.length+' خطوات</b><p class="ref" style="margin:6px 0 10px">تقدر تفتح الشجرة تشوف كل التوصيات، أو تبدأ من الأول.</p><button class="btn ghost" data-mapreset="1">ابدأ من الأول</button></div>';
+h+='<p class="ref" style="text-align:center;margin-top:9px">'+rev+' من '+all.length+' خطوات</p>';
+if(rev>1) h+='<button class="addbtn" data-mapprev="1" style="width:100%;margin-top:8px;border-style:dashed">↑ اخفي آخر خطوة</button>';
+return h; }
+function mapModeBar(m){
+const mode=mapMode(m);
+return '<div class="mchip" style="margin-bottom:10px"><a class="'+(mode==="steps"?"on":"")+'" data-mapmode="steps">خطوات · '+mapSteps(m).length+'</a><a class="'+(mode==="tree"?"on":"")+'" data-mapmode="tree">الشجرة</a></div>'; }
+
 function mapCount(n){ return 1+((n.children||[]).reduce((a,c)=>a+mapCount(c),0)); }
 function mapSpeakText(n){
 const bits=[n.ar||""];
@@ -1693,7 +1739,7 @@ ${src.primary_url?`<div class="mt" style="margin-top:5px"><a href="${esc(src.pri
 ${meta.scope_note?`<div class="mt" style="margin-top:6px">${esc(meta.scope_note)}</div>`:""}
 </div>
 <button class="addbtn" data-casefile="1" style="width:100%;margin-bottom:10px">+ ضيف خرائط تانية (استورد ملف) ←</button>
-${mapLeafHtml(m.root,1)}`;
+${mapSteps(m).length? mapModeBar(m)+(mapMode(m)==="steps"? mapStepsView(m) : mapLeafHtml(m.root,1)) : mapLeafHtml(m.root,1)}`;
 },
 "/maps": ()=>{
 const qq=(params.get("q")||"").trim().toLowerCase();
@@ -2253,7 +2299,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="tabs-2026-12-21-a";
+const BUILD_TAG="steps-2026-12-21-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3190,6 +3236,14 @@ if(spkEl){ e.preventDefault(); e.stopPropagation(); spkToggle(spkEl.dataset.spea
 if(e.target.closest("[data-spkrate]")){ e.preventDefault(); e.stopPropagation(); spkRate(); return; }
 const mtog=e.target.closest("[data-maptog]");
 if(mtog){ const id=mtog.dataset.maptog; if(MAP_OPEN.has(id)) MAP_OPEN.delete(id); else MAP_OPEN.add(id); render(); return; }
+const mmode=e.target.closest("[data-mapmode]");
+if(mmode){ DB.user.mapMode=mmode.dataset.mapmode; save(); render(); return; }
+const mnext=e.target.closest("[data-mapnext]");
+if(mnext){ const mm=curMap(); mapSetStep(mm, mapStepState(mm)+1); return; }
+const mprev=e.target.closest("[data-mapprev]");
+if(mprev){ const mm=curMap(); mapSetStep(mm, mapStepState(mm)-1); return; }
+const mreset=e.target.closest("[data-mapreset]");
+if(mreset){ const mm=curMap(); mapSetStep(mm, 1); return; }
 const msel=e.target.closest("[data-mapsel]");
 if(msel){ MAPSEL=msel.dataset.mapsel; DB.user.mapSel=MAPSEL; MAP_INIT=""; save(); render(); return; }
 const csel=e.target.closest("[data-casesel]");
