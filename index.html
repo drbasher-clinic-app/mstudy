@@ -35,7 +35,7 @@ unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+
 .casetbl{font-size:14.5px}
 .casetbl td{padding:7px 6px;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 .casetbl td:last-child{font-size:13px}
-</style>
+</style><style>.caseentry{display:block;text-decoration:none;color:var(--text);background:linear-gradient(160deg,rgba(212,175,99,.16),rgba(212,175,99,.05));border:1.5px solid var(--gold);border-radius:var(--r);padding:15px 16px;margin:0 0 12px}.ceRow{display:flex;align-items:center;gap:12px}.ceRow svg{width:26px;height:26px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ceTx{flex:1;min-width:0}.ceTx b{display:block;font-family:"Noto Kufi Arabic";font-size:17px;line-height:1.35}.ceTx span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}.ceGo{flex:none;border:1px solid var(--gold);color:var(--gold);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}html[data-theme="light"] .caseentry{background:linear-gradient(160deg,#FFFFFF,#F6FAFD);border-color:#C9A356}html[data-theme="light"] .ceRow svg{stroke:#B08A3E}html[data-theme="light"] .ceGo{border-color:#C9A356;color:#8A6410}</style>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -300,8 +300,8 @@ bk:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path 
 cl:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/>'
 };
 function nav(){
-const items=[["/questions","أسئلة","q"],["/cases","الحالات","cs"],["/cmaps","خرائط","mp"],["/calc","الحاسبات","cl"],["/notes","ملاحظاتي","n"]];
-$("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${route===h?"on":""}">
+const items=[["/questions","أسئلة","q"],["/lectures","التلخيص","bk"],["/cmaps","خرائط","mp"],["/calc","الحاسبات","cl"],["/notes","ملاحظاتي","n"]];
+$("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${(route===h||(h==="/questions"&&(route==="/cases"||route==="/case")))?"on":""}">
 <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
 }
 const dm = () => "";
@@ -1375,6 +1375,13 @@ const w=wrongQs().length;
 return header() + `
 <h1 class="h1">أسئلة الرعاية المركزة</h1>
 <p class="sub">ابدأ بأسئلة كتب الرعاية. السؤال بيرجع بس لو غلطت أو كنت متردد.</p>
+<a href="#/cases" class="caseentry">
+<div class="ceRow">
+<svg viewBox="0 0 24 24">${icons.cs}</svg>
+<div class="ceTx"><b>الحالات</b><span>محاكاة حالات الباطنة · Passmedicine · تحاليل واختيارات وبعدها الشرح</span></div>
+<span class="ceGo">افتح ←</span>
+</div>
+</a>
 <div class="hcard">
 <h3>جلسة أسئلة · من غير وقت</h3>
 <p>لحد 10 أسئلة · الجديد الأول، وبعده المراجعة المستحقة</p>
@@ -1384,14 +1391,9 @@ return header() + `
 <a href="#/wrong"><b>${w}</b>غلطت أو اترددت</a>
 <a href="#/quiz" data-act="startdue"><b>${s.due}</b>مراجعة النهارده</a>
 </div>
-<div class="hcard2">
-<h3>محاكاة حالات الباطنة</h3>
-<p>حالات من Passmedicine · تحاليل، اختيارات، وبعدها الشرح</p>
-<a href="#/cases">شوف الحالات ←</a>
-</div>
 <div class="sec"><h2>أقسام تانية</h2></div>
 <div class="hgrid">
-<a href="#/maps"><b>الخرائط</b><span>خرائط ذهنية + تلخيص المحاضرات</span></a>
+<a href="#/maps"><b>الخرائط</b><span>خرائط ذهنية للأعراض والجايدلاينات</span></a>
 <a href="#/competency"><b>المهارات</b><span>checklist الإجراءات</span></a>
 <a href="#/guidelines"><b>جايدلاينز</b><span>ملخصات ومصادر</span></a>
 <a href="#/stats"><b>الإحصائيات</b><span>دقتك وموضوعاتك</span></a>
@@ -1700,7 +1702,7 @@ return header() + `
 <a class="backlink" href="#/questions">← الرئيسية</a>
 <h1 class="h1">الخرائط الذهنية</h1>
 <p class="sub">بوسترات المحاضرات والملخصات البصرية · ${DB.content.maps.length} خريطة</p>
-<a class="addbtn" href="#/lectures" style="display:block;text-align:center;text-decoration:none;border-color:var(--gold)">تلخيص المحاضرات · صور + فويس ←</a>
+
 ${searchBox("ابحث بعنوان الخريطة…","msearch")}
 <div class="grid">
 ${list.map(m=>`<div class="map">
@@ -2251,7 +2253,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="theme-2026-12-21-a";
+const BUILD_TAG="tabs-2026-12-21-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
