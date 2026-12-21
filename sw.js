@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v27-2026-12-21";
+const CACHE = "mstudy-v28-2026-12-21";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
@@ -183,6 +183,9 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
+
+  /* صوت سلسلة ECG: بيتخزن في IndexedDB جوه التطبيق — مفيش كاش هنا خالص */
+  if(/\/ecg\//i.test(url.pathname)){ return; }
 
   /* الباكدج: الشبكة الأول ومكتوبة على مفتاح ثابت، فالتحديث بيوصل؛ الكاش لو مفيش نت */
   if(isPack(url.pathname)){
