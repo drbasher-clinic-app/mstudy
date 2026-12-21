@@ -823,7 +823,7 @@ function ecgList(){
    +'<span class="xs muted">'+ecgClock(l.dur)+'</span></span>'
    +'<span class="xs" style="color:var(--gold);flex:none">اسمع ▶</span></a>').join("");
   const hint=(ECG.have<ECG.total)?'<p class="xs muted" style="padding:0 4px 10px">المحاضرات اللي مش متحمّلة مش هتشتغل من غير نت — نزّل السلسلة من الكارت اللي فوق مرة واحدة.</p>':'';
-  return '<div class="row between" style="align-items:baseline;padding:16px 4px 9px"><b class="kufi" style="font-size:16px">سلسلة ECG من A to Z</b><span class="xs muted">'+ECG.total+' محاضرة</span></div>'
+  return '<div class="row between" style="align-items:baseline;padding:16px 4px 9px"><b class="kufi" style="font-size:16px">المحاضرات</b><span class="xs muted">'+ECG.total+' محاضرة</span></div>'
    +hint+'<div class="list">'+rows+'</div>';
 }
 function ecgClock(sec){ sec=Math.max(0,Math.round(sec||0)); const m=Math.floor(sec/60), s=sec%60; return m+":"+String(s).padStart(2,"0"); }
@@ -1405,7 +1405,7 @@ else if(IRWIN.busy) body=`<div class="sheet"><b class="sm">بنزّل نص ال�
 const loadedN=IRWIN_SECS.filter(k=>IRWIN.loaded[k]).length;
 const res=terms.length?irwinSearch(q):[];
 return header()+head+`
-<input id="irwinq" placeholder="كلمتين أو أكتر · البحث بيفهم AND" value="${esc(q)}" dir="ltr" style="text-align:left;width:100%">
+${IRWIN.ready?`<input id="irwinq" placeholder="كلمتين أو أكتر · البحث بيفهم AND" value="${esc(q)}" dir="ltr" style="text-align:left;width:100%">`:""}
 ${loadedN?`<div class="xs muted" style="margin:8px 0 2px">${loadedN===20?"كل نص الكتاب منزّل":loadedN+" من "+IRWIN_SECS.length+" ملف منزّل"}</div>`:""}
 ${body}
 ${terms.length?`<div class="sec"><h2>نتايج «${esc(q)}»</h2><span class="xs muted">${res.length}</span></div>
@@ -1584,7 +1584,7 @@ const card=l=>`<div class="item" style="display:block;padding:14px">
 <div class="row" style="gap:10px;align-items:flex-start;margin-bottom:10px">
 <button data-lecopen="${esc(l.id)}" data-lecpage="0" style="border:0;background:none;padding:0;flex:none">
 <img data-lecimg="${esc(l.id)}" alt="" style="width:72px;height:128px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block;background:#0d1724"></button>
-<div class="xs muted" style="line-height:1.9">${lecPages(l).length} صفحات تلخيص${l.audio?"<br>+ فويس":""}<br>اضغط الصورة تفتح كبيرة</div>
+<div class="xs muted" style="line-height:1.9">${lecPages(l).length} صفحات${l.audio?" · فويس":""}</div>
 </div>
 <div class="row" style="gap:8px">
 <button class="btn gold" data-lecopen="${esc(l.id)}" data-lecpage="0" style="flex:1">افتح التلخيص</button>
@@ -1774,7 +1774,8 @@ return head+`
 ${hasUrl?`<div class="casebar"><input id="casecode" placeholder="كود الوصول" value="${esc(caseCode())}"><button data-casego="1">حمّل</button></div>`:""}
 ${CASEERR?`<div class="warn"><b>مش نفع</b><span>${esc(CASEERR)}</span></div>`:""}
 <button class="addbtn" data-casefile="1" style="width:100%">${hasUrl?"أو استورد ملف الباكدج من الجهاز ←":"استورد ملف الباكدج من الجهاز ←"}</button>
-<p class="ref" style="margin-top:14px;line-height:1.75">لو الملف على تليجرام أو في مدير الملفات: ثبّت التطبيق على الشاشة، وبعدها اضغط مطوّلاً على الملف ← مشاركة ← اختار <b>M Study</b> — هيتستورد لوحده.</p>`;
+<details class="mq" style="margin-top:12px"><summary>إزاي أستورد من تليجرام؟</summary>
+<p style="line-height:1.8">ثبّت التطبيق على الشاشة، واضغط مطوّلاً على الملف ← مشاركة ← اختار <b>M Study</b> — هيتستورد لوحده.</p></details>`;
 }
 const list=caseIndex();
 const done=caseDone();
@@ -1839,7 +1840,7 @@ const legend=[...new Set(list.map(x=>x.q.src).filter(Boolean))].sort()
 return header()+`
 <a class="backlink" href="#/questions">← بنك الأسئلة</a>
 <h1 class="h1">غلطت أو اترددت</h1>
-<p class="sub">${list.length?list.length+" سؤال للمراجعة · السؤال يخرج من القايمة لما تجاوبه صح وإنت متأكد":"مفيش أسئلة غلط أو متردد فيها لحد دلوقتي"}</p>
+${list.length?`<p class="sub">${list.length} سؤال للمراجعة · السؤال يخرج من القايمة لما تجاوبه صح وإنت متأكد</p>`:""}
 ${list.length?`
 <button class="btn gold" data-act="wrongdrill" style="margin-bottom:12px">اختبرني فيهم · ${Math.min(DB.user.examCount||30,list.length)} سؤال</button>
 <div class="list">${list.map(({q,rec})=>`
@@ -2000,7 +2001,7 @@ ${drillFb?`<div class="feedback ${good?"ok":"no"}">
 <button class="btn gold" data-act="${E.i+1<E.ids.length?"examnext":"examsubmit"}" ${chosen===undefined?"disabled style=opacity:.5":""}>
 ${E.i+1<E.ids.length?"السؤال اللي بعده ←":"سلّم الامتحان"}</button>`;
 },
-"/quiz": ()=> header() + `<div id="qwrap">` + quizBody() + `</div>`,
+"/quiz": ()=> header() + `<h1 class="h1" style="font-size:20px;margin:6px 0 2px">سؤال</h1><div id="qwrap">` + quizBody() + `</div>`,
 "/guidelines": ()=>{
 const sub = params.get("t")||"sum";
 const subtabs = `<div class="chips" style="margin-bottom:14px">
@@ -2043,7 +2044,8 @@ return head+`
 <div class="warn"><b>استورد خرائطك مرة واحدة</b><span>ملفات الخرائط (JSON) بتتخزن على جهازك وتشتغل أوفلاين. تقدر تختار أكتر من ملف مرة واحدة.</span></div>
 ${CASEERR?`<div class="warn"><b>مش نفع</b><span>${esc(CASEERR)}</span></div>`:""}
 <button class="addbtn" data-casefile="1" style="width:100%">استورد ملفات الخرائط ←</button>
-<p class="ref" style="margin-top:14px;line-height:1.75">لو الملفات على تليجرام: ثبّت التطبيق، واضغط مطوّلاً على الملف ← مشاركة ← <b>M Study</b>.</p>`;
+<details class="mq" style="margin-top:12px"><summary>إزاي أستورد من تليجرام؟</summary>
+<p style="line-height:1.8">ثبّت التطبيق، واضغط مطوّلاً على الملف ← مشاركة ← <b>M Study</b>.</p></details>`;
 }
 const m=curMap(); const meta=m.meta||{}; const src=meta.source||{};
 if(MAP_INIT!==m.id){ MAP_INIT=m.id; MAP_OPEN=new Set([m.root.id]); }
@@ -2070,10 +2072,10 @@ return header() + `
 
 ${searchBox("ابحث بعنوان الخريطة…","msearch")}
 <div class="grid">
-${list.map(m=>`<div class="map">
+${list.map(m=>`<a class="map" href="#/map?id=${esc(m.id)}" style="text-decoration:none;color:inherit">
 <div class="thumb" style="background:linear-gradient(160deg,${m.c1},${m.c2})">
 ${m.n?`<span class="n">محاضرة ${m.n}</span>`:""}
-<span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">تجريبي</span>
+<span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">بيانات تجريبية</span>
 <svg viewBox="0 0 120 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
 <circle cx="60" cy="52" r="19" fill="none" stroke="#D4AF63" stroke-width="1.2" opacity=".85"/>
 <circle cx="60" cy="52" r="8" fill="#D4AF63" opacity=".9"/>
@@ -2086,8 +2088,24 @@ ${m.n?`<span class="n">محاضرة ${m.n}</span>`:""}
 </svg>
 </div>
 <div class="cap"><b>${bi(m.title)}</b><span>${bi(m.sub)}</span></div>
-</div>`).join("")}
+</div></a>`).join("")}
 </div>`;
+},
+"/map": ()=>{
+const m=(DB.content.maps||[]).find(x=>x.id===params.get("id"));
+if(!m) return header()+'<a class="backlink" href="#/maps">← الخرائط</a><h1 class="h1">الخريطة مش موجودة</h1>';
+return header()
+ +'<a class="backlink" href="#/maps">← الخرائط</a>'
+ +'<h1 class="h1">'+bi(m.title)+'</h1>'
+ +'<p class="sub">'+bi(m.sub)+'</p>'
+ +'<div class="map" style="margin-bottom:12px"><div class="thumb" style="aspect-ratio:3/4;background:linear-gradient(160deg,'+m.c1+','+m.c2+')">'
+ +'<span class="n" style="top:auto;bottom:8px;background:#1F1A0F;color:#D9C08A;border:1px solid #4E4227;font-weight:500">بيانات تجريبية</span>'
+ +'<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%">'
+ +'<circle cx="60" cy="52" r="19" fill="none" stroke="#D4AF63" stroke-width="1.2" opacity=".85"/><circle cx="60" cy="52" r="8" fill="#D4AF63" opacity=".9"/>'
+ +'<path d="M60 60v18M60 78 30 104M60 78l30 26M60 78v40" stroke="#D4AF63" stroke-width="1" opacity=".5"/>'
+ +'<circle cx="30" cy="106" r="5" fill="#E9F0F7" opacity=".5"/><circle cx="90" cy="106" r="5" fill="#E9F0F7" opacity=".5"/><circle cx="60" cy="122" r="5" fill="#E9F0F7" opacity=".5"/>'
+ +'<rect x="34" y="134" width="52" height="2.5" rx="1.2" fill="#E9F0F7" opacity=".25"/><rect x="42" y="142" width="36" height="2.5" rx="1.2" fill="#E9F0F7" opacity=".18"/></svg></div></div>'
+ +'<p class="ref" style="margin:0">دي عيّنة شكل بس — الخريطة الحقيقية هتنزل هنا أول ما تيجي من مسار الخرائط.</p>';
 },
 "/sources": ()=>{
 const embed = params.get("t")==="src";
@@ -2112,7 +2130,8 @@ ${x.link?`<a class="xs gold" href="${esc(safeUrl(x.link))}" target="_blank" rel=
 <div class="pill ${n?"g":"a"}">${n}</div>
 </div>`;}).join("") || `<p class="sub">مفيش مصادر مطابقة.</p>`}
 </div>
-<p class="ref">لما تضيف Link، التطبيق بيسحب الصفحات المباشرة البسيطة بس. المواقع اللي محتاجة تسجيل دخول أو محتواها متحرك مش بتتسحب، والملفات بتترفع زي ما هي.</p>`;
+<details class="mq"><summary>إزاي أضيف مصدر؟</summary>
+<p>الصق لينك صفحة مباشرة أو ارفع ملف — اللينكات اللي محتاجة تسجيل دخول مش بتتسحب.</p></details>`;
 },
 "/settings": ()=>{
 const k=ttsKey();
@@ -2144,7 +2163,7 @@ autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" di
 <div class="sheet" style="margin-bottom:12px">
 <div class="row between" style="margin-bottom:9px"><b class="sm">الصوت</b>
 <span class="pill ${ttsKey()?"g":"a"}">${ttsKey()?"Gemini":"محتاج مفتاح Gemini"}</span></div>
-<p class="ref" style="margin:0 0 10px">الصوت من Gemini TTS. بيجرّب <span class="ltr">gemini-3.8-flash-tts</span> وبعده <span class="ltr">gemini-3.8-flash-lite-tts</span> لوحده لو الأول رجّع خطأ. لو جوجل رجّعت خطأ في كل المحاولات، التطبيق بيقرا بصوت الجهاز مؤقتًا لحد ما المشكلة تتصلح.</p>
+<p class="ref" style="margin:0 0 10px">الصوت من Gemini. لو فشل، التطبيق بيقرا بصوت الجهاز مؤقتًا لحد ما المشكلة تتصلح.</p>
 <div class="row between" style="margin:2px 0 8px"><span class="xs muted">الصوت الحالي</span>
 <b class="sm ltr">${esc(DB.user.ttsVoice||TTS_DEFAULT_VOICE)}</b></div>
 <div class="xs muted" style="margin-bottom:6px">أصوات عربية رجالية من مكتبة جوجل — اسمع واختار</div>
@@ -2206,7 +2225,7 @@ ${searchBox("ابحث في ملاحظاتك…","nsearch")}
 ${list.map(n=>`<div class="note" data-note="${esc(n.id)}" role="button" tabindex="0" style="border:1px solid var(--line)"><b dir="auto">${bi(n.title)}</b><p dir="auto">${bi(n.body)}</p>
 <div class="spkrow" data-spkstop="1">${spkBtn(spkReg("note:"+n.id,(n.title||"")+". "+(n.body||"")),"اسمع الملاحظة")}</div>
 <div class="tags">${(Array.isArray(n.tags)?n.tags:String(n.tags||"").split(",")).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}${dm()}</div></div>`).join("") ||
-`<p class="sub">مفيش ملاحظات مطابقة.</p>`}
+`<p class="sub">مفيش ملاحظات لسه — اضغط + واكتب أول واحدة.</p>`}
 </div>
 <button class="fab" data-act="newnote">+</button>`;
 },
@@ -2291,7 +2310,6 @@ ${needBackup?`<div class="banner"><div>
 <div class="kpi"><b>${s.due}</b><span>مستحق للمراجعة</span></div>
 </div>
 <div class="sec"><h2>أخطاء واثق</h2><span class="xs muted">${s.confidentWrong.length}</span></div>
-<p class="ref" style="margin-top:0">أسئلة جاوبتها غلط وإنت متأكد. دي أخطر حاجة في المذاكرة، عشان كده ليها قايمة لوحدها.</p>
 <div class="list">${cw.map(r=>{
 const q=bank().find(x=>x.id===r.qid);
 return `<div class="cw"><b>${esc(r.topic)}</b>
@@ -2319,7 +2337,7 @@ ${q?`<div class="m" dir="ltr" style="text-align:left;color:#C6D5E3">${esc(q.stem
 <button class="krow" data-act="import"><span>استيراد نسخة</span><span class="gold">↑</span></button>
 <button class="krow" data-act="exportprog"><span>تصدير التقدم بس (كيلوبايت · من غير المحتوى)</span><span class="gold">↓</span></button>
 <button class="krow" data-act="shareprog"><span>ابعت التقدم لنفسك (مشاركة)</span><span class="gold">↗</span></button>
-<div class="krow"><span>حماية البيانات من المسح التلقائي</span><span class="xs muted">${STORAGE_PERSISTED===true?"مفعّلة":STORAGE_PERSISTED===false?"المتصفح رفض الطلب":"بيتحدد"}</span></div>
+<div class="krow"><span>حماية البيانات من المسح التلقائي</span><span class="xs muted">${STORAGE_PERSISTED===true?"مفعّلة":STORAGE_PERSISTED===false?"مش مفعّلة — ثبّت التطبيق على الشاشة":"بيتحدد"}</span></div>
 <div class="krow"><span>الشغل أوفلاين</span><span class="xs muted">التطبيق والبنك شغالين من غير نت · الصوت من Gemini محتاج نت</span></div>
 <div class="krow"><span>بنك أسئلة الكتب</span><span class="xs muted">${packCount()} سؤال${packLastDate()?" · آخر تحديث "+fmtDate(packLastDate()):""}</span></div>
 <div class="krow"><span>آخر نسخة</span><span class="xs muted">${DB.user.lastBackup?bi(fmtDate(DB.user.lastBackup)+" · "+Math.round(JSON.stringify(DB).length/1024*10)/10+" ك.ب"):"مفيش نسخة لسه"}</span></div>
@@ -2341,7 +2359,7 @@ return header()+`<h1 class="h1">اختبار داخلي</h1>
 <div class="list" id="tlist">${rows}</div>`;
 }
 };
-let SELFTEST_OUT=null;
+let SELFTEST_OUT=null, SELFTEST_BUSY=false;
 async function runSelftest(){
 /* الاختبار بيشتغل على مفتاح منفصل: بنحفظ النص الحقيقي، بنبدّل DB بنسخة نضيفة، وبعدين بنرجّع النص زي ما كان بالحرف */
 const REAL_RAW=localStorage.getItem(KEY);
@@ -2362,7 +2380,7 @@ const t=async(name,fn)=>{ try{ const r=await fn(); out.push([r?"PASS":"FAIL",nam
 catch(e){ out.push(["ERR",name+"، "+e.message]); } paint(); };
 await t("التاب على الإجابة بيختار", async()=>{
 location.hash="#/questions"; await tick();
-document.querySelector('[data-act="start"]').click(); await tick();
+document.querySelector('[data-act="startfree"]').click(); await tick();
 document.querySelector('[data-conf="unsure"]').click(); await tick();
 document.querySelector('[data-opt="2"]').click(); await tick();
 return Q.session && Q.session.chosen===2 && Q.session.conf==="unsure" && !!document.querySelector(".opt.sel");
@@ -2498,7 +2516,7 @@ if(REAL_EXAM===null) localStorage.removeItem(EXAM_KEY); else localStorage.setIte
 }catch(e){}
 const pass=out.filter(x=>x[0]==="PASS").length;
 out.push([pass===out.length?"PASS":"ERR",`النتيجة: ${pass} من ${out.length}`]);
-SELFTEST_OUT=out;
+SELFTEST_OUT=out; SELFTEST_BUSY=false;
 location.hash="#/selftest"; render();
 }
 /* استرجاع امتحان اتقفل في نصه */
@@ -2524,14 +2542,16 @@ content:DB.content, user:u}, null, 2);
 function addNote(title, body, tags){
 DB.user.notes.unshift({id:"n"+Date.now(), title, body, tags, updated:Date.now()}); save();
 }
-function openNote(){
+function openNote(id){
+const ex=id?(DB.user.notes||[]).find(x=>x.id===id):null;
 $("#overlay").innerHTML = `<div class="modal"><div class="box">
-<div class="row between" style="margin-bottom:12px"><b class="kufi">ملاحظة جديدة</b>
+<div class="row between" style="margin-bottom:12px"><b class="kufi">${ex?"الملاحظة":"ملاحظة جديدة"}</b>
 <button class="chip" data-act="closemodal">إلغاء</button></div>
-<input id="ntitle" placeholder="Title">
-<textarea id="nbody" placeholder="الملاحظة الطبية…"></textarea>
-<input id="ntags" placeholder="وسوم مفصولة بفاصلة">
-<button class="btn gold" data-act="savenote">حفظ الملاحظة</button>
+<input id="ntitle" placeholder="Title" value="${ex?esc(ex.title||""):""}">
+<textarea id="nbody" placeholder="الملاحظة الطبية…">${ex?esc(ex.body||""):""}</textarea>
+<input id="ntags" placeholder="وسوم مفصولة بفاصلة" value="${ex?esc(Array.isArray(ex.tags)?ex.tags.join(", "):(ex.tags||"")):""}">
+<button class="btn gold" data-act="savenote" data-nid="${ex?esc(ex.id):""}">حفظ الملاحظة</button>
+${ex?`<button class="btn ghost" data-act="delnote" data-nid="${esc(ex.id)}" style="margin-top:8px;color:var(--red)">امسح الملاحظة</button>`:""}
 </div></div>`;
 }
 function openConfirm(id){
@@ -2618,7 +2638,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="home-2026-12-21-a";
+const BUILD_TAG="fixes-2026-12-21-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3197,7 +3217,7 @@ const bad=[], empty=[];
 c.f.forEach(f=>{ const x=v[f.k];
 if(x===undefined||(typeof x==="number"&&isNaN(x))){ if(!f.opt) empty.push(f.l); return; }
 if(f.min!==undefined&&(x<f.min||x>f.max)) bad.push(f.l+" لازم بين "+f.min+" و "+f.max+(f.u?" "+f.u:"")); });
-if(bad.length){ box.innerHTML='<div class="warn"><b>راجع الأرقام</b><span>'+bad.map(esc).join(" · ")+'</span></div>'; return; }
+if(bad.length){ box.innerHTML='<div class="warn"><b>راجع الأرقام</b><span>'+esc(bad[0])+(bad.length>1?' <span class="xs muted">(و'+(bad.length-1)+' حقل تاني)</span>':'')+'</span></div>'; return; }
 if(empty.length){ box.innerHTML='<p class="sub" style="margin:0">كمّل الحقول الناقصة: '+empty.map(esc).join(" · ")+'</p>'; return; }
 let r; try{ r=c.run(v); }catch(e){ box.innerHTML='<div class="warn"><b>مش قادر أحسب</b><span>راجع الأرقام</span></div>'; return; }
 box.innerHTML='<div class="big"><b>'+esc(String(r.val))+'</b><span>'+esc(r.unit||"")+'</span></div>'+
@@ -3512,6 +3532,7 @@ TTS_LOADING=true;
 fetchArabicMaleVoices().then(()=>{ TTS_LOADING=false; if(route==="/settings") render(); })
 .catch(()=>{ TTS_LOADING=false; });
 }
+if(route==="/selftest" && !SELFTEST_OUT && !SELFTEST_BUSY){ SELFTEST_BUSY=true; runSelftest().catch(e=>{ SELFTEST_OUT=[["ERR","الاختبار وقع: "+(e&&e.message?e.message:e)]]; SELFTEST_BUSY=false; render(); }); }
 const v = views[route] || views["/questions"];
 const corruptBar = CORRUPT_BACKUP?'<div class="warn" style="margin:12px 14px"><b>النسخة المحفوظة كانت تالفة</b><span>حفظنا النص القديم في <span class="en">'+esc(String(CORRUPT_BACKUP).replace(/^mstudy\.v1\.bak\./,".bak · "))+'</span> وبدأنا نسخة جديدة. لو عندك تصدير قديم، استورده.</span><button class="chip" data-act="dismisscorrupt" style="margin-top:8px">تمام</button></div>':'';
 const updateBar = SW_UPDATE?UPD_BAR:'';
@@ -3624,8 +3645,7 @@ return;
 }
 if(el.dataset.tag!==undefined){ const p=new URLSearchParams(params); p.set("tag",el.dataset.tag); location.hash="#/guidelines?"+p; return; }
 if(el.dataset.ntag!==undefined){ const p=new URLSearchParams(params); p.set("tag",el.dataset.ntag); location.hash="#/notes?"+p; return; }
-if(el.dataset.note!==undefined){ const n=DB.user.notes.find(x=>x.id===el.dataset.note);
-if(n) toast(n.title); return; }
+if(el.dataset.note!==undefined){ openNote(el.dataset.note); return; }
 if(el.dataset.comp!==undefined){
 const [id,st]=el.dataset.comp.split(":"); const S=compState();
 if(st==="new") delete S[id]; else S[id]=st;
@@ -3633,10 +3653,6 @@ save(); render(); return; }
 if(el.dataset.conf!==undefined){
 if(Q.session && !Q.session.done){
 Q.session.conf=el.dataset.conf;
-if(Q.session.chosen!==null){
-const q=bank().find(x=>x.id===Q.session.ids[Q.session.i]);
-Q.session.done=true; Q.session.gap=record(q,Q.session.chosen,Q.session.conf,Q.session.reason);
-}
 const w=document.getElementById("qwrap");
 if(w) w.innerHTML=quizBody(); else render();
 }
@@ -3760,11 +3776,16 @@ save(); render(); toast("اتحفظ"); break; }
 case "mergeok": { if(MERGE_TEXT){ try{ mergeInto(MERGE_TEXT); $("#overlay").innerHTML=""; MERGE_TEXT=null;
 render(); toast("اتدمجت النسخة"); }catch(e){ toast("الدمج فشل"); } } break; }
 case "closemodal": $("#overlay").innerHTML=""; break;
+case "delnote": { const id=el.dataset.nid; DB.user.notes=(DB.user.notes||[]).filter(x=>x.id!==id); save(); $("#overlay").innerHTML=""; render(); toast("اتمسحت"); break; }
 case "savenote": {
 const t=$("#ntitle").value.trim()||"بدون عنوان";
 const b=$("#nbody").value.trim();
 const tags=$("#ntags").value.split(",").map(s=>s.trim()).filter(Boolean);
-addNote(t,b,tags); $("#overlay").innerHTML=""; render(); toast("اتحفظت الملاحظة"); break;
+const nid=el.dataset.nid||"";
+if(nid){ const n=(DB.user.notes||[]).find(x=>x.id===nid);
+  if(n){ n.title=t; n.body=b; n.tags=tags; n.updated=Date.now(); save(); } }
+else addNote(t,b,tags);
+$("#overlay").innerHTML=""; render(); toast(nid?"اتحدّثت":"اتحفظت الملاحظة"); break;
 }
 }
 });
@@ -3879,7 +3900,6 @@ seedCoreSources();
 refreshContent();
 render();
 setTimeout(()=>{ try{ syncPacks(); }catch(e){} }, 400);
-if(route==="/selftest" && !SELFTEST_OUT) setTimeout(runSelftest,50);
 </script>
 </body>
 </html>

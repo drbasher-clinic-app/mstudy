@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell + question packs + lecture assets */
-const CACHE = "mstudy-v32-2026-12-21";
+const CACHE = "mstudy-v33-2026-12-21";
 const PACKS = [
   "./pack-fficm.json",
   "./pack-sce-1.json", "./pack-sce-2.json", "./pack-sce-3.json",
