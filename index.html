@@ -1428,7 +1428,7 @@ function lecTextBlock(l){
   const tim=LECTIM&&LECTIM[l.id];
   const full='<button class="chip" data-act="lecfull">'+(LEC.full?"صغّر الصورة":"كبّر الصورة")+'</button>';
   if(!tim||!tim.segments||!tim.segments.length)
-    return '<div class="lectop"><span class="xs muted" id="lectstat">'+(l.id==="lecture-10"?"النص المتزامن مش متاح للمحاضرة دي":"بنحمّل النص…")+'</span>'+full+'</div>';
+    return '<div class="lectop"><span class="xs muted" id="lectstat">'+"بنحمّل النص…"+'</span>'+full+'</div>';
   const body=tim.segments.map(sg=>'<p class="ecgseg" data-lecseg="'+sg.i+'" data-lecseek="'+sg.start+'">'+esc(sg.text)+'</p>').join("");
   return '<div class="lectop"><span class="xs muted" id="lectstat">0:00 / '+ecgClock(tim.dur)+'</span>'+full+'</div>'
     +'<div class="ecgtext lectext" id="lectext">'+body+'</div>';
@@ -2505,7 +2505,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="lect-2026-12-21-a";
+const BUILD_TAG="lect-2026-12-21-b";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
