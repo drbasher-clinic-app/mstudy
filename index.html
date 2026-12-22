@@ -1431,7 +1431,7 @@ if(!r.ok) throw new Error("HTTP "+r.status);
 const m=await r.json();
 if(Array.isArray(m)&&m.length){
 LECTURES=m.map(x=>({id:x.id,n:x.n,title:x.title,ar:x.ar||"",by:x.by||"د حسام مختار",
-topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null}));
+topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null,note:x.note||""}));
 ok=true;
 }
 }catch(e){}
@@ -1527,7 +1527,8 @@ function lecTextBlock(l){
   const tim=LECTIM&&LECTIM[l.id];
   const full='<button class="chip" data-act="lecfull">'+(LEC.full?"صغّر الصورة":"كبّر الصورة")+'</button>';
   if(!tim||!tim.segments||!tim.segments.length)
-    return '<div class="lectop"><span class="xs muted" id="lectstat">'+"بنحمّل النص…"+'</span>'+full+'</div>';
+    return l.audio?('<div class="lectop"><span class="xs muted" id="lecstat">'+'بنحمّل النص…'+'</span>'+full+'</div>')
+                  :('<div class="lectop"><span class="xs muted" id="lecstat">صور المحاضرة</span>'+full+'</div>');
   const body=tim.segments.map(sg=>'<p class="ecgseg" data-lecseg="'+sg.i+'" data-lecseek="'+sg.start+'">'+esc(sg.text)+'</p>').join("");
   return '<div class="lectop"><span class="xs muted" id="lectstat">0:00 / '+ecgClock(tim.dur)+'</span>'+full+'</div>'
     +'<div class="ecgtext lectext" id="lectext">'+body+'</div>';
@@ -1565,6 +1566,7 @@ ${l.audio?`<button class="chip" data-act="lecaudio" id="lecplay">▶ اسمع</b
 </div>
 <div class="xs muted" style="text-align:center;padding:8px">${esc(l.title)}</div>
 <div class="xs muted" id="lecastat" style="text-align:center;padding-bottom:6px"></div>
+${l.note?`<div class="ref" style="padding:0 14px 8px;text-align:center">${esc(l.note)}</div>`:""}
 ${lecTextBlock(l)}
 </div>`;
 }
@@ -2638,7 +2640,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="fixes-2026-12-21-a";
+const BUILD_TAG="pnh-2026-12-22-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
