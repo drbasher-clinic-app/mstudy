@@ -1212,6 +1212,8 @@ return await new Promise(res=>{ const tx=db.transaction("pack","readwrite"); tx.
 tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
 const PASSMED_IDS = new Set(["gi","cardio","nephro","neuro","resp","endo","hema"].map(x=>`${x}-passmed-2024`));
 const isPassmedPack = p => !!p && PASSMED_IDS.has(p.id);
+let CASE_ST={added:0,notpassmed:0,storage:0,badjson:0,audio:0};
+function caseStReset(){ CASE_ST={added:0,notpassmed:0,storage:0,badjson:0,audio:0}; }
 function passmedPacks(){ return CASEPACKS.filter(isPassmedPack); }
 function curPack(){ const packs=passmedPacks(); return packs.find(p=>p.id===CASESEL) || packs[0] || null; }
 async function caseBoot(){
@@ -1242,29 +1244,53 @@ async function caseImport(code){
 CASEBUSY=true; CASEERR=""; render();
 try{
 const pack=await caseFetch(code);
+caseStReset();
 const added=await caseAddMany(pack);
-if(!added) throw new Error("الباكدج فاضي أو مش من أقسام Passmedicine المعتمدة.");
-DB.user.caseCode=code; save();
+if(!added) throw new Error(CASE_ST.storage?"مفيش مساحة على الجهاز":(CASE_ST.notpassmed?"الباكدج ده مش من أقسام Passmedicine المعتمدة.":"الباكدج فاضي أو مش مفهوم."));
+DB.user.caseCode=code; DB.user.caseImportedAt=Date.now(); save();
 }catch(e){ CASEERR=(e&&e.message)||"مش قادر أنزّل"; }
 CASEBUSY=false; render();
 }
 function caseFilePick(){
-const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json,audio/*,.ogg,.mp3,.m4a,.opus"; inp.multiple=true;
+const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json,text/plain,audio/*,.ogg,.mp3,.m4a,.opus"; inp.multiple=true;
 inp.onchange=async()=>{ const fs=inp.files?[...inp.files]:[]; if(!fs.length) return;
-CASEBUSY=true; CASEERR=""; render();
-let c=0,m=0,a=0,bad=0; const blobs={};
-for(const f of fs){ if(!/\.json$/i.test(f.name)){ blobs[f.name]=f; } }
+CASEBUSY=true; CASEERR=""; caseStReset(); render();
+const beforeTotal=passmedPacks().reduce((x,p)=>x+(p.cases?p.cases.length:0),0);
+let c=0,m=0,a=0; const blobs={}; const parsed=[];
+/* المحتوى هو الحكم، مش اسم الملف: أي ملف بيتجرّب عليه JSON.parse الأول */
 for(const f of fs){
-if(!/\.json$/i.test(f.name)) continue;
-try{ const txt=await f.text(); const pack=JSON.parse(txt);
-const body=pack.pack||pack;
-if(body && (body.pack_id||body.id) && (body.tracks||body.items)){ body.pack_id=body.pack_id||body.id; const n=await audImport(body,blobs); if(n) a+=n; else bad++; continue; }
-const r=await importAny(body); c+=r.cases; m+=r.maps;
-if(!r.cases && !r.maps) bad++;
-}catch(e){ bad++; }
+let obj=null;
+try{ const txt=await f.text(); obj=JSON.parse(txt); }catch(e){ obj=null; }
+if(obj && typeof obj==="object"){ parsed.push([f,obj]); }
+else if(/\.(ogg|mp3|m4a|opus|wav|aac)$/i.test(f.name)){ blobs[f.name]=f; CASE_ST.audio++; }
+else { CASE_ST.badjson++; }
 }
-if(c||m||a) toast((c?("+"+c+" قسم "):"")+(m?("+"+m+" خريطة "):"")+(a?("+"+a+" باكدج صوت"):"")+(bad?(" · "+bad+" ملف مش مفهوم"):""));
-else CASEERR="الملف مش مقروء أو مش من باكدجات Passmedicine المعتمدة.";
+for(const [f,pack] of parsed){
+try{
+const body=pack.pack||pack;
+if(body && (body.pack_id||body.id) && (body.tracks||body.items)){ body.pack_id=body.pack_id||body.id; const n=await audImport(body,blobs); if(n) a+=n; else CASE_ST.notpassmed++; continue; }
+const r=await importAny(body); c+=r.cases; m+=r.maps;
+if(!r.cases && !r.maps) CASE_ST.notpassmed++;
+}catch(e){ CASE_ST.badjson++; }
+}
+const afterPacks=passmedPacks(), afterTotal=afterPacks.reduce((x,p)=>x+(p.cases?p.cases.length:0),0);
+const gained=afterTotal-beforeTotal;
+const bits=[];
+if(gained>0) bits.push("+"+gained+" حالة في "+afterPacks.length+" أقسام");
+if(m) bits.push("+"+m+" خريطة");
+if(a) bits.push("+"+a+" باكدج صوت");
+if(CASE_ST.notpassmed) bits.push(CASE_ST.notpassmed+" باكدج مش من أقسام Passmedicine");
+if(CASE_ST.badjson) bits.push(CASE_ST.badjson+" ملف مش JSON");
+if(CASE_ST.storage) bits.push("مفيش مساحة على الجهاز");
+if(c||m||a||CASE_ST.added){
+DB.user.caseImportedAt=Date.now(); save();
+toast(bits.join(" · "));
+} else {
+if(CASE_ST.storage) CASEERR="مفيش مساحة على الجهاز — فضّي شوية مساحة وجرّب تاني.";
+else if(CASE_ST.notpassmed) CASEERR="الباكدج ده مش من أقسام Passmedicine المعتمدة.";
+else if(CASE_ST.badjson) CASEERR="الملف مش JSON — نزّله من تليجرام تاني وجرّب.";
+else CASEERR="مفيش حاجة اتفهمت من الملف.";
+}
 CASEBUSY=false; render(); };
 inp.click();
 }
@@ -1282,11 +1308,11 @@ const list=(body && Array.isArray(body.packs))?body.packs:[body];
 let added=0;
 for(let i=0;i<list.length;i++){
 const pk=list[i];
-if(!isPassmedPack(pk) || !Array.isArray(pk.cases) || !pk.cases.length) continue;
+if(!isPassmedPack(pk) || !Array.isArray(pk.cases) || !pk.cases.length){ CASE_ST.notpassmed++; continue; }
 if(await casePut(pk)){
 CASEPACKS=CASEPACKS.filter(x=>x.id!==pk.id).concat([pk]);
-added++;
-}
+added++; CASE_ST.added++;
+} else { CASE_ST.storage++; }
 }
 if(added){
 const first=(list.find(x=>isPassmedPack(x)&&x.cases?.length)||{}).id;
@@ -1765,9 +1791,11 @@ ${(INSTALL_EVT&&!isStandalone())?`<button class="addbtn" data-act="install" styl
 <p class="hline">متقن ${s.mastered} من ${bank().length} · فاضل ${s.freshLeft} جديد · دقتك ${s.acc}%</p>`;
 },
 "/cases": ()=>{
-const head=header()+`<h1 class="h1">محاكاة حالات الباطنة</h1>
-<p class="sub">Passmedicine MRCP Part 2 · الحالة والاختيارات ثم الإجابة والتفسير</p>`;
 const packs = passmedPacks();
+const importedTotal=packs.reduce((a,p)=>a+(p.cases?p.cases.length:0),0);
+const impLine=importedTotal?`<div class="xs" style="margin:-6px 0 12px;color:var(--green)">مستورد: ${importedTotal} حالة في ${packs.length} أقسام${DB.user.caseImportedAt?" · آخر استيراد "+fmtDate(DB.user.caseImportedAt):""}</div>`:"";
+const head=header()+`<h1 class="h1">محاكاة حالات الباطنة</h1>
+<p class="sub">Passmedicine MRCP Part 2 · الحالة والاختيارات ثم الإجابة والتفسير</p>`+impLine;
 if(CASEBUSY) return head+`<div class="sheet"><b class="sm">بنحمّل الحالات…</b><p class="ref" style="margin:6px 0 0">لحظة واحدة</p></div>`;
 if(!packs.length){
 const hasUrl=!!caseUrl();
@@ -2640,7 +2668,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="pnh-2026-12-22-a";
+const BUILD_TAG="caseimport-2026-12-22-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
