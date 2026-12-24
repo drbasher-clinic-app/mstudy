@@ -304,7 +304,7 @@ cl:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 1
 };
 function nav(){
 const items=[["/questions","أسئلة","q"],["/lectures","التلخيص","bk"],["/cmaps","خرائط","mp"],["/calc","الحاسبات","cl"],["/notes","ملاحظاتي","n"]];
-$("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${(route===h||(h==="/questions"&&(route==="/cases"||route==="/case")))?"on":""}">
+$("#nav").innerHTML = items.map(([h,t,i])=>`<a href="#${h}" class="${(route===h||(h==="/questions"&&(route==="/cases"||route==="/case"))||(h==="/lectures"&&route==="/offline"))?"on":""}">
 <svg viewBox="0 0 24 24">${icons[i]}</svg><span>${t}</span></a>`).join("");
 }
 const dm = () => "";
@@ -1457,18 +1457,18 @@ if(!r.ok) throw new Error("HTTP "+r.status);
 const m=await r.json();
 if(Array.isArray(m)&&m.length){
 LECTURES=m.map(x=>({id:x.id,n:x.n,title:x.title,ar:x.ar||"",by:x.by||"د حسام مختار",
-topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null,note:x.note||""}));
+topic:x.topic||"",pages:(x.pages&&x.pages.length)?x.pages:["01"],ext:x.ext||"png",audio:x.audio||null,note:x.note||"",sz:x.sz||null}));
 ok=true;
 }
 }catch(e){}
 if(!ok){
 /* من غير الـmanifest بنفضل على الفهرس المدمج، وبنعيد المحاولة بدل ما نثبت على نسخة قديمة */
 LEC_LOADED=false;
-if(route==="/lectures") setTimeout(()=>{ if(!LEC_LOADED) lecLoadManifest(); }, 1500);
+if(route==="/lectures"||route==="/offline") setTimeout(()=>{ if(!LEC_LOADED) lecLoadManifest(); }, 1500);
 return;
 }
 LEC_LOADED=true;
-if(route==="/lectures") render();
+if(route==="/lectures"||route==="/offline") render();
 }
 const LEC={open:null, i:0, audio:null, urls:{}, sec:"", full:false};
 function lecPages(l){ return (l.pages&&l.pages.length)?l.pages:["01"]; }
@@ -1572,6 +1572,122 @@ function lecTiles(){
         +'<svg viewBox="0 0 24 24">'+ico(t)+'</svg><b>'+esc(t)+'</b><span>'+cnt(t)+' محاضرات</span></button>').join("")
     +'</div>';
 }
+
+/* ============================ الأوفلاين (تحميل اختياري) ============================ */
+let OFFL={urls:null, bytes:0, busy:"", prog:null, confirmAll:0, listAt:0};
+function fmtMB(b){ const mb=(b||0)/1048576; if(mb<0.05) return "0 ميجا"; return (mb>=10?Math.round(mb):mb.toFixed(1))+" ميجا"; }
+function offBase(){ try{ return new URL("./lectures/", location.href).pathname; }catch(e){ return "/lectures/"; } }
+function offNeed(l){
+  if(!l) return [];
+  const b=offBase();
+  const imgs=lecPages(l).map(p=>b+l.id+"/"+p+"."+(l.ext||"webp"));
+  const aud=l.audio?[b+l.audio]:[];
+  return imgs.concat(aud);
+}
+function offSize(l){ const z=(l&&l.sz)||{}; return (z.img||0)+(z.aud||0); }
+function offTotalBytes(){ return LECTURES.reduce((a,l)=>a+offSize(l),0); }
+function offState(l){
+  if(!l) return "?";
+  if(!OFFL.urls) return "?";
+  const need=offNeed(l), have={}; OFFL.urls.forEach(u=>{ have[u]=1; });
+  let n=0; need.forEach(u=>{ if(have[u]) n++; });
+  if(n===need.length) return "full";
+  if(n>0) return "part";
+  return "none";
+}
+function offDoneCount(){ return LECTURES.filter(l=>offState(l)==="full").length; }
+function offSW(){ try{ return navigator.serviceWorker&&navigator.serviceWorker.controller; }catch(e){ return null; } }
+function offAskList(force){
+  const sw=offSW(); if(!sw) return;
+  if(!force && OFFL.urls && (Date.now()-OFFL.listAt)<5000) return;
+  try{ sw.postMessage({type:"mstudy-offline-list", id:Date.now()}); }catch(e){}
+}
+function offStart(ids){
+  const sw=offSW();
+  if(!sw){ toast("الأوفلاين لسه بيتجهز — اقفل التطبيق وافتحه مرة"); return; }
+  if(OFFL.busy){ toast("فيه تنزيل شغال دلوقتي"); return; }
+  const list=ids.map(id=>LECTURES.find(l=>l.id===id)).filter(Boolean);
+  const urls=[]; list.forEach(l=>offNeed(l).forEach(u=>{ if(urls.indexOf(u)<0) urls.push(u); }));
+  if(!urls.length) return;
+  OFFL.busy = ids.length===1 ? ids[0] : "all";
+  OFFL.prog={done:0,total:urls.length,bytes:0};
+  render();
+  try{ sw.postMessage({type:"mstudy-offline-get", urls, group:OFFL.busy}); }
+  catch(e){ OFFL.busy=""; OFFL.prog=null; toast("مش قادر أبدأ التنزيل"); render(); }
+}
+function offDel(id){
+  const sw=offSW(); if(!sw) return;
+  const l=LECTURES.find(x=>x.id===id); if(!l) return;
+  try{ sw.postMessage({type:"mstudy-offline-del", urls:offNeed(l), id:Date.now()}); }catch(e){ return; }
+  toast("اتمسحت · محاضرة "+l.n);
+}
+function offClear(){
+  const sw=offSW(); if(!sw) return;
+  try{ sw.postMessage({type:"mstudy-offline-clear", id:Date.now()}); }catch(e){}
+  OFFL.confirmAll=0; toast("اتمسح كل المحتوى المنزّل");
+}
+function offView(){
+  offAskList();
+  if(!LEC_LOADED && !LECTURES.length) return header()+`<a class="backlink" href="#/lectures">← التلخيص</a><h1 class="h1">الأوفلاين</h1><div class="sheet"><b class="sm">بنجهز قائمة المحاضرات…</b></div>`;
+  const total=LECTURES.length, done=offDoneCount(), tb=offTotalBytes();
+  const p=OFFL.prog, stAll=OFFL.confirmAll && (Date.now()-OFFL.confirmAll)<6000;
+  const head=header()+`
+<a class="backlink" href="#/lectures">← التلخيص</a>
+<h1 class="h1">الأوفلاين</h1>
+<p class="sub">نزّل المحاضرات على جهازك عشان تفتح وتسمع من غير نت · المحتوى المنزّل بيفضل بعد تحديث التطبيق</p>`;
+  const summary=`<div class="sheet" style="margin-bottom:12px">
+<div class="row between"><b class="sm">${done?("منزّل: "+done+" من "+total+" محاضرة"):"مفيش محاضرات منزّلة"}</b>
+<span class="xs muted">${fmtMB(OFFL.bytes||0)} على الجهاز</span></div>
+<div class="xs muted" style="margin-top:6px">كل المحاضرات مع بعض: ${fmtMB(tb)} · التطبيق والأسئلة والحالات شغالين أوفلاين من غير تنزيل</div>
+<div class="row" style="gap:8px;margin-top:10px">
+<button class="btn ${stAll?"gold":"ghost"}" data-offall="1" ${OFFL.busy?"disabled style=opacity:.5":""} style="flex:1">${stAll?("متأكد؟ اضغط تاني · "+fmtMB(tb)):("نزّل الكل ("+fmtMB(tb)+")")}</button>
+${done?`<button class="btn ghost" data-offclear="1" style="flex:1">امسح الكل</button>`:""}
+</div></div>`;
+  const bar=p?`<div class="sheet" style="margin-bottom:12px">
+<div class="row between"><b class="sm">بينزّل ${OFFL.busy==="all"?"كل المحاضرات":("محاضرة "+((LECTURES.find(l=>l.id===OFFL.busy)||{}).n||""))}</b>
+<span class="xs muted">${p.done} / ${p.total} ملف</span></div>
+<div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px"><div style="height:100%;width:${Math.round(100*p.done/Math.max(1,p.total))}%;background:var(--gold);transition:width .2s"></div></div>
+<div class="xs muted" style="margin-top:6px">${fmtMB(p.bytes)} اتنزّلوا لحد دلوقتي</div></div>`:"";
+  const rows=LECTURES.map(l=>{
+    const st=offState(l), sz=offSize(l);
+    const badge = st==="full" ? '<span class="pill gold">منزّلة ✓</span>' : (st==="part" ? '<span class="pill">جزئية</span>' : '<span class="pill">مش منزّلة</span>');
+    return `<div class="item" style="display:block;padding:12px">
+<div class="row between" style="align-items:flex-start">
+<div style="flex:1"><b style="display:block;font-size:14.5px">محاضرة ${l.n} · ${esc(l.title)}</b>
+<span class="xs muted">${esc(l.topic||"")} · ${lecPages(l).length} صفحات${l.audio?" + فويس":""} · <span class="ltr">${fmtMB(sz)}</span></span></div>
+${badge}</div>
+<div class="row" style="gap:8px;margin-top:9px">
+<button class="btn ${st==="full"?"ghost":"gold"}" data-offdl="${esc(l.id)}" ${OFFL.busy?"disabled style=opacity:.5":""} style="flex:1">${st==="full"?"حدّثها":"نزّلها للأوفلاين"}</button>
+${st!=="none"?`<button class="btn ghost" data-offdel="${esc(l.id)}" ${OFFL.busy?"disabled style=opacity:.5":""} style="flex:1">امسح</button>`:""}
+</div></div>`;
+  }).join("");
+  return head+summary+bar+`<div class="list">${rows}</div>`;
+}
+document.addEventListener("click", e=>{
+  const a=e.target.closest("[data-offall]");
+  if(a){ const t=OFFL.confirmAll;
+    if(t && (Date.now()-t)<6000){ OFFL.confirmAll=0; offStart(LECTURES.map(l=>l.id)); }
+    else { OFFL.confirmAll=Date.now(); toast("اضغط تاني لتأكيد تنزيل كل المحاضرات"); render(); setTimeout(()=>{ if(OFFL.confirmAll && (Date.now()-OFFL.confirmAll)>=5900){ OFFL.confirmAll=0; if(route==="/offline") render(); } }, 6100); }
+    return; }
+  const d=e.target.closest("[data-offdel]");
+  if(d){ offDel(d.dataset.offdel); return; }
+  const c=e.target.closest("[data-offclear]");
+  if(c){ offClear(); return; }
+  const s=e.target.closest("[data-offdl]");
+  if(s){ offStart([s.dataset.offdl]); return; }
+});
+if("serviceWorker" in navigator){
+  try{
+    navigator.serviceWorker.addEventListener("message", ev=>{
+      const d=ev.data||{};
+      if(d.type==="mstudy-offline-list-done"){ OFFL.urls=d.urls||[]; OFFL.bytes=d.bytes||0; OFFL.listAt=Date.now(); if(route==="/offline") render(); }
+      else if(d.type==="mstudy-offline-progress"){ if(OFFL.busy){ OFFL.prog={done:d.done|0,total:d.total|0,bytes:d.bytes|0}; if(route==="/offline") render(); } }
+      else if(d.type==="mstudy-offline-done"){ const f=(d.failed||[]).length; OFFL.busy=""; OFFL.prog=null; offAskList(true); toast(f?("خلص بس "+f+" ملف فشل — جرّب تاني"):"تم التنزيل للأوفلاين"); if(route==="/offline") render(); }
+      else if(d.type==="mstudy-offline-del-done"){ OFFL.bytes=d.bytes||0; offAskList(true); if(route==="/offline") render(); }
+    });
+  }catch(e){}
+}
+
 function lecView(){
 if(LEC.open){
 const l=LECTURES.find(x=>x.id===LEC.open);
@@ -1599,6 +1715,10 @@ ${lecTextBlock(l)}
 return header()+`
 <h1 class="h1">تلخيص المحاضرات</h1>
 <p class="sub">تلخيصات محاضرات د حسام · صور + فويس · بتتحمّل أول ما تفتح المحاضرة وبعدها تتخزن على الجهاز</p>
+<div class="row between" style="gap:8px;margin:0 0 10px">
+<a class="chip" href="#/offline" style="text-decoration:none">⬇️ الأوفلاين <span class="xs muted">${offDoneCount()?("· "+offDoneCount()+" منزّلة"):"· نزّلها قبل ما النت يقطع"}</span></a>
+<span class="xs muted">${fmtMB(offTotalBytes())} للكل</span>
+</div>
 ${lecTiles()}
 ${LECTURES.length?(()=>{ const tp=[...new Set(LECTURES.map(l=>l.topic||"هيماتولوجي"))];
 const cur=(LEC.sec&&tp.indexOf(LEC.sec)>=0)?LEC.sec:"";
@@ -1891,6 +2011,7 @@ ${q.why?`<div class="whyline" dir="auto">${bi(q.why)}</div>`:""}
 :`<div class="warn"><b>مفيش أسئلة غلط لحد دلوقتي</b><span>أي سؤال تجاوبه غلط هيظهر هنا، ويخرج من القايمة أول ما تجاوبه صح. القايمة بتتحفظ مع باقي تقدمك على الجهاز.</span></div>`}`;
 },
 "/irwin": ()=> irwinView(),
+"/offline": ()=> offView(),
 "/lectures": ()=> lecView(),
 "/ecgseries": ()=> header()
  +'<a class="backlink" href="#/lectures">← التلخيص</a>'
@@ -2668,7 +2789,7 @@ function isBookQuestion(q){
 }
 const bank = () => (DB.user.سؤال||[]).filter(q=>isBookQuestion(q) && (!q.id.startsWith("sce-") || SCE_ICU.has(q.id)));
 /* ============================ calculators ============================ */
-const BUILD_TAG="caseimport-2026-12-22-a";
+const BUILD_TAG="offline-2026-12-24-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -3550,6 +3671,7 @@ if(route==="/cmaps"){ mapBoot(); }
 if(route==="/quiz"||route==="/wrong"||route==="/case"||route==="/exam"){ audBoot(); }
 if(route==="/lectures"||route==="/ecg"||route==="/ecgseries"){ if(ECG.state!=="busy") ecgRefresh().then(()=>{ if(route==="/lectures"||route==="/ecg"||route==="/ecgseries"){ if(ECG._r!==ECG.have||ECG._t!==ECG.total){ ECG._r=ECG.have; ECG._t=ECG.total; render(); } } }); if(route==="/ecg" && !ECG.tim){ ecgTimings().then(()=>{ if(route==="/ecg") render(); }); }
 if(route==="/ecg"){ setTimeout(()=>{ ecgMediaLoad().then(()=>{ if(route==="/ecg") ecgImgInit(); }); },30); } }
+if(route==="/offline" && !LEC_LOADED) lecLoadManifest();
 if(route==="/lectures"){ if(!LEC_LOADED) lecLoadManifest(); setTimeout(()=>{ if(LEC.open) lecHydrate(); else lecHydrateThumbs(); },0); if(LEC.open&&!LECTIM) lecTimings().then(()=>{ if(route==="/lectures"&&LEC.open) render(); }); }
 if(route==="/quiz"){                       // deep-link a quiz state (used for screenshots)
 if(!Q.session) startSession();

@@ -14,7 +14,12 @@
    "05"
   ],
   "ext": "webp",
-  "audio": "lecture-01-eg.ogg"
+  "audio": "lecture-01-eg.ogg",
+  "sz": {
+   "img": 1642696,
+   "aud": 2081754,
+   "n": 5
+  }
  },
  {
   "id": "lecture-02",
@@ -30,7 +35,12 @@
    "04"
   ],
   "ext": "png",
-  "audio": "lecture-02-eg.ogg"
+  "audio": "lecture-02-eg.ogg",
+  "sz": {
+   "img": 3190013,
+   "aud": 2047656,
+   "n": 4
+  }
  },
  {
   "id": "lecture-03",
@@ -46,7 +56,12 @@
    "04"
   ],
   "ext": "png",
-  "audio": "lecture-03-eg.ogg"
+  "audio": "lecture-03-eg.ogg",
+  "sz": {
+   "img": 3114208,
+   "aud": 1768050,
+   "n": 4
+  }
  },
  {
   "id": "lecture-04",
@@ -61,7 +76,12 @@
    "03"
   ],
   "ext": "png",
-  "audio": "lecture-04-eg.ogg"
+  "audio": "lecture-04-eg.ogg",
+  "sz": {
+   "img": 2325473,
+   "aud": 1483985,
+   "n": 3
+  }
  },
  {
   "id": "lecture-05",
@@ -78,7 +98,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "lecture-05-eg.ogg"
+  "audio": "lecture-05-eg.ogg",
+  "sz": {
+   "img": 3815298,
+   "aud": 1890105,
+   "n": 5
+  }
  },
  {
   "id": "lecture-06",
@@ -95,7 +120,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "lecture-06-eg.ogg"
+  "audio": "lecture-06-eg.ogg",
+  "sz": {
+   "img": 3729164,
+   "aud": 1853157,
+   "n": 5
+  }
  },
  {
   "id": "lecture-07",
@@ -112,7 +142,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "lecture-07-eg.ogg"
+  "audio": "lecture-07-eg.ogg",
+  "sz": {
+   "img": 3840060,
+   "aud": 2066482,
+   "n": 5
+  }
  },
  {
   "id": "lecture-08",
@@ -128,7 +163,12 @@
    "04"
   ],
   "ext": "png",
-  "audio": "lecture-08-eg.ogg"
+  "audio": "lecture-08-eg.ogg",
+  "sz": {
+   "img": 2929921,
+   "aud": 1378414,
+   "n": 4
+  }
  },
  {
   "id": "lecture-09",
@@ -144,7 +184,12 @@
    "04"
   ],
   "ext": "png",
-  "audio": "lecture-09-eg.ogg"
+  "audio": "lecture-09-eg.ogg",
+  "sz": {
+   "img": 3021648,
+   "aud": 1473013,
+   "n": 4
+  }
  },
  {
   "id": "lecture-10",
@@ -160,7 +205,12 @@
    "04"
   ],
   "ext": "png",
-  "audio": "lecture-10-eg.ogg"
+  "audio": "lecture-10-eg.ogg",
+  "sz": {
+   "img": 2945842,
+   "aud": 2391558,
+   "n": 4
+  }
  },
  {
   "id": "lecture-11",
@@ -175,7 +225,12 @@
    "03"
   ],
   "ext": "png",
-  "note": "الأرقام والجرعات دي من المحاضرة نفسها. توفّر الأدوية في مصر معلومة من المحاضرة ومحتاجة تحديث قبل الاعتماد عليها."
+  "note": "الأرقام والجرعات دي من المحاضرة نفسها. توفّر الأدوية في مصر معلومة من المحاضرة ومحتاجة تحديث قبل الاعتماد عليها.",
+  "sz": {
+   "img": 2016430,
+   "aud": 0,
+   "n": 3
+  }
  },
  {
   "id": "rhem-01",
@@ -192,7 +247,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-01-eg.ogg"
+  "audio": "rhem-01-eg.ogg",
+  "sz": {
+   "img": 3624424,
+   "aud": 1731625,
+   "n": 5
+  }
  },
  {
   "id": "rhem-02",
@@ -209,7 +269,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-02-eg.ogg"
+  "audio": "rhem-02-eg.ogg",
+  "sz": {
+   "img": 3649468,
+   "aud": 1931333,
+   "n": 5
+  }
  },
  {
   "id": "rhem-03",
@@ -228,7 +293,12 @@
    "07"
   ],
   "ext": "png",
-  "audio": "rhem-03-eg.ogg"
+  "audio": "rhem-03-eg.ogg",
+  "sz": {
+   "img": 5261075,
+   "aud": 2545009,
+   "n": 7
+  }
  },
  {
   "id": "rhem-04",
@@ -245,7 +315,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-04-eg.ogg"
+  "audio": "rhem-04-eg.ogg",
+  "sz": {
+   "img": 3564021,
+   "aud": 1543879,
+   "n": 5
+  }
  },
  {
   "id": "rhem-05",
@@ -262,7 +337,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-05-eg.ogg"
+  "audio": "rhem-05-eg.ogg",
+  "sz": {
+   "img": 3491268,
+   "aud": 1625823,
+   "n": 5
+  }
  },
  {
   "id": "rhem-06",
@@ -279,7 +359,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-06-eg.ogg"
+  "audio": "rhem-06-eg.ogg",
+  "sz": {
+   "img": 3693898,
+   "aud": 1663026,
+   "n": 5
+  }
  },
  {
   "id": "rhem-07",
@@ -297,7 +382,12 @@
    "06"
   ],
   "ext": "png",
-  "audio": "rhem-07-eg.ogg"
+  "audio": "rhem-07-eg.ogg",
+  "sz": {
+   "img": 4350641,
+   "aud": 1833790,
+   "n": 6
+  }
  },
  {
   "id": "rhem-08",
@@ -314,7 +404,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-08-eg.ogg"
+  "audio": "rhem-08-eg.ogg",
+  "sz": {
+   "img": 3634101,
+   "aud": 1626709,
+   "n": 5
+  }
  },
  {
   "id": "rhem-09",
@@ -332,7 +427,12 @@
    "06"
   ],
   "ext": "png",
-  "audio": "rhem-09-eg.ogg"
+  "audio": "rhem-09-eg.ogg",
+  "sz": {
+   "img": 4283041,
+   "aud": 1920893,
+   "n": 6
+  }
  },
  {
   "id": "rhem-10",
@@ -349,7 +449,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-10-eg.ogg"
+  "audio": "rhem-10-eg.ogg",
+  "sz": {
+   "img": 3541513,
+   "aud": 1351263,
+   "n": 5
+  }
  },
  {
   "id": "rhem-11",
@@ -366,7 +471,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-11-eg.ogg"
+  "audio": "rhem-11-eg.ogg",
+  "sz": {
+   "img": 3622309,
+   "aud": 1666640,
+   "n": 5
+  }
  },
  {
   "id": "rhem-12",
@@ -383,7 +493,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-12-eg.ogg"
+  "audio": "rhem-12-eg.ogg",
+  "sz": {
+   "img": 3548240,
+   "aud": 1438856,
+   "n": 5
+  }
  },
  {
   "id": "rhem-13",
@@ -400,7 +515,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-13-eg.ogg"
+  "audio": "rhem-13-eg.ogg",
+  "sz": {
+   "img": 3676716,
+   "aud": 1741279,
+   "n": 5
+  }
  },
  {
   "id": "rhem-14",
@@ -417,7 +537,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-14-eg.ogg"
+  "audio": "rhem-14-eg.ogg",
+  "sz": {
+   "img": 3777913,
+   "aud": 1918590,
+   "n": 5
+  }
  },
  {
   "id": "rhem-15",
@@ -434,7 +559,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-15-eg.ogg"
+  "audio": "rhem-15-eg.ogg",
+  "sz": {
+   "img": 3666625,
+   "aud": 1869614,
+   "n": 5
+  }
  },
  {
   "id": "rhem-16",
@@ -451,7 +581,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-16-eg.ogg"
+  "audio": "rhem-16-eg.ogg",
+  "sz": {
+   "img": 3659520,
+   "aud": 1718808,
+   "n": 5
+  }
  },
  {
   "id": "rhem-17",
@@ -468,7 +603,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-17-eg.ogg"
+  "audio": "rhem-17-eg.ogg",
+  "sz": {
+   "img": 3682964,
+   "aud": 1816931,
+   "n": 5
+  }
  },
  {
   "id": "rhem-18",
@@ -485,7 +625,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-18-eg.ogg"
+  "audio": "rhem-18-eg.ogg",
+  "sz": {
+   "img": 3596877,
+   "aud": 1791318,
+   "n": 5
+  }
  },
  {
   "id": "rhem-19",
@@ -502,7 +647,12 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-19-eg.ogg"
+  "audio": "rhem-19-eg.ogg",
+  "sz": {
+   "img": 3563471,
+   "aud": 1517829,
+   "n": 5
+  }
  },
  {
   "id": "rhem-20",
@@ -519,6 +669,11 @@
    "05"
   ],
   "ext": "png",
-  "audio": "rhem-20-eg.ogg"
+  "audio": "rhem-20-eg.ogg",
+  "sz": {
+   "img": 3653314,
+   "aud": 1824752,
+   "n": 5
+  }
  }
 ]
