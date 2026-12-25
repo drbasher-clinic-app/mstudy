@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell (atomic) + persistent offline content */
-const SHELL_CACHE = "mstudy-shell-v36";
+const SHELL_CACHE = "mstudy-shell-v38";
 const CONTENT_CACHE = "mstudy-content-v1";
 const LEGACY_RE = /^mstudy-v\d/;              /* أسماء الكاش القديمة */
 const PACKS = [
@@ -239,6 +239,9 @@ self.addEventListener("fetch", e => {
           const c = await caches.open(SHARE_CACHE);
           await c.put(new Request(new URL("./" + SHARE_KEY, self.registration.scope).href),
                       new Response(txt, {headers:{"Content-Type":"application/json"}}));
+          await c.put(new Request(new URL("./__shared_meta", self.registration.scope).href),
+                      new Response(JSON.stringify({name:file.name||"", type:file.type||"", size:file.size||0}),
+                                   {headers:{"Content-Type":"application/json"}}));
         }
       }catch(err){}
       return Response.redirect(new URL("./index.html#/cases?shared=1", self.registration.scope).href, 303);
