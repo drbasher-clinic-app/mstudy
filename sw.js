@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell (atomic) + persistent offline content */
-const SHELL_CACHE = "mstudy-shell-v38";
+const SHELL_CACHE = "mstudy-shell-v39";
 const CONTENT_CACHE = "mstudy-content-v1";
 const LEGACY_RE = /^mstudy-v\d/;              /* أسماء الكاش القديمة */
 const PACKS = [
