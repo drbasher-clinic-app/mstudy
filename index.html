@@ -1207,6 +1207,17 @@ try{ if("speechSynthesis" in window){ speechSynthesis.addEventListener("voicesch
 /* ============================ استيراد ملف متشارك (Share Target) ============================ */
 const SHARE_CACHE="mstudy-share", SHARE_KEY="__shared_pack";
 let SHARE_TAKING=false;
+async function shareMeta(){
+  try{ if(!("caches" in window)) return null;
+    const c=await caches.open(SHARE_CACHE);
+    const m=await c.match(new URL("./__shared_meta", location.href).href);
+    return m?await m.json():null; }catch(e){ return null; }
+}
+async function shareHas(){
+  try{ if(!("caches" in window)) return false;
+    const c=await caches.open(SHARE_CACHE);
+    return !!(await c.match(new URL("./"+SHARE_KEY, location.href).href)); }catch(e){ return false; }
+}
 async function shareTake(){
 if(SHARE_TAKING) return false;
 if(!("caches" in window)) return false;
@@ -3225,7 +3236,7 @@ document.addEventListener("click", e=>{
 });
 
 /* ============================ calculators ============================ */
-const BUILD_TAG="batch2-2026-12-26-a";
+const BUILD_TAG="batch3-2026-12-26-a";
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -4432,8 +4443,16 @@ let STORAGE_PERSISTED=null;
 if("serviceWorker" in navigator){
 window.addEventListener("load", ()=>{
 try{ setTimeout(()=>{ notifSync(); }, 1500); }catch(e){}
-const tryShare=()=>{ if(location.hash.indexOf("shared=1")<0) return;
-shareTake().then(ok=>{ if(ok){ history.replaceState(null,"","#/cases"); CASESEL=DB.user.caseSel||CASESEL; render(); } }); };
+const tryShare=async()=>{
+const hadShare=location.hash.indexOf("shared=1")>=0;
+if(!(await shareHas())){
+  if(hadShare){ const meta=await shareMeta();
+    toast(meta&&meta.name?("وصل اسم الملف بس ("+meta.name+") ومفيش محتوى — جرّب تايل «استيراد»"):"مفيش ملف وصل من المشاركة — استخدم تايل «استيراد»");
+    history.replaceState(null,"","#/questions"); render(); }
+  return; }
+const ok=await shareTake();
+if(ok){ history.replaceState(null,"","#/cases"); CASESEL=DB.user.caseSel||CASESEL; render(); }
+};
 tryShare();
 window.addEventListener("hashchange", tryShare);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden"){ try{ notifSync(); }catch(e){} try{ if(SPK.on) spkStop(); }catch(e){} } });

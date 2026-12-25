@@ -1,5 +1,5 @@
 /* M Study service worker — offline shell (atomic) + persistent offline content */
-const SHELL_CACHE = "mstudy-shell-v39";
+const SHELL_CACHE = "mstudy-shell-v40";
 const CONTENT_CACHE = "mstudy-content-v1";
 const LEGACY_RE = /^mstudy-v\d/;              /* أسماء الكاش القديمة */
 const PACKS = [
@@ -234,14 +234,25 @@ self.addEventListener("fetch", e => {
         if(!file || typeof file === "string"){
           for(const v of fd.values()){ if(v && typeof v === "object" && "size" in v){ file = v; break; } }
         }
-        if(file && typeof file === "object" && "text" in file){
-          const txt = await file.text();
+        let body = null, meta = null;
+        if(file && typeof file === "object" && "size" in file){
+          /* الملف بيتخزن كـbytes زي ما هو — من غير ما نحوّله نص في الـservice worker */
+          body = file;
+          meta = {name:file.name||"", type:file.type||"", size:file.size||0};
+        } else {
+          /* بعض التطبيقات بتبعت الـJSON كنص مش كملف */
+          const tx = fd.get("text") || fd.get("url") || "";
+          if(typeof tx === "string" && tx.trim().charAt(0) === "{"){
+            body = new Blob([tx], {type:"application/json"});
+            meta = {name:"shared-text.json", type:"application/json", size:tx.length, text:true};
+          }
+        }
+        if(body){
           const c = await caches.open(SHARE_CACHE);
           await c.put(new Request(new URL("./" + SHARE_KEY, self.registration.scope).href),
-                      new Response(txt, {headers:{"Content-Type":"application/json"}}));
+                      new Response(body, {headers:{"Content-Type":"application/json"}}));
           await c.put(new Request(new URL("./__shared_meta", self.registration.scope).href),
-                      new Response(JSON.stringify({name:file.name||"", type:file.type||"", size:file.size||0}),
-                                   {headers:{"Content-Type":"application/json"}}));
+                      new Response(JSON.stringify(meta), {headers:{"Content-Type":"application/json"}}));
         }
       }catch(err){}
       return Response.redirect(new URL("./index.html#/cases?shared=1", self.registration.scope).href, 303);
